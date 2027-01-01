@@ -38,7 +38,7 @@ It also covers the full brief: uploads, automatic categories, subscriptions, unu
 
 | Part | Built with | Job |
 |---|---|---|
-| Web app | Next.js on Vercel | Plan, money overview, questions, rules page |
+| Web app | Next.js on Render | Plan, money overview, questions, rules page |
 | Reader | TypeScript, AWS Lambda | Turns messy files into typed rows. Has no tools |
 | Agent | TypeScript, AWS Lambda | Answers questions, explains, proposes actions |
 | Guard | Rust, AWS Lambda | Does all the sums and checks every request against the rules |
