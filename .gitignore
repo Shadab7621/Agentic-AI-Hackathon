@@ -1,0 +1,18 @@
+# secrets
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+
+# dependencies and builds
+node_modules/
+.next/
+target/
+cdk.out/
+dist/
+
+# system
+.DS_Store
+Thumbs.db
+*.log
