@@ -278,6 +278,8 @@ fn series<'a>(shop: &mut Vec<Paid<'a>>) -> Vec<[Paid<'a>; 3]> {
     };
     let automatic = known(&last.description).is_some()
         || AUTOMATIC.iter().any(|word| has(&words(&last.description), word));
+    let must_be_paid = known(&last.description).is_some_and(|(.., level)| level == Level::Protected);
+    let once_a_month = shop.windows(2).all(|two| (two[1].0 - two[0].0).num_days() > 20);
     // An old payment cannot be due again, so start only from the last month.
     let recent = |date: NaiveDate| (end - date).num_days() <= 31 + DAYS_MOVED;
 
@@ -307,6 +309,11 @@ fn series<'a>(shop: &mut Vec<Paid<'a>>) -> Vec<[Paid<'a>; 3]> {
     take_all(|a, b| a == b);
     if automatic {
         take_all(|a, b| a.max(b) <= a.min(b) + a.min(b) / 2);
+    }
+    // An electricity or card bill can double. If a bill that must be paid comes
+    // once a month, any amount counts: missing it would be worse.
+    if must_be_paid && once_a_month {
+        take_all(|_, _| true);
     }
     found
 }

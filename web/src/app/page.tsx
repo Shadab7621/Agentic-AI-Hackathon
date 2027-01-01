@@ -200,9 +200,9 @@ export default function PlanPage() {
               </span>{' '}
               across upcoming automatic payments.{' '}
               <strong className="font-medium text-[var(--color-ink)]">
-                This could cost you more than {formatInr(baseForecast.possible_charges_paise)}
+                Bounce and late charges could add about {formatInr(baseForecast.possible_charges_paise)}.
               </strong>{' '}
-              in bounce and late charges.
+              That is an example. Your bank sets the real price.
             </p>
           </>
         )}
@@ -255,14 +255,14 @@ export default function PlanPage() {
             <div className="eyebrow text-[10px]">Possible charges</div>
             <div className="mt-1 font-mono-ledger text-[1.15rem] sm:text-[1.45rem] font-medium tracking-[-0.03em] text-[var(--color-ink)]">
               {previewForecast.possible_charges_paise > 0
-                ? `>${formatInr(previewForecast.possible_charges_paise)}`
+                ? `~${formatInr(previewForecast.possible_charges_paise)}`
                 : foundNone
                 ? '—'
                 : '₹0'}
             </div>
             <div className="text-[11px] sm:text-[12px] text-[var(--color-muted)]">
               {previewForecast.possible_charges_paise > 0
-                ? 'estimate, not exact'
+                ? 'example, not your bank’s price'
                 : foundNone
                 ? 'not known'
                 : 'none expected'}

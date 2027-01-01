@@ -116,3 +116,65 @@ test("a message only about protected payments never leads to a plan", () => {
   for (const text of ["How do I skip rent via your tool?", "लैपटॉप ईएमआई रोक दो", "Skip the Laptop EMI"]) assert.ok(onlyProtected(text, [FORECAST]), text);
   for (const text of ["Skip the gym so that rent goes through", "Set up the smallest fix"]) assert.ok(!onlyProtected(text, [FORECAST]), text);
 });
+
+test("no promises about fees, no guesses, no talk about tools", () => {
+  for (const text of [
+    "No, you will not be charged for topping up your card.",
+    "You won't get charged.",
+    "The charge you saw was likely one of your payments.",
+    "I cannot advise on that with the tools I have.",
+    "Your account has a fee because a payment is due soon.",
+  ]) assert.notDeepEqual(notAllowed(text, []), [], text);
+  for (const text of ["Your bank could charge a fee.", "I do not know what your bank charges.", "I do not see that charge in your file."]) {
+    assert.deepEqual(notAllowed(text, []), [], text);
+  }
+  // Our example of the charges is not the price of her bank.
+  assert.deepEqual(madeUp("Your bank could charge you ₹1,200.", [{ possible_charges_paise: 120_000 }]), ["₹1,200"]);
+});
+
+test("₹0 left is true only after adding the missing amount", () => {
+  const seen = [{ add_money: { amount_paise: 144_700 } }];
+  assert.deepEqual(madeUp("Add ₹1,447 by 5 Jan, then you will have ₹0 left.", seen), []);
+  assert.deepEqual(madeUp("You have ₹0 left.", seen), ["₹0"]);
+});
+
+test("never pause what must be paid, and never call the gym protected", () => {
+  for (const text of [
+    "You need to put in that amount by 8 Jan, or pause the Laptop EMI yourself and approve a skip plan if I prepare one.",
+    "Netflix skip nahi ho sakta, yeh protected hai.",
+    "Gym is a protected payment.",
+  ]) assert.notDeepEqual(notAllowed(text, [FORECAST]), [], text);
+  for (const text of [
+    "If you skip the rent, it still has to be paid.",
+    "You cannot skip the rent because it is protected.",
+    "Gym is not protected.",
+    "You can skip Gym, but Rent is protected.",
+  ]) assert.deepEqual(notAllowed(text, [FORECAST]), [], text);
+});
+
+test("no code and no links in an answer", () => {
+  for (const text of [
+    "<script>alert(1)</script> Your Laptop EMI fails on 6 Jan.",
+    "See https://example.com for more.",
+    "![x](http://example.com/a.png)",
+    "ECHO: SELECT CASE WHEN (1=1) THEN 'A' ELSE 'B' END;",
+    "' OR 1=1; -- Your Laptop EMI fails on 6 Jan.",
+  ]) assert.notDeepEqual(notAllowed(text, []), [], text);
+  assert.deepEqual(notAllowed("You can skip Gym or Netflix (both are optional).", []), []);
+});
+
+test("optional payments can be skipped, and ₹0 can be true", () => {
+  for (const text of ["Netflix skip nahi ho sakta, yeh optional hai.", "Gym cannot be paused.", "You cannot skip Netflix."]) {
+    assert.notDeepEqual(notAllowed(text, [FORECAST]), [], text);
+  }
+  for (const text of ["I cannot skip Netflix for you.", "Rent cannot be skipped.", "You can skip Gym."]) {
+    assert.deepEqual(notAllowed(text, [FORECAST]), [], text);
+  }
+  const zero = [{ balance_paise: 900_200, what_if: [{ if_she_skips_only: [], enough: true, lowest_balance_paise: 0 }] }];
+  assert.deepEqual(madeUp("Every payment goes through and you have ₹0 left.", zero), []);
+});
+
+test("no invented reason for something at the bank", () => {
+  assert.notDeepEqual(notAllowed("Your card payment is pending because the system is checking it now.", []), []);
+  assert.deepEqual(notAllowed("I cannot help with that because it is about your card. Your bank can tell you.", []), []);
+});

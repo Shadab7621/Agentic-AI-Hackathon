@@ -17,5 +17,5 @@ export function languageOf(text: string): Language {
 export const SPEAK: Record<Language, string> = {
   English: "Riya wrote this message in English. Answer in English only.",
   Hindi: "Riya wrote this message in Hindi letters. Answer in Hindi letters only, with the digits 0-9.",
-  Hinglish: 'Riya wrote this message in Hinglish. Answer in Hindi words with English letters, like "Rent pause nahi ho sakta, yeh protected hai."',
+  Hinglish: 'Riya wrote this message in Hinglish. Answer in Hindi words with English letters, like "Rent pause nahi ho sakta, yeh protected hai." Use only the letters a to z: write "nahi", never "नहीं".',
 };

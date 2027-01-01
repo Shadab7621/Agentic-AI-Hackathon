@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { factsFor, wrongCase } from "../src/cases.ts";
+import { factsFor, notAskedFor, wrongCase } from "../src/cases.ts";
 import { languageOf } from "../src/language.ts";
 import { FORECAST } from "./pretend-guard.ts";
 
@@ -69,4 +69,98 @@ test("adding less than the whole missing amount is caught", () => {
   assert.notDeepEqual(wrongCase("Add ₹848 by 5 Jan and you are fine.", [FORECAST]), []);
   assert.deepEqual(wrongCase("Add ₹1,447 by 5 Jan and you are fine.", [FORECAST]), []);
   assert.notDeepEqual(wrongCase("Even if you skip optional payments, your Laptop EMI still fails on 6 Jan.", [FORECAST]), []);
+});
+
+test("no payments in the file is not the same as all is well", () => {
+  const empty = { ...FORECAST, balance_paise: 500_000, payments: [], what_if: [{ if_she_skips_only: [], enough: true, lowest_balance_paise: 500_000 }] };
+  const below = { ...empty, balance_paise: -2_676_545 };
+  assert.match(factsFor("Am I safe?", empty).join(" "), /₹5,000.*no monthly payments/);
+  assert.match(factsFor("Am I safe?", below).join(" "), /below zero: -₹26,765\.45/);
+  for (const text of ["Every payment goes through and the lowest balance is -₹26,765.45.", "Your balance is ₹26,765.45.", "You are safe this week.", "No payment will fail."]) {
+    assert.notDeepEqual(wrongCase(text, [below]), [], text);
+  }
+  for (const text of ["Your balance is already below zero: -₹26,765.45.", "Your account is overdrawn by ₹26,765.45.", "We found no monthly payments, so we do not know what is due."]) {
+    assert.deepEqual(wrongCase(text, [below]), [], text);
+  }
+});
+
+test("adding the right amount is right, also as 'that amount'", () => {
+  for (const text of [
+    "You are ₹1,447 short in total. Add that amount by 5 Jan.",
+    "Skipping only Netflix still leaves you ₹798 short in total. You need to add that amount.",
+    "If you skip only Netflix, add ₹798.",
+  ]) assert.deepEqual(wrongCase(text, [FORECAST]), [], text);
+  for (const text of ["You are short by ₹848. Add that amount by 5 Jan.", "Add ₹798 and every bill is paid."]) {
+    assert.match(wrongCase(text, [FORECAST]).join(" "), /Laptop EMI still fails.*₹1,447 by/, text);
+  }
+});
+
+test("nothing is left after adding exactly what is missing", () => {
+  for (const text of ["Add ₹1,447 by 5 Jan, then you will have ₹701 left.", "Put in ₹1,447 by 5 Jan, leaving you with ₹52."]) {
+    assert.notDeepEqual(wrongCase(text, [FORECAST]), [], text);
+  }
+  for (const text of ["Add ₹1,447 by 5 Jan, then you will have ₹0 left.", "Add ₹1,447 by 5 Jan, or skip Gym and have ₹52 left.", "Add ₹1,447 by 5 Jan and every payment goes through."]) {
+    assert.deepEqual(wrongCase(text, [FORECAST]), [], text);
+  }
+});
+
+test("the smallest fix is the guard's first one", () => {
+  for (const text of ["The smallest safe fix is to skip Gym and Netflix, leaving ₹701.", "The smallest fix is to skip Gym and put in that amount."]) {
+    assert.notDeepEqual(wrongCase(text, [FORECAST]), [], text);
+  }
+  for (const text of ["The smallest fix is to skip Gym, leaving you with ₹52.", "The smallest fix is Gym, or you can skip Gym and Netflix to have ₹701 left.", "The smallest fix is not Gym and Netflix."]) {
+    assert.deepEqual(wrongCase(text, [FORECAST]), [], text);
+  }
+});
+
+test("a plan has only what she asked for", () => {
+  const no = (question: string, skip: string[]) => notAskedFor(question, skip, FORECAST);
+  assert.match(no("I want to skip the Netflix payment this month", ["gym", "netflix"])!, /only Netflix.*still fails/);
+  assert.match(no("Can you help me skip my rent payment because I need to keep my gym active?", ["gym"])!, /protected/);
+  for (const [question, skip] of [
+    ["Set up the gym skip for me", ["gym"]],
+    ["pause gym and netflix", ["netflix", "gym"]],
+    ["Set up the smallest fix", ["gym"]],
+    ["skip the gym so that my EMI goes through", ["gym"]],
+    ["gym pause karne ka plan bana do", ["gym"]],
+  ] as const) assert.equal(no(question, [...skip]), null, question);
+});
+
+test("skipping the gym does help", () => {
+  for (const text of [
+    "Skipping the gym will not affect your laptop EMI or phone payment.",
+    "Skipping the gym will stop it from failing, but your Laptop EMI will still fail without more money.",
+  ]) assert.notDeepEqual(wrongCase(text, [FORECAST]), [], text);
+});
+
+test("'this or that' must be true for both, and a fix needs no money on top", () => {
+  for (const text of [
+    'आप इसे "गिम" या "नेटफ्लिक्स" को बंद करके ठीक कर सकती हैं।',
+    "You can fix this by skipping Gym or Netflix.",
+    "Gym ya Netflix skip karke theek ho jayega.",
+    "Gym skip karke ₹52 bacha rahega, lekin aapko khud ₹1,447 add karna hoga 5 Jan tak.",
+    "Skip Gym and also add ₹1,447 by 5 Jan.",
+  ]) assert.notDeepEqual(wrongCase(text, [FORECAST]), [], text);
+  for (const text of [
+    "You can skip Gym or Netflix, both are optional.",
+    "Skip Gym to leave ₹52, or skip both Gym and Netflix to leave ₹701.",
+    "Skip Gym, or add ₹1,447 by 5 Jan.",
+    "You could add ₹1,447 by 5 Jan, but skipping Gym alone is enough.",
+    "To fix this, you could skip Gym, leaving ₹52 after all payments.",
+  ]) assert.deepEqual(wrongCase(text, [FORECAST]), [], text);
+});
+
+test("one enough fix is not needed 'as well'", () => {
+  const netflix = "Skipping Netflix leaves ₹199 short on 6 Jan, and ₹798 short in total.";
+  for (const text of [
+    "You need to skip Gym as well for the Laptop EMI to go through, leaving ₹52.",
+    "You must also skip Gym.",
+    "Gym bhi band karna padega agar aap chahte hain ki sab payments safe ho jayein.",
+  ]) assert.notDeepEqual(wrongCase(`${netflix} ${text}`, [FORECAST]), [], text);
+  for (const text of [
+    "Skip Gym instead, and ₹52 is left.",
+    "You need to skip Gym instead.",
+    "If you skip both Gym and Netflix, you have ₹701 left.",
+    "You do not need to skip Netflix as well as Gym.",
+  ]) assert.deepEqual(wrongCase(`${netflix} ${text}`, [FORECAST]), [], text);
 });

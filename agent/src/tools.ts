@@ -1,4 +1,5 @@
 import type { ContentBlock, Message, Tool } from "@aws-sdk/client-bedrock-runtime";
+import { NOT_FOR_THE_AI } from "./check.ts";
 
 /** What a tool gives back. */
 export type Data = Record<string, unknown>;
@@ -61,6 +62,10 @@ export function toolCalls(reply: Message): ToolCall[] {
 export function wantsPlan(question: string): boolean {
   // A yes is always for one plan. Nobody can ask for plans for ever.
   if (/\b(?:permanent\w*|always|forever|future|from now on|without asking|hamesha)\b|हमेशा/iu.test(question)) return false;
+  // "What if I skip only Netflix?" asks for an answer, not for a plan.
+  const whatIf = /\b(?:agar|what\s+(?:if|happens)|if\s+i|(?:can|could|may|should|shall|do|must)\s+i|kya\s+(?:main|mai|mujhe)|toh\s+kya|kya\s+hoga|kitna|enough|kaa?fi|why|kyun?|kyon|how\s+much)\b|अगर|क्या\s+(?:होगा|मैं)|कितना|काफी|क्यों/iu;
+  const clear = /\b(?:set\s*(?:it\s+|this\s+|that\s+|them\s+)?up|prepare|propose|plan\s+(?:bana|ready|taiyar))\w*|(?:प्लान|योजना)\s+बना/iu;
+  if (whatIf.test(question) && !clear.test(question)) return false;
   return /\b(?:set\s*(?:it\s+|this\s+|that\s+|them\s+)?up|plan|prepare|propose|skip|pause|stop|cancel|approve|do it|fix it|band|bandh|rok|roko|hata|hatao)\w*|रोक|बंद|योजना|प्लान|हटा|छोड़|छोड़/iu.test(question);
 }
 
@@ -114,7 +119,7 @@ export function forAi(data: unknown): unknown {
   if (typeof data !== "object" || data === null) return data;
   return Object.fromEntries(
     Object.entries(data)
-      .filter(([name]) => name !== "summary" && name !== "reason")
+      .filter(([name]) => name !== "summary" && name !== "reason" && !NOT_FOR_THE_AI.includes(name))
       .map(([name, value]) =>
         name.endsWith("_paise") && typeof value === "number"
           ? [name.slice(0, -"_paise".length), rupees(value)]

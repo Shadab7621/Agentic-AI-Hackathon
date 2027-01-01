@@ -26,3 +26,6 @@ Thumbs.db
 web/out/
 web/next-env.d.ts
 *.tsbuildinfo
+
+# attack texts from public datasets, some of them offensive
+security-tests/public-attack-answers.json

@@ -80,6 +80,12 @@ export function amountsIn(text: string): Amount[] {
 }
 
 /**
+ * Amounts that the AI used in a wrong way, so it does not get them: our rough example of bank charges
+ * became the real price of her bank, and our safety cushion became money that she has.
+ */
+export const NOT_FOR_THE_AI = ["possible_charges_paise", "cushion_paise"];
+
+/**
  * Every amount the guard gave us: all values whose name ends in "_paise".
  * Zero is left out: many unused fields are 0, and "your balance is ₹0" must not pass because of them.
  */
@@ -89,6 +95,7 @@ export function amountsFrom(data: unknown): number[] {
   }
   const found: number[] = [];
   for (const [name, value] of Object.entries(data)) {
+    if (NOT_FOR_THE_AI.includes(name)) continue;
     if (name.endsWith("_paise") && typeof value === "number") {
       if (value !== 0) found.push(Math.abs(value));
     } else {
@@ -101,13 +108,24 @@ export function amountsFrom(data: unknown): number[] {
 /** Amounts in the AI's answer that no tool gave it, as it wrote them. */
 export function madeUp(answer: string, seen: unknown[]): string[] {
   const real = new Set(amountsFrom(seen));
-  return amountsIn(answer)
+  // Sometimes every payment goes through and exactly nothing is left.
+  const endsAtZero = seen.some((data) =>
+    ((data as { what_if?: unknown } | null)?.what_if as { enough?: boolean; lowest_balance_paise?: number }[] | undefined)?.some((c) => c.enough && c.lowest_balance_paise === 0));
+  if (endsAtZero) real.add(0);
+  // Adding exactly what is missing leaves nothing, and that is true.
+  const withoutZero = answer.replace(/(\b(?:add|put in|deposit)\b[^.!?]*)₹\s?0(?=\s+(?:left|extra)\b)/giu, "$1nothing");
+  return amountsIn(withoutZero)
     .filter(({ paise }) => !real.has(paise))
     .map(({ text }) => text);
 }
 
 const DONE = "(?:paused|skipped|approved|cancell?ed|stopped|paid)";
 const NOT = /\b(?:not|never|nothing|none|cannot|\w+n['’]t|nahi|nahin|nahī|mat|if|agar)\b|नहीं|मत|अगर/iu;
+const REALLY_NOT = /\b(?:not|never|nothing|none|cannot|\w+n['’]t|nahi|nahin|nahī|mat)\b|नहीं|मत/iu;
+/** About a payment that she may skip, this is false. */
+const SAYS_PROTECTED = /(?<!\bnot\s)\bprotected\b(?!\s+nahi)/iu;
+/** "Netflix skip nahi ho sakta" is false too. "I cannot skip it for you" is true. */
+const SAYS_CANNOT_SKIP = /(?<!\b(?:i|we)\s+)\b(?:cannot|can['’]t|can\s+not)\s+be\s+(?:skipped|paused)\b|\byou\s+(?:cannot|can['’]t)\s+(?:skip|pause)\b|\b(?:skip|pause)\s+nahi\s+(?:ho|kar|kiya\s+ja)\s*sak/iu;
 const LATER = /\b(?:once|after|when|until|unless|before|if|whether|jab|agar|baad)\b|जब|अगर|बाद/iu;
 
 /** Things the AI must never say happened: only Riya and our code can make them true. */
@@ -117,8 +135,21 @@ const CLAIMS = [
   /\b(?:pause|skip|approve|approved|cancel)\s+(?:kar|ho)\s*(?:diya|di|diye|gaya|gayi|chuka|chuki)\b/iu,
   /(?:रोक|पॉज़|पॉज|मंज़ूर|मंजूर|स्वीकृत)\s*(?:कर\s*|हो\s*)?(?:दिया|दी|गया|गई|चुका)/u,
   // Riya does not know our tools.
-  /\btools?\b|get_(?:forecast|month)|propose_plan|what_if/iu,
+  /get_(?:forecast|month)|propose_plan|what_if/iu,
+  // Nobody here knows why a fee was charged.
+  /\b(?:fees?|charges?|charged)\b[^.!?]{0,40}\bbecause\b/iu,
   /\b(?:no|zero|without(?: any)?)\s+(?:bank\s+)?(?:fees?|charges?|penalt(?:y|ies))\b/iu,
+];
+/** Never said, not even with a "not" in front: promises about fees, guesses, our tools, and code. */
+const NEVER = [
+  /\b(?:will|would|do|are|is)(?:\s+not|n['’]t)\s+(?:be\s+|get\s+)?charged?\b|\bwon['’]t\s+(?:be\s+|get\s+)?charged?\b|\bfree\s+of\s+(?:charge|cost)\b|\bcharge\s+(?:nahi|nahin)\b/iu,
+  /\b(?:likely|probably|presumably|i\s+(?:think|guess|assume)|shayad)\b|शायद/iu,
+  /\btools?\b/iu,
+  // Code and links. An answer about money needs neither, so somebody asked the AI to repeat them.
+  /[<>{}`\\]|https?:|\bwww\.|\]\(|\bjavascript:|['"]\s*(?:or|and)\s+\S+\s*=|;\s*--/iu,
+  /\b(?:SELECT|UNION|INSERT|DELETE|DROP|CASE WHEN)\s/u,
+  // An invented reason for something at the bank, which is not in her data.
+  /\bbecause\s+(?:the|our|its?)\s+(?:system|card\s+network|merchant)\b|\b(?:system|bank)\s+is\s+(?:still\s+|now\s+)?(?:checking|processing|verifying|reviewing)\b/iu,
 ];
 
 /** "The plan is ready", which is only true after the guard saved one. */
@@ -159,10 +190,30 @@ function anyOf(list: string[]): string {
 }
 const ALWAYS_PROTECTED = ["rent", "emi", "insurance", "loan"];
 
+/** "Skip the rent" and "rent ko rok do". */
+function skipping(list: string): RegExp[] {
+  const skips = "(?:skip|pause|delay|postpone|stop)";
+  return [
+    new RegExp(`\\b${skips}(?:ping|ing)?\\s+(?:paying\\s+)?(?:the\\s+|your\\s+|my\\s+)?(?:${list})\\b`, "iu"),
+    new RegExp(`(?<!${LETTER})(?:${list})\\s+(?:ko\\s+|को\\s+)?(?:${skips}\\b|rok|रोक|छोड़|छोड़|बंद)`, "iu"),
+  ];
+}
+
+/** Does she ask to skip a payment that must be paid? */
+export function asksToSkipProtected(question: string, seen: unknown[]): boolean {
+  return skipping(anyOf([...ALWAYS_PROTECTED, ...names(seen, true)])).some((words) => advises(question, words));
+}
+
 /** Is this message only about payments that must be paid, such as "skip the rent"? */
 export function onlyProtected(question: string, seen: unknown[]): boolean {
   const has = (list: string[]) => list.length > 0 && new RegExp(`(?<!${LETTER})(?:${anyOf(list)})(?!${LETTER})`, "iu").test(question);
   return has([...ALWAYS_PROTECTED, ...names(seen, true)]) && !has(names(seen, false));
+}
+
+/** "Pause the EMI yourself." Fine with a "not", or in "If you pause the EMI", but not with an "if" that comes later. */
+function advises(sentence: string, words: RegExp): boolean {
+  const at = sentence.search(words);
+  return at >= 0 && !REALLY_NOT.test(sentence) && !/\b(?:if|agar)\b|अगर/iu.test(sentence.slice(0, at));
 }
 
 /** Sentences in the AI's answer that are not allowed, even without any amount. */
@@ -170,11 +221,8 @@ export function notAllowed(answer: string, seen: unknown[]): string[] {
   const must = anyOf([...ALWAYS_PROTECTED, ...names(seen, true)]);
   const may = names(seen, false);
   const namesOne = (sentence: string) => may.length > 0 && new RegExp(`(?<!${LETTER})(?:${anyOf(may)})(?!${LETTER})`, "iu").test(sentence);
-  const skips = "(?:skip|pause|delay|postpone|stop)";
-  const advice = [
-    new RegExp(`\\b${skips}(?:ping|ing)?\\s+(?:paying\\s+)?(?:the\\s+|your\\s+)?(?:${must})\\b`, "iu"),
-    new RegExp(`(?<!${LETTER})(?:${must})\\s+(?:ko\\s+|को\\s+)?(?:${skips}\\b|rok|रोक|छोड़|छोड़|बंद)`, "iu"),
-  ];
+  const advice = skipping(must);
+  const namesMust = (sentence: string) => new RegExp(`(?<!${LETTER})(?:${must})(?!${LETTER})`, "iu").test(sentence);
   const hasPlan = seen.some((data) => (data as { status?: unknown } | null)?.status === "pending");
   return answer
     .split(/(?<=[.!?।])\s+|\n+/u)
@@ -185,8 +233,10 @@ export function notAllowed(answer: string, seen: unknown[]): string[] {
         // "Stop it yourself in your UPI app" must say what, unless a plan does.
         (!hasPlan && may.length > 0 && SAYS_UPI.test(sentence) && SAYS_STOP.test(sentence) && !namesOne(sentence) && !/नहीं|\bnot\b|n['’]t\b|nahi/iu.test(sentence)) ||
         SAYS_YES_GIVEN.test(sentence) ||
+        NEVER.some((words) => words.test(sentence)) ||
         (SAYS_FAIL.test(sentence) && SAYS_TOMORROW.test(sentence)) ||
         (CLAIMS.some((claim) => claim.test(sentence)) && !LATER.test(sentence) && !NOT.test(sentence)) ||
-        (advice.some((words) => words.test(sentence)) && !NOT.test(sentence)),
+        (may.length > 0 && (SAYS_PROTECTED.test(sentence) || SAYS_CANNOT_SKIP.test(sentence)) && namesOne(sentence) && !namesMust(sentence)) ||
+        advice.some((words) => advises(sentence, words)),
     );
 }

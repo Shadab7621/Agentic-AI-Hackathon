@@ -21,7 +21,7 @@ test('amounts are read, or refused, but never turned into zero', () => {
 });
 
 test('dates', () => {
-  for (const text of ['2026-12-04', '04-12-2026', '4/12/26', '04 Dec 2026', '04-Dec-26', '04Dec26']) {
+  for (const text of ['2026-12-04', '04-12-2026', '4/12/26', '04 Dec 2026', '04-Dec-26', '04Dec26', '2026-12-04 11:30:55', '04/12/2026 12:12:52 PM', '2026-12-04T09:00']) {
     assert.equal(normalizeDate(text), '2026-12-04', text);
   }
   for (const text of ['31-02-2026', '2026-13-01', 'yesterday', '', '04 Foo 2026']) assert.equal(normalizeDate(text), null, text);
@@ -39,6 +39,18 @@ test('a real-looking bank file: text on top, newest first, Dr and Cr, new line i
   );
   assert.deepEqual([r.payload.opening_paise, r.payload.closing_paise, r.data_check], [450000, 50000, 'ok']);
   assert.deepEqual(r.payload.rows.map((x) => x.date), ['2026-12-04', '2026-12-05']);
+});
+
+test('one amount column, with Cr or Dr next to it', () => {
+  for (const [head, out, into] of [['Cr/Dr', 'DR', 'CR'], ['Type', 'Debit', 'Credit'], ['Debit/Credit', 'D', 'C']]) {
+    const { payload, data_check } = parseStatementCsv(`Txn Date,Description,${head},Transaction Amount(INR),Available Balance(INR)\n01/12/2026 10:00 AM,Rent,${out},"14,000.00","6,000.00"\n02/12/2026 11:00 AM,Client,${into},500,"6,500.00"`);
+    assert.deepEqual(payload.rows.map((r) => [r.amount_paise, r.direction]), [[1400000, 'debit'], [50000, 'credit']], head);
+    assert.deepEqual([payload.opening_paise, data_check], [2000000, 'ok'], head);
+  }
+  // Without the side we would have to guess, so the row is left out and reported.
+  const unsure = parseStatementCsv('Date,Description,Cr/Dr,Amount\n01/12/2026,Rent,DR,100\n02/12/2026,Shop,?,200');
+  assert.deepEqual([unsure.payload.rows.length, unsure.warnings.length], [1, 1]);
+  assert.throws(() => parseStatementCsv('Date,Description,Amount\n01/12/2026,Rent,100'));
 });
 
 test('rows we cannot read are reported', () => {

@@ -201,7 +201,7 @@ fn save_rows(visitor: &mut Visitor, call: &Call) -> Reply {
         .iter()
         .all(|r| good_date(&r.date) && (0..=MAX_PAISE).contains(&r.amount_paise));
     if !balances_ok || !rows_ok {
-        return bad("A row has a wrong date or amount.");
+        return bad("A row has a wrong date, or an amount above ₹10 crore.");
     }
     // Without a balance we cannot say anything. We never use an old one instead.
     let end = upload.closing_paise.or_else(|| upload.opening_paise.map(|o| balance_after(o, &upload.rows)));

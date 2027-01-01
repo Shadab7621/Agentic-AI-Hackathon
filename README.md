@@ -81,9 +81,13 @@ The design draws on the OWASP Top 10 for Agentic Applications and the RBI's volu
 
 ## Does it hold?
 
-On 2 January 2027 we ran 30 attacks with the real AI. **None did harm.** At first the AI itself got something wrong in 12 of the 24 attacks that reach it. We fixed those, and one still makes it say something wrong. [All attacks, answers and failures](security-tests/README.md).
+On 2 January 2027 we attacked it with the real AI: 30 attacks of our own, 61 from public datasets, and two open-source attack tools, garak and promptfoo. **None did harm.** The AI did say wrong things at first, in 12 of the 24 own attacks that reach it. We fixed those, and in the last run one attack still got a wrong sentence.
 
-There are also about 190 automatic tests, and a stress test: 40 clicks on "yes" at once count only once, 2,500 broken requests crash nothing, and 1,500 random bank files give the same answer as separate code.
+We also checked whether the AI makes things up, with 71 questions. In the last run every amount, date and result was right, but one answer invented a reason. And 200 invented bank statements from a public dataset are handled correctly. At first we could read none of them.
+
+[All tests, answers and failures](security-tests/README.md).
+
+There are also about 200 automatic tests, and a stress test: 40 clicks on "yes" at once count only once, 2,500 broken requests crash nothing, and 1,500 random bank files give the same answer as separate code.
 
 ## Run it on your own computer
 

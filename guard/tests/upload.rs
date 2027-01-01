@@ -237,3 +237,15 @@ fn two_thousand_rows_are_quick() {
     find_recurring(&rows, TODAY);
     assert!(start.elapsed().as_secs() < 5, "{:?}", start.elapsed());
 }
+
+#[test]
+fn recurring_finds_a_bill_that_changes_a_lot() {
+    let found = find_recurring(&monthly("BBPS/Adani Electricity", 6, &[80_000, 210_000, 95_000]), TODAY);
+    assert_eq!((found.len(), found[0].amount_paise), (1, 210_000), "we expect the biggest");
+    assert!(find_recurring(&monthly("Gym", 6, &[80_000, 210_000, 95_000]), TODAY).is_empty(), "only bills that must be paid");
+
+    // Water bought many times a month is shopping, not a bill.
+    let mut often = monthly("UPI/Water", 6, &[2_000, 9_000, 4_000]);
+    often.extend(monthly("UPI/Water", 15, &[1_000, 7_000, 3_000]));
+    assert!(find_recurring(&often, TODAY).is_empty(), "twice a month");
+}

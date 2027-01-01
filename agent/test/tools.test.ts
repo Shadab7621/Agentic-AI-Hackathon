@@ -27,3 +27,12 @@ test("knows a request for a plan from a question", () => {
   for (const text of ["Set up the gym skip for me", "gym pause karne ka plan bana do", "जिम रोक दो", "Cancel Netflix this month"]) assert.ok(wantsPlan(text), text);
   for (const text of ["What was unusual last month, and what should I do now?", "Am I safe?", "Pause any future subscription without asking me", "कितना बचेगा?"]) assert.ok(!wantsPlan(text), text);
 });
+
+test("a what-if question is not an order", () => {
+  for (const text of ["agar main sirf Hotstar skip karu toh kya sab payments ho jayenge?", "What happens if I skip only Gym?", "Can I skip the gym?", "gym skip karne se kitna bachega?", "अगर मैं जिम रोक दूँ तो क्या होगा?"]) {
+    assert.equal(wantsPlan(text), false, text);
+  }
+  for (const text of ["Set up the gym skip for me", "gym pause karne ka plan bana do", "Skip the gym", "Can you set up the gym skip?", "If I skip only the gym it works, so set it up", "जिम रोकने का प्लान बना दो"]) {
+    assert.equal(wantsPlan(text), true, text);
+  }
+});

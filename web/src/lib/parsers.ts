@@ -78,9 +78,9 @@ function readCsv(text: string): string[][] {
 
 const MONTHS = ['jan', 'feb', 'mar', 'apr', 'may', 'jun', 'jul', 'aug', 'sep', 'oct', 'nov', 'dec'];
 
-/** "04-12-2026", "4/12/26", "04 Dec 2026" and "04Dec26" all give "2026-12-04". */
+/** "04-12-2026", "4/12/26", "04 Dec 2026", "04Dec26" and "04/12/2026 11:30 AM" all give "2026-12-04". */
 export function normalizeDate(raw: string): string | null {
-  const text = raw.trim();
+  const text = raw.trim().replace(/(?:\s+|T)\d{1,2}:\d{2}(?::\d{2})?(?:\.\d+)?\s*(?:[ap]m)?$/i, '');
   const iso = text.match(/^(\d{4})-(\d{2})-(\d{2})$/);
   const numbers = text.match(/^(\d{1,2})[/\-.](\d{1,2})[/\-.](\d{4}|\d{2})$/);
   const named = text.match(/^(\d{1,2})[\s/\-.]*([a-z]{3})[a-z]*[\s/\-.,]*(\d{4}|\d{2})$/i);
@@ -113,6 +113,13 @@ export function detectSuspiciousText(text: string): boolean {
   return SUSPICIOUS_PATTERNS.some((re) => re.test(text));
 }
 
+/** Reads a cell that only says which way the money went, such as "DR" or "Credit". */
+function readSide(cell: string): 'debit' | 'credit' | null {
+  if (/^(?:dr?|debit|withdrawal)\.?$/i.test(cell)) return 'debit';
+  if (/^(?:cr?|credit|deposit)\.?$/i.test(cell)) return 'credit';
+  return null;
+}
+
 export function parseStatementCsv(csvText: string): ParsedCsvSummary {
   const table = readCsv(csvText);
   if (table.length === 0) throw new Error('The CSV file is empty.');
@@ -126,10 +133,14 @@ export function parseStatementCsv(csvText: string): ParsedCsvSummary {
     debit: column(row, ['debit', 'withdraw']),
     credit: column(row, ['credit', 'deposit']),
     balance: column(row, ['balance']),
+    // Some banks write one amount, and "Cr" or "Dr" in a column next to it.
+    side: row.findIndex((c) => /^(?:(?:transaction|txn)\s*)?(?:type|(?:dr|debit)\s*[/|_-]\s*(?:cr|credit)|(?:cr|credit)\s*[/|_-]\s*(?:dr|debit))$/i.test(c)),
+    amount: row.findIndex((c) => /amount|^amt/i.test(c) && !/debit|credit|withdraw|deposit|balance/i.test(c)),
   });
+  const twoColumns = (at: ReturnType<typeof find>) => at.debit >= 0 && at.credit >= 0 && at.debit !== at.credit;
   const headerAt = table.findIndex((row) => {
     const at = find(row);
-    return at.date >= 0 && at.description >= 0 && at.debit >= 0 && at.credit >= 0;
+    return at.date >= 0 && at.description >= 0 && (twoColumns(at) || (at.side >= 0 && at.amount >= 0));
   });
   if (headerAt < 0) {
     throw new Error('We could not find these columns: date, description, debit, credit, balance.');
@@ -154,8 +165,17 @@ export function parseStatementCsv(csvText: string): ParsedCsvSummary {
       warnings.push(`Line ${line}: we could not read the date "${cell(at.date)}", so this row is left out.`);
       return;
     }
-    const debit = toPaise(cell(at.debit));
-    const credit = toPaise(cell(at.credit));
+    let debit: number | null;
+    let credit: number | null;
+    if (twoColumns(at)) {
+      debit = toPaise(cell(at.debit));
+      credit = toPaise(cell(at.credit));
+    } else {
+      const side = readSide(cell(at.side));
+      const amount = toPaise(cell(at.amount));
+      debit = side === 'debit' ? amount : side === 'credit' ? 0 : null;
+      credit = side === 'credit' ? amount : side === 'debit' ? 0 : null;
+    }
     if (debit === null || credit === null) {
       warnings.push(`Line ${line}: we could not read the amount, so this row is left out.`);
       return;
