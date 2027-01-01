@@ -1,0 +1,172 @@
+{
+  "name": "Short Month — Approved Reminder Job",
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "short-month-job",
+        "responseMode": "responseNode",
+        "options": {}
+      },
+      "id": "node-webhook-in",
+      "name": "Receive Approved Job",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [220, 300],
+      "webhookId": "short-month-job"
+    },
+    {
+      "parameters": {
+        "jsCode": "const body = $input.first().json.body ?? $input.first().json;\nconst action_id = typeof body.action_id === 'string' ? body.action_id.trim() : '';\nconst type = typeof body.type === 'string' ? body.type.trim() : '';\nconst title = typeof body.title === 'string' ? body.title.trim().slice(0, 140) : '';\nconst date = typeof body.date === 'string' ? body.date.trim() : '';\nconst validDate = /^\\d{4}-\\d{2}-\\d{2}$/.test(date);\nconst validType = type === 'calendar_reminder' || type === 'gmail_draft';\nconst valid = Boolean(action_id && title && validDate && validType);\n\nreturn [{\n  json: {\n    valid,\n    action_id: action_id || 'unknown',\n    type,\n    title,\n    date,\n    start_iso: validDate ? `${date}T09:00:00+05:30` : '',\n    end_iso: validDate ? `${date}T09:15:00+05:30` : '',\n    description: 'Approved inside Short Month. Pause this autopay manually in your UPI app. Short Month cannot move money or change mandates.'\n  }\n}];"
+      },
+      "id": "node-validate",
+      "name": "Validate Job Payload",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [440, 300]
+    },
+    {
+      "parameters": {
+        "rules": {
+          "values": [
+            {
+              "conditions": {
+                "options": { "caseSensitive": true, "typeValidation": "strict" },
+                "conditions": [
+                  {
+                    "leftValue": "={{ $json.valid && $json.type === 'calendar_reminder' }}",
+                    "rightValue": true,
+                    "operator": { "type": "boolean", "operation": "equals" }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "calendar_reminder"
+            },
+            {
+              "conditions": {
+                "options": { "caseSensitive": true, "typeValidation": "strict" },
+                "conditions": [
+                  {
+                    "leftValue": "={{ $json.valid && $json.type === 'gmail_draft' }}",
+                    "rightValue": true,
+                    "operator": { "type": "boolean", "operation": "equals" }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "gmail_draft"
+            }
+          ]
+        },
+        "options": {
+          "fallbackOutput": "extra"
+        }
+      },
+      "id": "node-switch",
+      "name": "Route by Job Type",
+      "type": "n8n-nodes-base.switch",
+      "typeVersion": 3.2,
+      "position": [660, 300]
+    },
+    {
+      "parameters": {
+        "calendar": {
+          "__rl": true,
+          "value": "primary",
+          "mode": "list",
+          "cachedResultName": "Primary"
+        },
+        "start": "={{ $json.start_iso }}",
+        "end": "={{ $json.end_iso }}",
+        "additionalFields": {
+          "summary": "={{ $json.title }}",
+          "description": "={{ $json.description }}"
+        }
+      },
+      "id": "node-gcal",
+      "name": "Create Google Calendar Reminder",
+      "type": "n8n-nodes-base.googleCalendar",
+      "typeVersion": 1.3,
+      "position": [920, 180],
+      "onError": "continueErrorOutput"
+    },
+    {
+      "parameters": {
+        "resource": "draft",
+        "operation": "create",
+        "subject": "={{ $json.title }}",
+        "message": "={{ $json.description }}",
+        "options": {}
+      },
+      "id": "node-gmail",
+      "name": "Create Gmail Draft",
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.1,
+      "position": [920, 320],
+      "onError": "continueErrorOutput"
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={{ { action_id: $('Validate Job Payload').first().json.action_id, result: 'done' } }}",
+        "options": {
+          "responseCode": 200
+        }
+      },
+      "id": "node-reply-done",
+      "name": "Reply Done",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.1,
+      "position": [1180, 220]
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={{ { action_id: $('Validate Job Payload').first().json.action_id, result: 'failed' } }}",
+        "options": {
+          "responseCode": 400
+        }
+      },
+      "id": "node-reply-failed",
+      "name": "Reply Failed",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.1,
+      "position": [1180, 440]
+    }
+  ],
+  "connections": {
+    "Receive Approved Job": {
+      "main": [[{ "node": "Validate Job Payload", "type": "main", "index": 0 }]]
+    },
+    "Validate Job Payload": {
+      "main": [[{ "node": "Route by Job Type", "type": "main", "index": 0 }]]
+    },
+    "Route by Job Type": {
+      "main": [
+        [{ "node": "Create Google Calendar Reminder", "type": "main", "index": 0 }],
+        [{ "node": "Create Gmail Draft", "type": "main", "index": 0 }],
+        [{ "node": "Reply Failed", "type": "main", "index": 0 }]
+      ]
+    },
+    "Create Google Calendar Reminder": {
+      "main": [
+        [{ "node": "Reply Done", "type": "main", "index": 0 }],
+        [{ "node": "Reply Failed", "type": "main", "index": 0 }]
+      ]
+    },
+    "Create Gmail Draft": {
+      "main": [
+        [{ "node": "Reply Done", "type": "main", "index": 0 }],
+        [{ "node": "Reply Failed", "type": "main", "index": 0 }]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "tags": []
+}

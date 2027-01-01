@@ -1,0 +1,63 @@
+date,description,debit,credit,balance
+2026-09-01,Opening Balance,0.00,0.00,31553.00
+2026-09-02,"UPI/Swiggy Instamart/groceries",1245.00,0.00,30308.00
+2026-09-04,"AUTOPAY/IronPulse Gym Mumbai",1499.00,0.00,28809.00
+2026-09-04,"AUTOPAY/Netflix India",649.00,0.00,28160.00
+2026-09-05,"AUTOPAY/Rent - Bandra West Landlord",14000.00,0.00,14160.00
+2026-09-06,"AUTOPAY/HDFC Laptop EMI",4200.00,0.00,9960.00
+2026-09-07,"AUTOPAY/Jio Postpaid Mobile",599.00,0.00,9361.00
+2026-09-09,"NEFT/Kora Studio Design Retainer",0.00,24000.00,33361.00
+2026-09-11,"UPI/Zomato/dinner order",685.00,0.00,32676.00
+2026-09-13,"UPI/Uber India/airport cab",840.00,0.00,31836.00
+2026-09-15,"ATM WDL/HDFC Bandra Linking Rd",3000.00,0.00,28836.00
+2026-09-18,"UPI/DMart Ready/monthly groceries",2430.00,0.00,26406.00
+2026-09-21,"UPI/Third Wave Coffee",420.00,0.00,25986.00
+2026-09-24,"IMPS/Verma Digital Brand Sprint",0.00,12500.00,38486.00
+2026-09-26,"UPI/Mumbai Metro Card Recharge",500.00,0.00,37986.00
+2026-09-28,"UPI/Blinkit/fresh produce",760.00,0.00,37226.00
+2026-09-30,"UPI/Figma Pro Subscription",1350.00,0.00,35876.00
+2026-10-03,"UPI/Zepto/groceries",940.00,0.00,34936.00
+2026-10-04,"AUTOPAY/IronPulse Gym Mumbai",1499.00,0.00,33437.00
+2026-10-04,"AUTOPAY/Netflix India",649.00,0.00,32788.00
+2026-10-05,"AUTOPAY/Rent - Bandra West Landlord",14000.00,0.00,18788.00
+2026-10-06,"AUTOPAY/HDFC Laptop EMI",4200.00,0.00,14588.00
+2026-10-07,"AUTOPAY/Jio Postpaid Mobile",599.00,0.00,13989.00
+2026-10-12,"NEFT/Saffron Labs UI Milestone",0.00,21500.00,35489.00
+2026-10-14,"UPI/Swiggy/lunch combo",530.00,0.00,34959.00
+2026-10-17,"UPI/Rapido Auto & Metro",380.00,0.00,34579.00
+2026-10-19,"UPI/DMart Ready/pantry restock",2150.00,0.00,32429.00
+2026-10-22,"UPI/Burma Burma/client dinner",1640.00,0.00,30789.00
+2026-10-25,"IMPS/Kora Studio Packaging Design",0.00,16500.00,47289.00
+2026-10-27,"UPI/IndiGo/Pune return ticket",4250.00,0.00,43039.00
+2026-10-29,"UPI/Blinkit/essentials",615.00,0.00,42424.00
+2026-10-30,"UPI/Figma Pro Subscription",1350.00,0.00,41074.00
+2026-11-02,"UPI/BigBasket/groceries",1480.00,0.00,39594.00
+2026-11-04,"AUTOPAY/IronPulse Gym Mumbai",1499.00,0.00,38095.00
+2026-11-04,"AUTOPAY/Netflix India",649.00,0.00,37446.00
+2026-11-05,"AUTOPAY/Rent - Bandra West Landlord",14000.00,0.00,23446.00
+2026-11-06,"AUTOPAY/HDFC Laptop EMI",4200.00,0.00,19246.00
+2026-11-07,"AUTOPAY/Jio Postpaid Mobile",599.00,0.00,18647.00
+2026-11-10,"NEFT/Kora Studio Design Retainer",0.00,23000.00,41647.00
+2026-11-13,"UPI/Zomato/weekend takeout",875.00,0.00,40772.00
+2026-11-16,"ATM WDL/ICICI Pali Hill ATM",2500.00,0.00,38272.00
+2026-11-18,"UPI/Uber India/city rides",960.00,0.00,37312.00
+2026-11-21,"UPI/DMart Ready/groceries",1920.00,0.00,35392.00
+2026-11-23,"UPI/Blue Tokai Coffee",540.00,0.00,34852.00
+2026-11-26,"IMPS/Verma Digital Landing Page",0.00,15000.00,49852.00
+2026-11-28,"UPI/Swiggy/dinner order",620.00,0.00,49232.00
+2026-11-30,"UPI/Figma Pro Subscription",1350.00,0.00,47882.00
+2026-12-02,"UPI/Zepto/groceries",1120.00,0.00,46762.00
+2026-12-04,"AUTOPAY/IronPulse Gym Mumbai",1499.00,0.00,45263.00
+2026-12-04,"AUTOPAY/Netflix India",649.00,0.00,44614.00
+2026-12-05,"AUTOPAY/Rent - Bandra West Landlord",14000.00,0.00,30614.00
+2026-12-06,"AUTOPAY/HDFC Laptop EMI",4200.00,0.00,26414.00
+2026-12-07,"AUTOPAY/Jio Postpaid Mobile",599.00,0.00,25815.00
+2026-12-09,"NEFT/Saffron Labs Icon Pack",0.00,14500.00,40315.00
+2026-12-12,"UPI/Swiggy/lunch and snacks",780.00,0.00,39535.00
+2026-12-14,"UPI/Uber India/client meeting",910.00,0.00,38625.00
+2026-12-16,"UPI/SmileCare Dental Clinic - Emergency",13800.00,0.00,24825.00
+2026-12-19,"UPI/DMart Ready/groceries",1680.00,0.00,23145.00
+2026-12-22,"UPI/Zomato/dinner with friends",1150.00,0.00,21995.00
+2026-12-26,"UPI/Mumbai Metro Card Recharge",500.00,0.00,21495.00
+2026-12-29,"UPI/Blinkit/week essentials",645.00,0.00,20850.00
+2026-12-30,"UPI/Figma Pro Subscription",1350.00,0.00,19500.00

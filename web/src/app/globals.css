@@ -1,0 +1,90 @@
+@import "tailwindcss";
+
+:root {
+  --color-paper: #f5f5f5;
+  --color-surface: #ffffff;
+  --color-surface-subtle: #eeede9;
+  --color-ink: #2d3142;
+  --color-muted: #4f5d75;
+  --color-faint: #748096;
+  --color-border: rgba(45, 49, 66, 0.14);
+  --color-border-strong: rgba(45, 49, 66, 0.28);
+  --color-accent: #bf4520;
+  --color-accent-soft: #fbf0ec;
+  --color-accent-border: rgba(191, 69, 32, 0.34);
+  --color-safe: #1f6e4a;
+  --color-safe-soft: #edf6f1;
+  --color-safe-border: rgba(31, 110, 74, 0.28);
+  --color-ai: #2e5aa8;
+  --color-ai-soft: #eef3fb;
+  --color-ai-border: rgba(46, 90, 168, 0.26);
+}
+
+@theme inline {
+  --font-sans: var(--font-geist), "Geist", system-ui, sans-serif;
+  --font-serif: var(--font-instrument-serif), "Instrument Serif", Georgia, serif;
+  --font-mono: var(--font-geist-mono), "Geist Mono", ui-monospace, monospace;
+  --color-paper: var(--color-paper);
+  --color-surface: var(--color-surface);
+  --color-ink: var(--color-ink);
+  --color-muted: var(--color-muted);
+  --color-accent: var(--color-accent);
+  --color-safe: var(--color-safe);
+  --color-ai: var(--color-ai);
+}
+
+html,
+body {
+  background-color: var(--color-paper);
+  color: var(--color-ink);
+  font-family: var(--font-geist), system-ui, sans-serif;
+  -webkit-font-smoothing: antialiased;
+  overflow-x: hidden;
+}
+
+.font-serif-editorial {
+  font-family: var(--font-instrument-serif), "Instrument Serif", Georgia, serif;
+}
+
+.font-mono-ledger {
+  font-family: var(--font-geist-mono), "Geist Mono", ui-monospace, monospace;
+  font-variant-numeric: tabular-nums;
+}
+
+.eyebrow {
+  font-family: var(--font-geist-mono), "Geist Mono", ui-monospace, monospace;
+  font-size: 0.6875rem;
+  font-weight: 500;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--color-muted);
+}
+
+.ledger-card {
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: 6px;
+}
+
+.hatched-locked {
+  background-image: repeating-linear-gradient(
+    -45deg,
+    #cbd2dc,
+    #cbd2dc 4px,
+    #dde1e8 4px,
+    #dde1e8 8px
+  );
+}
+
+.receipt-divider {
+  border-top: 1px dashed var(--color-border-strong);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+}
