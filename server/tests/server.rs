@@ -4,6 +4,8 @@ use guard::api::Reply;
 use guard::rules::{Door, Rulebook};
 use serde_json::{Value, json};
 use server::app::{Request, run};
+use server::limits::{Limits, REQUESTS_A_MINUTE};
+use server::service::{Raw, Service};
 use server::store::{SaveError, Store};
 
 const NOW: i64 = 1_798_800_000;
@@ -15,6 +17,7 @@ fn request(session: &str, method: &str, path: &str, body: Value) -> Request {
         method: method.to_string(),
         path: path.to_string(),
         session: session.to_string(),
+        ip: String::new(),
         body,
         now: NOW,
         new_id: "a1".to_string(),
@@ -107,4 +110,42 @@ async fn app_lets_only_one_yes_through() {
         }
     }
     assert_eq!(approved, 1);
+}
+
+fn service(door: Door) -> Service {
+    Service {
+        door,
+        rulebook: Rulebook::load().unwrap(),
+        store: Arc::new(Store::memory()),
+        ai: None,
+        limits: Limits::from_setting(None),
+    }
+}
+
+async fn raw(service: &Service, method: &str, path: &str, body: &[u8]) -> u16 {
+    service.answer(Raw { method, path, session: RIYA, ip: "10.0.0.1", body }).await.code
+}
+
+#[tokio::test]
+async fn service_refuses_what_it_cannot_read() {
+    let service = service(Door::User);
+    assert_eq!(raw(&service, "GET", "/forecast", b"").await, 200);
+    for bad in [&b"{"[..], b"\xff\xfe", b"<xml/>"] {
+        assert_eq!(raw(&service, "POST", "/rows", bad).await, 400);
+    }
+    let deep = "[".repeat(100_000);
+    assert_eq!(raw(&service, "POST", "/rows", deep.as_bytes()).await, 400, "very deep JSON");
+    assert_eq!(raw(&service, "POST", "/rows", &vec![b' '; 1_000_001]).await, 413);
+    assert_eq!(raw(&service, "POST", "/ask", b"{\"question\":\"hi\"}").await, 404, "no AI behind this door");
+}
+
+#[tokio::test]
+async fn service_stops_spam_at_riyas_door_only() {
+    let user = service(Door::User);
+    let agent = service(Door::Agent);
+    for _ in 0..REQUESTS_A_MINUTE * 2 {
+        raw(&user, "GET", "/forecast", b"").await;
+        assert_eq!(raw(&agent, "GET", "/forecast", b"").await, 200);
+    }
+    assert_eq!(raw(&user, "GET", "/forecast", b"").await, 429);
 }

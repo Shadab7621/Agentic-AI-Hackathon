@@ -5,8 +5,6 @@ use aws_sdk_dynamodb::Client;
 use aws_sdk_dynamodb::types::AttributeValue::{N, S};
 use guard::api::Visitor;
 
-use crate::ask::MAX_A_DAY;
-
 /// A visitor's data is deleted after two days.
 const KEEP_SECONDS: i64 = 2 * 24 * 3600;
 
@@ -27,13 +25,13 @@ pub enum SaveError {
 
 /// Where visitors are kept: memory for tests, DynamoDB on AWS.
 pub enum Store {
-    Memory { visitors: Mutex<HashMap<String, Saved>>, questions: Mutex<HashMap<i64, i64>> },
+    Memory { visitors: Mutex<HashMap<String, Saved>>, counts: Mutex<HashMap<String, i64>> },
     Dynamo { client: Client, table: String },
 }
 
 impl Store {
     pub fn memory() -> Self {
-        Self::Memory { visitors: Mutex::default(), questions: Mutex::default() }
+        Self::Memory { visitors: Mutex::default(), counts: Mutex::default() }
     }
 
     pub async fn load(&self, id: &str) -> Result<Saved, String> {
@@ -55,11 +53,11 @@ impl Store {
         }
     }
 
-    /// Counts one AI question. False means the day's questions are used up.
-    pub async fn count_question(&self, day: i64, now: i64) -> Result<bool, String> {
+    /// Adds one to the counter with this name. False means it is already full.
+    pub async fn count(&self, name: &str, most: i64, now: i64) -> Result<bool, String> {
         match self {
-            Self::Memory { questions, .. } => Ok(memory_count(&mut questions.lock().unwrap(), day)),
-            Self::Dynamo { client, table } => dynamo_count(client, table, day, now).await,
+            Self::Memory { counts, .. } => Ok(memory_count(&mut counts.lock().unwrap(), name, most)),
+            Self::Dynamo { client, table } => dynamo_count(client, table, name, most, now).await,
         }
     }
 }
@@ -123,17 +121,23 @@ async fn dynamo_save(
 
 /// The same rule as `memory_count`. DynamoDB checks and adds in one step,
 /// so two questions at the same moment cannot both take the last place.
-async fn dynamo_count(client: &Client, table: &str, day: i64, now: i64) -> Result<bool, String> {
+async fn dynamo_count(
+    client: &Client,
+    table: &str,
+    name: &str,
+    most: i64,
+    now: i64,
+) -> Result<bool, String> {
     let done = client
         .update_item()
         .table_name(table)
         // A session id cannot contain "#", so no visitor can reach this row.
-        .key("id", S(format!("questions#{day}")))
+        .key("id", S(format!("count#{name}")))
         .update_expression("SET delete_after = :later ADD asked :one")
         .condition_expression("attribute_not_exists(asked) OR asked < :most")
         .expression_attribute_values(":later", N((now + KEEP_SECONDS).to_string()))
         .expression_attribute_values(":one", N("1".to_string()))
-        .expression_attribute_values(":most", N(MAX_A_DAY.to_string()))
+        .expression_attribute_values(":most", N(most.to_string()))
         .send()
         .await;
     match done {
@@ -145,10 +149,10 @@ async fn dynamo_count(client: &Client, table: &str, day: i64, now: i64) -> Resul
     }
 }
 
-/// Counts one question for this day. False if the day is already full.
-fn memory_count(questions: &mut HashMap<i64, i64>, day: i64) -> bool {
-    let asked = questions.entry(day).or_insert(0);
-    if *asked >= MAX_A_DAY {
+/// Adds one to a counter. False if it is already full.
+fn memory_count(counts: &mut HashMap<String, i64>, name: &str, most: i64) -> bool {
+    let asked = counts.entry(name.to_string()).or_insert(0);
+    if *asked >= most {
         return false;
     }
     *asked += 1;

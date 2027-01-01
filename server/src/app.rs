@@ -15,6 +15,9 @@ pub struct Request {
     pub path: String,
     /// The random id the browser made, from the X-Session header.
     pub session: String,
+    /// The visitor's internet address, as AWS saw it. Never from a header,
+    /// because anybody can write anything in a header.
+    pub ip: String,
     pub body: Value,
     pub now: i64,
     pub new_id: String,

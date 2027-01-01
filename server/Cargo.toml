@@ -10,8 +10,13 @@ aws-sdk-lambda = "1"
 guard = { path = "../guard" }
 lambda_http = { version = "1", default-features = false, features = ["apigw_http"] }
 serde_json = "1"
+sha2 = "0.10"
 tokio = { version = "1", features = ["macros", "rt-multi-thread"] }
 uuid = { version = "1", features = ["v4"] }
+
+# Only for the version that runs on your own computer (examples/local.rs).
+[dev-dependencies]
+tokio = { version = "1", features = ["io-util", "net", "process", "time"] }
 
 [profile.release]
 strip = true

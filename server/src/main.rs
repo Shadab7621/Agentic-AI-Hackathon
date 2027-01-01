@@ -1,15 +1,13 @@
 use std::env;
-use std::time::{SystemTime, UNIX_EPOCH};
+use std::sync::Arc;
 
 use guard::rules::{Door, Rulebook};
-use lambda_http::{Body, Error, Response, run, service_fn};
-use serde_json::Value;
-use server::app::{self, Request};
-use server::ask::{Ai, ask};
+use lambda_http::request::RequestContext;
+use lambda_http::{Body, Error, RequestExt, Response, run, service_fn};
+use server::ask::Ai;
+use server::limits::Limits;
+use server::service::{Raw, Service};
 use server::store::Store;
-
-/// The biggest request we accept: 1 MB.
-const MAX_BODY: usize = 1_000_000;
 
 #[tokio::main]
 async fn main() -> Result<(), Error> {
@@ -19,50 +17,43 @@ async fn main() -> Result<(), Error> {
         "agent" => Door::Agent,
         other => return Err(format!("unknown door: {other}").into()),
     };
-    let rulebook = Rulebook::load()?;
     let config = aws_config::load_defaults(aws_config::BehaviorVersion::latest()).await;
-    let store = Store::Dynamo {
-        client: aws_sdk_dynamodb::Client::new(&config),
-        table: env::var("TABLE")?,
+    let service = Service {
+        door,
+        rulebook: Rulebook::load()?,
+        store: Arc::new(Store::Dynamo {
+            client: aws_sdk_dynamodb::Client::new(&config),
+            table: env::var("TABLE")?,
+        }),
+        ai: env::var("AI").ok().map(|name| Ai::Lambda {
+            client: aws_sdk_lambda::Client::new(&config),
+            name,
+        }),
+        limits: Limits::from_setting(env::var("LIMITS").ok().as_deref()),
     };
-    // Only Riya's door can send questions to the AI.
-    let ai = env::var("AI").ok().map(|name| Ai::Lambda {
-        client: aws_sdk_lambda::Client::new(&config),
-        name,
-    });
-    let (rulebook, store, ai) = (&rulebook, &store, ai.as_ref());
-    run(service_fn(move |request| answer(door, rulebook, store, ai, request))).await
+    let service = &service;
+    run(service_fn(move |request| answer(service, request))).await
 }
 
-async fn answer(
-    door: Door,
-    rulebook: &Rulebook,
-    store: &Store,
-    ai: Option<&Ai>,
-    request: lambda_http::Request,
-) -> Result<Response<Body>, Error> {
-    let body: &[u8] = request.body().as_ref();
-    if body.len() > MAX_BODY {
-        return Ok(Response::builder().status(413).body(Body::Empty)?);
+/// The visitor's address, as AWS saw it.
+fn ip_of(request: &lambda_http::Request) -> String {
+    match request.request_context_ref() {
+        Some(RequestContext::ApiGatewayV2(context)) => context.http.source_ip.clone().unwrap_or_default(),
+        _ => String::new(),
     }
-    let request = Request {
-        door,
-        method: request.method().to_string(),
-        path: request.uri().path().to_string(),
-        session: request
-            .headers()
-            .get("x-session")
-            .and_then(|v| v.to_str().ok())
-            .unwrap_or("")
-            .to_string(),
-        body: serde_json::from_slice(body).unwrap_or(Value::Null),
-        now: SystemTime::now().duration_since(UNIX_EPOCH)?.as_secs() as i64,
-        new_id: uuid::Uuid::new_v4().to_string(),
-    };
-    let reply = match ai {
-        Some(ai) if request.method == "POST" && request.path == "/ask" => ask(store, ai, &request).await,
-        _ => app::run(rulebook, store, &request).await,
-    };
+}
+
+async fn answer(service: &Service, request: lambda_http::Request) -> Result<Response<Body>, Error> {
+    let session = request.headers().get("x-session").and_then(|v| v.to_str().ok()).unwrap_or("");
+    let reply = service
+        .answer(Raw {
+            method: request.method().as_str(),
+            path: request.uri().path(),
+            session,
+            ip: &ip_of(&request),
+            body: request.body().as_ref(),
+        })
+        .await;
     Ok(Response::builder()
         .status(reply.code)
         .header("content-type", "application/json")
