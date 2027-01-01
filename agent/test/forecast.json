@@ -3,20 +3,118 @@
   "balance_paise": 1950000,
   "cushion_paise": 50000,
   "status": "at_risk",
-  "data_check": { "result": "ok", "gap_paise": 0 },
+  "data_check": {
+    "result": "ok",
+    "gap_paise": 0
+  },
   "payments": [
-    { "id": "gym", "name": "Gym", "date": "2027-01-04", "amount_paise": 149900, "level": "optional", "balance_after_paise": 1800100, "fails": false },
-    { "id": "netflix", "name": "Netflix", "date": "2027-01-04", "amount_paise": 64900, "level": "optional", "balance_after_paise": 1735200, "fails": false },
-    { "id": "rent", "name": "Rent", "date": "2027-01-05", "amount_paise": 1400000, "level": "protected", "balance_after_paise": 335200, "fails": false },
-    { "id": "emi", "name": "Laptop EMI", "date": "2027-01-06", "amount_paise": 420000, "level": "protected", "balance_after_paise": -84800, "fails": true },
-    { "id": "phone", "name": "Phone", "date": "2027-01-07", "amount_paise": 59900, "level": "protected", "balance_after_paise": -144700, "fails": true }
+    {
+      "id": "gym",
+      "name": "Gym",
+      "date": "2027-01-04",
+      "amount_paise": 149900,
+      "level": "optional",
+      "balance_after_paise": 1800100,
+      "fails": false
+    },
+    {
+      "id": "netflix",
+      "name": "Netflix",
+      "date": "2027-01-04",
+      "amount_paise": 64900,
+      "level": "optional",
+      "balance_after_paise": 1735200,
+      "fails": false
+    },
+    {
+      "id": "rent",
+      "name": "Rent",
+      "date": "2027-01-05",
+      "amount_paise": 1400000,
+      "level": "protected",
+      "balance_after_paise": 335200,
+      "fails": false
+    },
+    {
+      "id": "emi",
+      "name": "Laptop EMI",
+      "date": "2027-01-06",
+      "amount_paise": 420000,
+      "level": "protected",
+      "balance_after_paise": -84800,
+      "fails": true
+    },
+    {
+      "id": "phone",
+      "name": "Phone",
+      "date": "2027-01-07",
+      "amount_paise": 59900,
+      "level": "protected",
+      "balance_after_paise": -144700,
+      "fails": true
+    }
   ],
-  "first_failure": { "payment_id": "emi", "date": "2027-01-06", "short_paise": 84800 },
+  "first_failure": {
+    "payment_id": "emi",
+    "date": "2027-01-06",
+    "short_paise": 84800
+  },
   "total_short_paise": 144700,
   "possible_charges_paise": 120000,
-  "add_money": { "amount_paise": 144700, "by": "2027-01-05" },
+  "add_money": {
+    "amount_paise": 144700,
+    "by": "2027-01-05"
+  },
   "fixes": [
-    { "type": "just_enough", "skip": ["gym"], "left_paise": 5200 },
-    { "type": "safer", "skip": ["gym", "netflix"], "left_paise": 70100 }
+    {
+      "type": "just_enough",
+      "skip": [
+        "gym"
+      ],
+      "left_paise": 5200
+    },
+    {
+      "type": "safer",
+      "skip": [
+        "gym",
+        "netflix"
+      ],
+      "left_paise": 70100
+    }
+  ],
+  "what_if": [
+    {
+      "if_she_skips_only": [],
+      "enough": false,
+      "first_to_fail": "Laptop EMI",
+      "fails_on": "2027-01-06",
+      "short_on_that_day_paise": 84800,
+      "short_in_total_paise": 144700
+    },
+    {
+      "if_she_skips_only": [
+        "Gym"
+      ],
+      "enough": true,
+      "lowest_balance_paise": 5200
+    },
+    {
+      "if_she_skips_only": [
+        "Netflix"
+      ],
+      "enough": false,
+      "first_to_fail": "Laptop EMI",
+      "fails_on": "2027-01-06",
+      "short_on_that_day_paise": 19900,
+      "short_in_total_paise": 79800
+    },
+    {
+      "if_she_skips_only": [
+        "Gym",
+        "Netflix"
+      ],
+      "enough": true,
+      "lowest_balance_paise": 70100
+    }
   ]
 }

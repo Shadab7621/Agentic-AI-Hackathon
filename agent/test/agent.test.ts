@@ -23,17 +23,19 @@ function pretend(...replies: Message[]) {
   return { sent, outside };
 }
 
-test("uses a tool, then answers", async () => {
-  const { sent, outside } = pretend(uses("get_forecast"), says("Your Laptop EMI is ₹848 short on 6 Jan."));
+test("starts with the forecast, and with her own case worked out", async () => {
+  const { sent, outside } = pretend(says("Your Laptop EMI is ₹848 short on 6 Jan."));
   assert.deepEqual(await ask("Am I safe?", outside), {
     answer: "Your Laptop EMI is ₹848 short on 6 Jan.",
     plan: null,
   });
-  assert.deepEqual(sent[0], [{ role: "user", content: [{ text: "Am I safe?" }] }]);
-  assert.equal(sent[1]!.length, 3);
-  const result = sent[1]![2]!.content![0]!.toolResult!;
-  assert.equal(result.toolUseId, "t-get_forecast");
-  assert.equal((result.content![0]!.json as Record<string, unknown>).balance, "₹19,500");
+  assert.deepEqual(sent[0]![0], { role: "user", content: [{ text: "Am I safe?" }] });
+  assert.equal(sent[0]!.length, 3);
+  const facts = sent[0]![2]!.content![0]!.toolResult!.content![0]!.json as Record<string, unknown>;
+  assert.equal(facts.balance, "₹19,500");
+  assert.deepEqual(facts.answer_to_her_question, [
+    "If she skips nothing, Laptop EMI still fails: ₹848 short on that day, and ₹1,447 short in total.",
+  ]);
 });
 
 test("two tools in one reply both get an answer", async () => {
@@ -43,7 +45,7 @@ test("two tools in one reply both get an answer", async () => {
   };
   const { sent, outside } = pretend(both, says("The gym is optional."));
   await ask("Explain", outside);
-  assert.equal(sent[1]![2]!.content!.length, 2);
+  assert.equal(sent[1]!.at(-1)!.content!.length, 2);
 });
 
 test("a made-up amount goes back to the AI and is never shown", async () => {
@@ -95,9 +97,9 @@ test("a saved plan is not lost when the AI stops answering", async () => {
   const { outside } = pretend(uses("propose_plan", { skip: ["gym"] }));
   const think = outside.think;
   let turns = 0;
-  outside.think = async (messages) => {
+  outside.think = async (messages, language) => {
     if (++turns > 1) throw new Error("busy");
-    return think(messages);
+    return think(messages, language);
   };
   const { answer, plan } = await ask("Set it up", outside);
   assert.equal(plan?.title, "Pause Gym once");
@@ -119,10 +121,29 @@ test("the AI cannot run tools without end", async () => {
   outside.use = async (name, input) => (used++, pretendGuard(name, input));
   await ask("Explain", outside);
   assert.equal(used, 8);
-  assert.equal(sent[1]![2]!.content!.length, 50, "every request still gets a reply");
+  assert.equal(sent[1]!.at(-1)!.content!.length, 50, "every request still gets a reply");
 });
 
 test("thinking that was cut off is never shown", async () => {
   const { outside } = pretend(says("<thinking>secret plan"), says("The gym is optional."));
   assert.equal((await ask("Explain", outside)).answer, "The gym is optional.");
+});
+
+test("a real amount from the wrong case goes back with the right one", async () => {
+  const { sent, outside } = pretend(
+    uses("get_forecast"),
+    says("Skipping Netflix leaves the EMI short by ₹848 on 6 Jan."),
+    says("Skipping only Netflix still leaves the EMI ₹199 short on 6 Jan."),
+  );
+  assert.match((await ask("Why is skipping Netflix not enough?", outside)).answer, /₹199/);
+  assert.match(sent[2]!.at(-1)!.content![0]!.text!, /only Netflix, Laptop EMI still fails: ₹199 short/);
+});
+
+test("a true answer in the wrong language is tried once more, and never thrown away", async () => {
+  const hinglish = says("Rent pause nahi ho sakta, yeh protected hai.");
+  const better = pretend(hinglish, says("Rent cannot be paused, because it is protected."));
+  assert.match((await ask("Can I skip rent this month?", better.outside)).answer, /^Rent cannot/);
+  const stubborn = pretend(hinglish);
+  assert.match((await ask("Can I skip rent this month?", stubborn.outside)).answer, /^Rent pause/);
+  assert.equal(stubborn.sent.length, 2);
 });

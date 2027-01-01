@@ -9,11 +9,11 @@ use crate::approval::{
 };
 use crate::attack::attack;
 use crate::recurring::find_recurring;
-use crate::report::{CheckResult, DataCheck, Month, build_report};
+use crate::report::{CheckResult, DataCheck, Month, build_report, what_ifs};
 use crate::rules::{Action as Step, Ask, Door, Rulebook};
 use crate::summary::{Overview, make_overview};
 use crate::types::{Level, Payment};
-use crate::upload::{BankRow, check_rows, clean_text, good_date};
+use crate::upload::{BankRow, balance_after, check_rows, clean_text, good_date};
 
 /// Every visitor is Riya, with their own private copy of her month.
 const PERSON: &str = "riya";
@@ -157,6 +157,15 @@ fn forecast_reply(visitor: &Visitor) -> Reply {
     }
 }
 
+/// The same forecast for the AI, with every "what if she skips this" worked out.
+fn forecast_for_ai(visitor: &Visitor) -> Reply {
+    let mut answer = forecast_reply(visitor);
+    if let Ok(report) = build_report(&visitor.month) {
+        answer.body["what_if"] = json!(what_ifs(&visitor.month, &report));
+    }
+    answer
+}
+
 #[derive(Deserialize)]
 struct Upload {
     opening_paise: Option<i64>,
@@ -194,6 +203,11 @@ fn save_rows(visitor: &mut Visitor, call: &Call) -> Reply {
     if !balances_ok || !rows_ok {
         return bad("A row has a wrong date or amount.");
     }
+    // Without a balance we cannot say anything. We never use an old one instead.
+    let end = upload.closing_paise.or_else(|| upload.opening_paise.map(|o| balance_after(o, &upload.rows)));
+    let Some(balance_paise) = end else {
+        return bad("Tell us your balance now. We cannot check your payments without it.");
+    };
     for row in &mut upload.rows {
         row.description = clean_text(&row.description);
     }
@@ -204,7 +218,7 @@ fn save_rows(visitor: &mut Visitor, call: &Call) -> Reply {
     let month = &mut next.month;
     month.today = today_for(&upload.rows[upload.rows.len() - 1].date);
     month.data_check = check_rows(upload.opening_paise, upload.closing_paise, &upload.rows);
-    month.balance_paise = upload.closing_paise.unwrap_or(month.balance_paise);
+    month.balance_paise = balance_paise;
     month.payments = find_recurring(&upload.rows, &month.today);
     next.overview = make_overview(&upload.rows, month);
     next.plans.clear();
@@ -339,7 +353,7 @@ fn agent_door(rulebook: &Rulebook, visitor: &mut Visitor, call: &Call, parts: &[
     }
 
     match (call.method.as_str(), parts) {
-        ("GET", ["forecast"]) => forecast_reply(visitor),
+        ("GET", ["forecast"]) => forecast_for_ai(visitor),
         ("GET", ["month"]) => reply(200, json!(visitor.overview)),
         ("POST", ["actions"]) => new_plan(rulebook, visitor, call),
         _ => not_found(),

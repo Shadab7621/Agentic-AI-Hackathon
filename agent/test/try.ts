@@ -12,9 +12,9 @@ for (const question of questions) {
   let turns = 0;
   const used: string[] = [];
   const { answer, plan } = await ask(question, {
-    think: async (messages) => {
+    think: async (messages, language) => {
       turns++;
-      const reply = await nova(messages);
+      const reply = await nova(messages, language);
       if (process.env.SHOW) console.log("   ", JSON.stringify(reply.content));
       return reply;
     },

@@ -14,7 +14,8 @@ async function pretend(messages: Message[]): Promise<Message> {
     content: [{ toolUse: { toolUseId: name, name, input } }],
   });
   const wantsPlan = /set up|plan|skip|pause/i.test(question);
-  if (messages.length === 1) return wantsPlan ? use("propose_plan", { skip: ["gym"] }) : use("get_forecast");
+  // The first message holds the forecast already.
+  if (messages.length === 3 && wantsPlan) return use("propose_plan", { skip: ["gym"] });
   const last = messages.at(-1)!.content![0]!.toolResult?.content?.[0]?.json as Data | undefined;
   const failure = last?.first_failure as { date: string; short: string } | null | undefined;
   const answer = wantsPlan

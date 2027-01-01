@@ -1,4 +1,5 @@
 import { BedrockRuntimeClient, ConverseCommand, type Message } from "@aws-sdk/client-bedrock-runtime";
+import { SPEAK, type Language } from "./language.ts";
 import { INSTRUCTIONS } from "./prompt.ts";
 import { TOOLS } from "./tools.ts";
 
@@ -10,11 +11,11 @@ const client = new BedrockRuntimeClient({ region: "ap-south-1", maxAttempts: 2 }
 const WAIT = 15_000;
 
 /** Sends the conversation to Amazon Nova. */
-export async function nova(messages: Message[]): Promise<Message> {
+export async function nova(messages: Message[], language: Language): Promise<Message> {
   const answer = await client.send(
     new ConverseCommand({
       modelId: MODEL,
-      system: [{ text: INSTRUCTIONS }],
+      system: [{ text: INSTRUCTIONS }, { text: SPEAK[language] }],
       messages,
       toolConfig: { tools: TOOLS },
       inferenceConfig: { maxTokens: 800, temperature: 0 },

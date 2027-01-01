@@ -27,6 +27,14 @@ pub fn good_date(date: &str) -> bool {
     date.parse::<chrono::NaiveDate>().is_ok_and(|d| d.to_string() == date)
 }
 
+/// The balance after all these rows.
+pub fn balance_after(opening: i64, rows: &[BankRow]) -> i64 {
+    rows.iter().fold(opening, |balance, row| match row.direction {
+        Direction::Credit => balance + row.amount_paise,
+        Direction::Debit => balance - row.amount_paise,
+    })
+}
+
 /// Opening balance + money in - money out must equal the closing balance.
 /// Pasted SMS has no opening or closing balance, so it cannot be checked.
 pub fn check_rows(opening: Option<i64>, closing: Option<i64>, rows: &[BankRow]) -> DataCheck {
@@ -37,15 +45,7 @@ pub fn check_rows(opening: Option<i64>, closing: Option<i64>, rows: &[BankRow]) 
         };
     };
 
-    let mut total = opening;
-    for row in rows {
-        match row.direction {
-            Direction::Credit => total += row.amount_paise,
-            Direction::Debit => total -= row.amount_paise,
-        }
-    }
-
-    let gap = closing - total;
+    let gap = closing - balance_after(opening, rows);
     let result = if gap == 0 {
         CheckResult::Ok
     } else {

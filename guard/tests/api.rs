@@ -343,3 +343,30 @@ fn a_file_from_another_time_starts_from_its_own_last_day() {
     // Riya's own file brings her day back.
     assert_eq!(app.user("POST", "/rows", bank_file()).body, sample());
 }
+
+#[test]
+fn a_file_without_a_balance_never_borrows_an_old_one() {
+    let mut app = App::new();
+    let mut file = bank_file();
+    file["opening_paise"] = Value::Null;
+    file["closing_paise"] = Value::Null;
+    assert_eq!(app.user("POST", "/rows", file.clone()).code, 400);
+    assert_eq!(app.user("GET", "/forecast", Value::Null).body, sample());
+
+    // The first balance and all the rows are enough to work out the last one.
+    file["opening_paise"] = json!(3_155_300);
+    let report = app.user("POST", "/rows", file).body;
+    assert_eq!(report["balance_paise"], 1_950_000);
+    assert_eq!(report["data_check"]["result"], "not_checked");
+}
+
+#[test]
+fn the_ai_gets_every_what_if_ready_made() {
+    let mut app = App::new();
+    let forecast = app.call(Door::Agent, "GET", "/forecast", Value::Null).body;
+    // The AI's own tests use the same answer.
+    let expected: Value =
+        serde_json::from_str(include_str!("../../agent/test/forecast.json")).unwrap();
+    assert_eq!(forecast["what_if"], expected["what_if"]);
+    assert!(app.user("GET", "/forecast", Value::Null).body.get("what_if").is_none());
+}

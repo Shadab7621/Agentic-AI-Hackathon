@@ -127,7 +127,7 @@ resource "aws_iam_role_policy" "program" {
 
 resource "aws_lambda_function" "door" {
   for_each = {
-    user-door  = { seconds = 60, settings = { DOOR = "user", AI = "closecall-ai" } }
+    user-door  = { seconds = 60, settings = { DOOR = "user", AI = "closecall-ai", LIMITS = "on" } }
     agent-door = { seconds = 10, settings = { DOOR = "agent" } }
   }
 
@@ -136,6 +136,7 @@ resource "aws_lambda_function" "door" {
   filename         = var.server_zip
   source_code_hash = filebase64sha256(var.server_zip)
   runtime          = "provided.al2023"
+  architectures    = ["x86_64"]
   handler          = "bootstrap"
   memory_size      = 256
   timeout          = each.value.seconds
@@ -161,6 +162,7 @@ resource "aws_lambda_function" "ai" {
   filename         = data.archive_file.agent.output_path
   source_code_hash = data.archive_file.agent.output_base64sha256
   runtime          = "nodejs24.x"
+  architectures    = ["x86_64"]
   handler          = "index.handler"
   memory_size      = 512
   timeout          = 50

@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import {
   FileSpreadsheet,
@@ -25,6 +25,7 @@ export default function UploadPage() {
 
   const [tab, setTab] = useState<'csv' | 'sms'>('csv');
   const [parsedCsv, setParsedCsv] = useState<ParsedCsvSummary | null>(null);
+  const [csvBalance, setCsvBalance] = useState('');
   const [smsText, setSmsText] = useState('');
   const [smsOpening, setSmsOpening] = useState('');
   const [smsClosing, setSmsClosing] = useState('');
@@ -33,11 +34,18 @@ export default function UploadPage() {
   const [fileName, setFileName] = useState<string | null>(null);
   const [submitting, setSubmitting] = useState(false);
   const [showJson, setShowJson] = useState(false);
+  const errorBox = useRef<HTMLDivElement>(null);
+
+  // The button can be far below the message, so bring the message into view.
+  useEffect(() => {
+    if (error) errorBox.current?.scrollIntoView({ block: 'center' });
+  }, [error]);
 
   function handleCsvText(text: string, name: string) {
     try {
       const parsed = parseStatementCsv(text);
       setParsedCsv(parsed);
+      setCsvBalance('');
       setFileName(name);
       setError(null);
     } catch (err) {
@@ -117,9 +125,16 @@ export default function UploadPage() {
     }
   }
 
+  // Some banks leave the balance out of the file, so we ask for it.
+  const csvHasNoBalance = parsedCsv !== null && parsedCsv.payload.closing_paise === null;
+
   const activePayload: PostRowsRequest | null =
     tab === 'csv'
-      ? parsedCsv?.payload ?? null
+      ? parsedCsv && {
+          ...parsedCsv.payload,
+          closing_paise:
+            parsedCsv.payload.closing_paise ?? (csvBalance.trim() === '' ? null : toPaise(csvBalance)),
+        }
       : smsResult && smsResult.rows.length > 0
       ? {
           // An empty box means "I do not know", which is not the same as zero.
@@ -185,7 +200,7 @@ export default function UploadPage() {
       </div>
 
       {error && (
-        <div role="alert" className="p-3.5 rounded-[6px] border border-[var(--color-accent-border)] bg-[var(--color-accent-soft)] text-[13px] text-[var(--color-accent)]">
+        <div ref={errorBox} role="alert" className="p-3.5 rounded-[6px] border border-[var(--color-accent-border)] bg-[var(--color-accent-soft)] text-[13px] text-[var(--color-accent)]">
           {error}
         </div>
       )}
@@ -381,6 +396,21 @@ export default function UploadPage() {
         </section>
       )}
 
+      {tab === 'csv' && csvHasNoBalance && (
+        <label className="ledger-card p-5 block">
+          <span className="text-[14px] font-medium">What is your balance now (₹)?</span>
+          <span className="block text-[12.5px] text-[var(--color-muted)]">
+            This file does not say. We cannot check your payments without it.
+          </span>
+          <input
+            type="number"
+            value={csvBalance}
+            onChange={(e) => setCsvBalance(e.target.value)}
+            className="mt-2 w-full sm:w-64 px-3 py-2 rounded-[4px] border border-[var(--color-border-strong)] bg-[var(--color-surface)] font-mono-ledger text-[13px]"
+          />
+        </label>
+      )}
+
       {/* Normalized rows table */}
       {activePayload && (
         <section className="ledger-card overflow-hidden">
@@ -404,7 +434,7 @@ export default function UploadPage() {
               </button>
               <button
                 type="button"
-                disabled={submitting || activePayload.rows.length > MAX_ROWS}
+                disabled={submitting || activePayload.rows.length > MAX_ROWS || activePayload.closing_paise === null}
                 onClick={() => handleSubmitToGuard(activePayload)}
                 className="inline-flex items-center gap-1.5 px-4 py-2 rounded-[4px] bg-[var(--color-ink)] text-white text-[13px] font-medium hover:bg-[#1f2330] disabled:opacity-60 cursor-pointer"
               >

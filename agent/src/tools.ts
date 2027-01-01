@@ -14,7 +14,7 @@ export const TOOLS: Tool[] = [
     toolSpec: {
       name: "get_forecast",
       description:
-        "Balance, coming payments, which one fails first, how much is missing, and the smallest fixes.",
+        "Balance, coming payments, which one fails first, how much is missing, the smallest fixes, and what_if: the result of skipping nothing, each payment alone, or all of them.",
       inputSchema: NO_INPUT,
     },
   },
@@ -30,7 +30,7 @@ export const TOOLS: Tool[] = [
     toolSpec: {
       name: "propose_plan",
       description:
-        "Prepares a plan to skip optional payments once. It waits for Riya's approval. It does not pause anything.",
+        "Saves a plan to skip optional payments once, for Riya to approve. Use it only when she tells you to set it up, prepare it or do it. Never for questions such as can I, what if, or how much is left: get_forecast has those answers in what_if.",
       inputSchema: {
         json: {
           type: "object",
@@ -82,6 +82,9 @@ export function doorFor(name: string, input: Data): { method: string; path: stri
   return null;
 }
 
+/** The AI read "add_money" as money that was coming in. */
+const RENAMED: Record<string, string> = { add_money: "instead_of_skipping_she_must_put_in_herself" };
+
 /**
  * The same data with ready-made rupees, so the AI only has to copy: "left_paise": 5200 becomes "left": "₹52".
  * Leaves out the sentences our code wrote for the screen.
@@ -95,7 +98,7 @@ export function forAi(data: unknown): unknown {
       .map(([name, value]) =>
         name.endsWith("_paise") && typeof value === "number"
           ? [name.slice(0, -"_paise".length), rupees(value)]
-          : [name, forAi(value)],
+          : [RENAMED[name] ?? name, forAi(value)],
       ),
   );
 }

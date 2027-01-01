@@ -116,6 +116,8 @@ const CLAIMS = [
   new RegExp(`\\b(?:is|was|are|were|been|has been|have been)\\s+(?:now\\s+|already\\s+|successfully\\s+)*${DONE}\\b`, "iu"),
   /\b(?:pause|skip|approve|approved|cancel)\s+(?:kar|ho)\s*(?:diya|di|diye|gaya|gayi|chuka|chuki)\b/iu,
   /(?:रोक|पॉज़|पॉज|मंज़ूर|मंजूर|स्वीकृत)\s*(?:कर\s*|हो\s*)?(?:दिया|दी|गया|गई|चुका)/u,
+  // Riya does not know our tools.
+  /\btools?\b|get_(?:forecast|month)|propose_plan|what_if/iu,
   /\b(?:no|zero|without(?: any)?)\s+(?:bank\s+)?(?:fees?|charges?|penalt(?:y|ies))\b/iu,
 ];
 

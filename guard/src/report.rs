@@ -203,3 +203,55 @@ pub fn build_report(month: &Month) -> Result<Report, TooManyChoices> {
         fixes,
     })
 }
+
+/// What happens if Riya skips exactly these payments and nothing else.
+/// The AI copies from here, so it never has to work anything out.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize)]
+pub struct WhatIf {
+    /// The names, such as "Gym". Empty means that she skips nothing.
+    pub if_she_skips_only: Vec<String>,
+    pub enough: bool,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub lowest_balance_paise: Option<i64>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub first_to_fail: Option<String>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub fails_on: Option<String>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub short_on_that_day_paise: Option<i64>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub short_in_total_paise: Option<i64>,
+}
+
+fn what_if_skip(month: &Month, skip: &[String]) -> WhatIf {
+    let name_of = |id: &String| month.payments.iter().find(|p| &p.id == id).map(|p| p.name.clone());
+    let rows = forecast(month.balance_paise, &month.payments, skip);
+    let lowest = rows.iter().map(|r| r.balance_after_paise).min().unwrap_or(month.balance_paise);
+    let fail = rows.iter().find(|r| r.fails);
+    WhatIf {
+        if_she_skips_only: skip.iter().filter_map(name_of).collect(),
+        enough: fail.is_none(),
+        lowest_balance_paise: fail.is_none().then_some(lowest),
+        first_to_fail: fail.and_then(|r| name_of(&r.id)),
+        fails_on: fail.map(|r| r.date.clone()),
+        short_on_that_day_paise: fail.map(|r| -r.balance_after_paise),
+        short_in_total_paise: fail.map(|_| -lowest),
+    }
+}
+
+/// Nothing, each payment she may skip alone, every suggested fix, and all of them.
+pub fn what_ifs(month: &Month, report: &Report) -> Vec<WhatIf> {
+    let choices: Vec<String> =
+        month.payments.iter().filter(|p| p.can_skip()).map(|p| p.id.clone()).collect();
+    let mut groups: Vec<Vec<String>> = vec![Vec::new()];
+    groups.extend(choices.iter().map(|id| vec![id.clone()]));
+    groups.extend(report.fixes.iter().map(|f| f.skip.clone()));
+    groups.push(choices);
+    let mut done: Vec<Vec<String>> = Vec::new();
+    for group in groups {
+        if !done.contains(&group) {
+            done.push(group);
+        }
+    }
+    done.iter().map(|skip| what_if_skip(month, skip)).collect()
+}
