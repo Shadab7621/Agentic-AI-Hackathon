@@ -27,6 +27,16 @@ export function formatShortDate(isoDate: string): string {
   return `${d} ${months[(m - 1) % 12] ?? ''} ${y}`.replace(/\s2027$/, '');
 }
 
+/** "December 2026" for "2026-12". */
+export function formatMonth(month: string): string {
+  const [y, m] = month.split('-').map(Number);
+  const names = [
+    'January', 'February', 'March', 'April', 'May', 'June',
+    'July', 'August', 'September', 'October', 'November', 'December',
+  ];
+  return names[m - 1] ? `${names[m - 1]} ${y}` : month;
+}
+
 export function formatFullDate(isoDate: string): string {
   const parts = isoDate.split('-').map(Number);
   if (parts.length !== 3 || parts.some(Number.isNaN)) return isoDate;

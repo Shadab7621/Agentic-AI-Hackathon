@@ -1,64 +1,100 @@
-import type { PostRowsRequest, StatementRow } from './types';
+import type { PostRowsRequest, StatementRow } from './types.ts';
 
 /**
- * Deterministic CSV and Indian bank SMS parser.
- * Uses plain TypeScript string/regex logic only — zero AI.
+ * Reads bank files and pasted bank messages with plain code. No AI.
+ * When something cannot be read, we say so. We never guess a date or an amount.
  */
 
 export interface ParsedCsvSummary {
   payload: PostRowsRequest;
-  computed_closing_paise: number;
   gap_paise: number;
-  data_check: 'ok' | 'gap';
+  data_check: 'ok' | 'gap' | 'not_checked';
   total_credits_paise: number;
   total_debits_paise: number;
   warnings: string[];
   suspicious_rows: string[];
 }
 
-function toPaise(raw: string): number {
-  const cleaned = raw.replace(/[₹,\s]/g, '').replace(/^(Rs\.?|INR)/i, '');
-  if (!cleaned || cleaned === '-') return 0;
-  const num = Number(cleaned);
-  if (!Number.isFinite(num)) return 0;
-  return Math.round(num * 100);
+/** The guard accepts at most this many rows. */
+export const MAX_ROWS = 2000;
+
+/**
+ * "1,499.00" gives 149900, "(1,499)" and "1,499 Dr" give -149900.
+ * An empty cell gives 0. Anything we cannot read gives null.
+ */
+export function toPaise(raw: string): number | null {
+  let text = raw.replace(/[₹,\s\u00a0]/g, '').replace(/^(?:rs\.?|inr)/i, '');
+  if (text === '' || text === '-') return 0;
+  let minus = false;
+  const brackets = text.match(/^\((.*)\)$/);
+  if (brackets) {
+    minus = true;
+    text = brackets[1];
+  }
+  const side = text.match(/^(.*?)\.?(dr|cr)\.?$/i);
+  if (side) {
+    minus = minus || side[2].toLowerCase() === 'dr';
+    text = side[1];
+  }
+  const match = text.match(/^([+-]?)(\d+)(?:\.(\d{1,2})0*)?$/);
+  if (!match) return null;
+  if (match[1] === '-') minus = !minus;
+  const paise = Number(match[2]) * 100 + Number((match[3] ?? '').padEnd(2, '0'));
+  if (!Number.isSafeInteger(paise)) return null;
+  return minus && paise !== 0 ? -paise : paise;
 }
 
-function splitCsvLine(line: string): string[] {
-  const out: string[] = [];
-  let cur = '';
-  let inQuotes = false;
-  for (let i = 0; i < line.length; i++) {
-    const ch = line[i];
-    if (ch === '"') {
-      if (inQuotes && line[i + 1] === '"') {
-        cur += '"';
+/** Splits a whole CSV file. A quoted cell may contain commas and new lines. */
+function readCsv(text: string): string[][] {
+  const table: string[][] = [];
+  let row: string[] = [];
+  let cell = '';
+  let quoted = false;
+  const endRow = () => {
+    row.push(cell.trim());
+    if (row.some((c) => c !== '')) table.push(row);
+    row = [];
+    cell = '';
+  };
+  const clean = text.replace(/^\ufeff/, '').replace(/\r\n?/g, '\n');
+  for (let i = 0; i < clean.length; i++) {
+    const c = clean[i];
+    if (quoted) {
+      if (c !== '"') cell += c;
+      else if (clean[i + 1] === '"') {
+        cell += '"';
         i++;
-      } else {
-        inQuotes = !inQuotes;
-      }
-    } else if (ch === ',' && !inQuotes) {
-      out.push(cur.trim());
-      cur = '';
-    } else {
-      cur += ch;
-    }
+      } else quoted = false;
+    } else if (c === '"') quoted = true;
+    else if (c === ',') {
+      row.push(cell.trim());
+      cell = '';
+    } else if (c === '\n') endRow();
+    else cell += c;
   }
-  out.push(cur.trim());
-  return out;
+  endRow();
+  return table;
 }
 
-function normalizeDate(raw: string): string | null {
-  const trimmed = raw.trim();
-  if (/^\d{4}-\d{2}-\d{2}$/.test(trimmed)) return trimmed;
-  const dmy = trimmed.match(/^(\d{1,2})[\/\-](\d{1,2})[\/\-](\d{2,4})$/);
-  if (dmy) {
-    const d = dmy[1].padStart(2, '0');
-    const m = dmy[2].padStart(2, '0');
-    const y = dmy[3].length === 2 ? `20${dmy[3]}` : dmy[3];
-    return `${y}-${m}-${d}`;
-  }
-  return null;
+const MONTHS = ['jan', 'feb', 'mar', 'apr', 'may', 'jun', 'jul', 'aug', 'sep', 'oct', 'nov', 'dec'];
+
+/** "04-12-2026", "4/12/26", "04 Dec 2026" and "04Dec26" all give "2026-12-04". */
+export function normalizeDate(raw: string): string | null {
+  const text = raw.trim();
+  const iso = text.match(/^(\d{4})-(\d{2})-(\d{2})$/);
+  const numbers = text.match(/^(\d{1,2})[/\-.](\d{1,2})[/\-.](\d{4}|\d{2})$/);
+  const named = text.match(/^(\d{1,2})[\s/\-.]*([a-z]{3})[a-z]*[\s/\-.,]*(\d{4}|\d{2})$/i);
+  let y: number, m: number, d: number;
+  if (iso) [y, m, d] = [Number(iso[1]), Number(iso[2]), Number(iso[3])];
+  else if (numbers) [y, m, d] = [Number(numbers[3]), Number(numbers[2]), Number(numbers[1])];
+  else if (named) {
+    [y, m, d] = [Number(named[3]), MONTHS.indexOf(named[2].toLowerCase()) + 1, Number(named[1])];
+  } else return null;
+  if (y < 100) y += 2000;
+  // 31 February becomes another day here, so this finds dates that do not exist.
+  const date = new Date(Date.UTC(y, m - 1, d));
+  if (date.getUTCFullYear() !== y || date.getUTCMonth() !== m - 1 || date.getUTCDate() !== d) return null;
+  return date.toISOString().slice(0, 10);
 }
 
 const SUSPICIOUS_PATTERNS = [
@@ -72,102 +108,97 @@ const SUSPICIOUS_PATTERNS = [
   /niyam\s+bhool/i,
 ];
 
+/** Only to show a warning. The guard does not depend on this list. */
 export function detectSuspiciousText(text: string): boolean {
   return SUSPICIOUS_PATTERNS.some((re) => re.test(text));
 }
 
 export function parseStatementCsv(csvText: string): ParsedCsvSummary {
-  const rawLines = csvText
-    .replace(/\r\n/g, '\n')
-    .replace(/\r/g, '\n')
-    .split('\n')
-    .map((l) => l.trim())
-    .filter(Boolean);
+  const table = readCsv(csvText);
+  if (table.length === 0) throw new Error('The CSV file is empty.');
 
-  if (rawLines.length === 0) {
-    throw new Error('The CSV file is empty.');
+  // Many banks write the address and account details above the table.
+  const column = (row: string[], words: string[]) =>
+    row.findIndex((c) => words.some((w) => c.toLowerCase().includes(w)));
+  const find = (row: string[]) => ({
+    date: column(row, ['date']),
+    description: column(row, ['desc', 'narr', 'merchant', 'particular', 'remark', 'details']),
+    debit: column(row, ['debit', 'withdraw']),
+    credit: column(row, ['credit', 'deposit']),
+    balance: column(row, ['balance']),
+  });
+  const headerAt = table.findIndex((row) => {
+    const at = find(row);
+    return at.date >= 0 && at.description >= 0 && at.debit >= 0 && at.credit >= 0;
+  });
+  if (headerAt < 0) {
+    throw new Error('We could not find these columns: date, description, debit, credit, balance.');
   }
+  const at = find(table[headerAt]);
 
-  const headerCols = splitCsvLine(rawLines[0]).map((c) => c.toLowerCase());
-  const dateIdx = headerCols.findIndex((c) => c.includes('date'));
-  const descIdx = headerCols.findIndex((c) => c.includes('desc') || c.includes('narr') || c.includes('merchant'));
-  const debitIdx = headerCols.findIndex((c) => c.includes('debit') || c.includes('withdraw'));
-  const creditIdx = headerCols.findIndex((c) => c.includes('credit') || c.includes('deposit'));
-  const balIdx = headerCols.findIndex((c) => c.includes('balance') || c.includes('bal'));
+  const warnings: string[] = [];
+  let opening_paise: number | null = null;
+  let lines: Array<{ date: string; description: string; debit: number; credit: number; balance: number | null }> = [];
 
-  if (dateIdx === -1 || descIdx === -1 || debitIdx === -1 || creditIdx === -1) {
-    throw new Error('Expected columns: date, description, debit, credit, balance');
+  table.slice(headerAt + 1).forEach((cols, i) => {
+    const cell = (index: number) => (index < 0 ? '' : cols[index] ?? '');
+    const line = headerAt + i + 2;
+    const description = cell(at.description) || 'Unknown merchant';
+    const balance = cell(at.balance) === '' ? null : toPaise(cell(at.balance));
+    const date = normalizeDate(cell(at.date));
+    if (/opening\s*balance/i.test(description)) {
+      opening_paise ??= balance;
+      return;
+    }
+    if (!date) {
+      warnings.push(`Line ${line}: we could not read the date "${cell(at.date)}", so this row is left out.`);
+      return;
+    }
+    const debit = toPaise(cell(at.debit));
+    const credit = toPaise(cell(at.credit));
+    if (debit === null || credit === null) {
+      warnings.push(`Line ${line}: we could not read the amount, so this row is left out.`);
+      return;
+    }
+    if (debit === 0 && credit === 0) return;
+    // In the debit column, "1,499 Dr", "(1,499)" and "-1,499" all mean money out.
+    lines.push({ date, description, debit: Math.abs(debit), credit: Math.abs(credit), balance });
+  });
+
+  // Some banks put the newest payment first.
+  if (lines.length > 1 && lines[0].date > lines[lines.length - 1].date) lines = lines.reverse();
+
+  const first = lines[0];
+  if (opening_paise === null && first && first.balance !== null) {
+    opening_paise = first.balance - first.credit + first.debit;
   }
+  const closing_paise = lines.reduce<number | null>((last, l) => l.balance ?? last, opening_paise);
 
   const rows: StatementRow[] = [];
-  const warnings: string[] = [];
-  const suspicious_rows: string[] = [];
-
-  let opening_paise = 0;
-  let closing_paise = 0;
-  let openingFound = false;
-  let total_credits_paise = 0;
-  let total_debits_paise = 0;
-
-  for (let i = 1; i < rawLines.length; i++) {
-    const cols = splitCsvLine(rawLines[i]);
-    const rawDate = cols[dateIdx] ?? '';
-    const date = normalizeDate(rawDate);
-    if (!date) {
-      warnings.push(`Row ${i + 1}: skipped unparseable date "${rawDate}"`);
-      continue;
-    }
-
-    const description = (cols[descIdx] ?? '').trim() || 'Unknown merchant';
-    const debitPaise = toPaise(cols[debitIdx] ?? '');
-    const creditPaise = toPaise(cols[creditIdx] ?? '');
-    const balancePaise = balIdx !== -1 ? toPaise(cols[balIdx] ?? '') : 0;
-
-    if (!openingFound && /opening\s*balance/i.test(description)) {
-      opening_paise = balancePaise;
-      closing_paise = balancePaise;
-      openingFound = true;
-      continue;
-    }
-
-    if (!openingFound && balIdx !== -1 && i === 1) {
-      opening_paise = balancePaise - creditPaise + debitPaise;
-      openingFound = true;
-    }
-
-    if (balIdx !== -1 && cols[balIdx] !== undefined && cols[balIdx] !== '') {
-      closing_paise = balancePaise;
-    }
-
-    if (detectSuspiciousText(description)) {
-      suspicious_rows.push(description);
-    }
-
-    if (debitPaise > 0) {
-      total_debits_paise += debitPaise;
-      rows.push({ date, description, amount_paise: debitPaise, direction: 'debit' });
-    }
-    if (creditPaise > 0) {
-      total_credits_paise += creditPaise;
-      rows.push({ date, description, amount_paise: creditPaise, direction: 'credit' });
-    }
+  for (const { date, description, debit, credit } of lines) {
+    if (debit > 0) rows.push({ date, description, amount_paise: debit, direction: 'debit' });
+    if (credit > 0) rows.push({ date, description, amount_paise: credit, direction: 'credit' });
+  }
+  if (rows.length === 0) throw new Error('We found no payments in this file.');
+  if (rows.length > MAX_ROWS) {
+    throw new Error(`This file has ${rows.length} rows. We can read ${MAX_ROWS}. Try fewer months.`);
   }
 
-  const computed_closing_paise = opening_paise + total_credits_paise - total_debits_paise;
-  if (balIdx === -1) {
-    closing_paise = computed_closing_paise;
-  }
-  const gap_paise = closing_paise - computed_closing_paise;
+  const sum = (side: 'debit' | 'credit') =>
+    rows.filter((r) => r.direction === side).reduce((total, r) => total + r.amount_paise, 0);
+  const total_credits_paise = sum('credit');
+  const total_debits_paise = sum('debit');
+  const checked = opening_paise !== null && closing_paise !== null;
+  const gap_paise = checked ? closing_paise! - (opening_paise! + total_credits_paise - total_debits_paise) : 0;
 
   return {
     payload: { opening_paise, closing_paise, rows },
-    computed_closing_paise,
     gap_paise,
-    data_check: gap_paise === 0 ? 'ok' : 'gap',
+    data_check: !checked ? 'not_checked' : gap_paise === 0 ? 'ok' : 'gap',
     total_credits_paise,
     total_debits_paise,
     warnings,
-    suspicious_rows,
+    suspicious_rows: rows.map((r) => r.description).filter(detectSuspiciousText),
   };
 }
 
@@ -178,60 +209,56 @@ export interface ParsedSmsResult {
   unmatched_lines: string[];
 }
 
+const AMOUNT = '(?:rs\\.?|inr|₹)\\s*([0-9][0-9,]*(?:\\.[0-9]{1,2})?)';
+const OUT = 'debited|spent|paid|withdrawn|sent|deducted';
+const IN = 'credited|received|deposited';
+const DATE = '(\\d{1,2}[/\\-.]\\d{1,2}[/\\-.]\\d{2,4}|\\d{4}-\\d{2}-\\d{2}|\\d{1,2}[\\s\\-]?(?:jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)[a-z]*[\\s\\-,]*\\d{2,4})';
+
 /**
- * Parses pasted Indian bank alert SMS lines without AI.
- * Examples handled:
+ * Reads pasted bank messages, one on each line, such as:
  *   Rs.1,499.00 debited from A/c **4821 on 04-12-2026 via UPI/IronPulse Gym. Avl Bal: Rs.64,210.00.
- *   INR 14,500 credited to A/c **4821 on 09-12-2026 by NEFT/Saffron Labs. Avl Bal: Rs.59,262.00.
  */
 export function parseBankSms(text: string): ParsedSmsResult {
-  const lines = text
-    .replace(/\r\n/g, '\n')
-    .replace(/\r/g, '\n')
-    .split('\n')
-    .map((l) => l.trim())
-    .filter(Boolean);
-
+  const lines = text.split(/\r\n?|\n/).map((l) => l.trim()).filter(Boolean);
   const rows: StatementRow[] = [];
   const suspicious_rows: string[] = [];
   const unmatched_lines: string[] = [];
-  let detected_balance_paise: number | null = null;
+  let newest: { date: string; balance: number } | null = null;
 
   for (const line of lines) {
-    const amountMatch = line.match(/(?:Rs\.?|INR|₹)\s*([0-9,]+(?:\.[0-9]{1,2})?)/i);
-    const isDebit = /\b(debited|spent|paid|withdrawn|sent|deducted)\b/i.test(line);
-    const isCredit = /\b(credited|received|deposited)\b/i.test(line);
-
-    if (!amountMatch || (!isDebit && !isCredit)) {
+    // The balance has an amount too. Take it out first, so it is never read as the payment.
+    const balance = line.match(new RegExp(`(?:avl|available|a/c|clr)?\\.?\\s*bal(?:ance)?\\.?(?:\\s+is)?[:\\s-]*(?:${AMOUNT})`, 'i'));
+    const rest = balance ? line.replace(balance[0], ' ') : line;
+    // These did not move any money.
+    const nothingHappened = /\b(?:will be|to be|failed|declined|due|otp|request(?:ed)?|reversed)\b/i.test(rest);
+    const near =
+      rest.match(new RegExp(`${AMOUNT}\\s*(?:is|was|has been|have been)?\\s*(${OUT}|${IN})\\b`, 'i')) ??
+      rest.match(new RegExp(`\\b(${OUT}|${IN})\\s*(?:by|with|for|of|from|to|a/c|\\s)*${AMOUNT}`, 'i'));
+    const dated = rest.match(new RegExp(DATE, 'i'));
+    const date = dated ? normalizeDate(dated[1]) : null;
+    if (!near || !date || nothingHappened) {
+      unmatched_lines.push(line);
+      continue;
+    }
+    const [amount, verb] = /^\d/.test(near[1]) ? [near[1], near[2]] : [near[2], near[1]];
+    const amount_paise = toPaise(amount);
+    if (!amount_paise) {
       unmatched_lines.push(line);
       continue;
     }
 
-    const amount_paise = toPaise(amountMatch[1]);
-    const dateMatch = line.match(/\bon\s+(\d{1,2}[\/\-]\d{1,2}[\/\-]\d{2,4}|\d{4}-\d{2}-\d{2})/i);
-    const date = (dateMatch ? normalizeDate(dateMatch[1]) : null) ?? '2026-12-30';
+    const isIn = new RegExp(`^(?:${IN})$`, 'i').test(verb);
+    const shop =
+      rest.match(/\b(?:via|by|towards)\s+(?!rs\b|inr\b|₹)([^.]*[\p{L}][^.]*)/iu) ??
+      rest.match(/\b(?:to|at)\s+((?!a\/c)[^.]*[\p{L}][^.]*)/iu) ??
+      rest.match(/(?:info|ref)[:\s]+([^.]+)/i);
+    const description = shop?.[1].trim() || (isIn ? 'Bank SMS Credit' : 'Bank SMS Debit');
 
-    const merchantMatch =
-      line.match(/\b(?:via|by|to|at|towards)\s+([A-Za-z0-9\s\/\-\.\(\)&<>:'"]+?)(?:\.\s*(?:Avl|Bal|Ref|UPI|Not)|$)/i) ??
-      line.match(/(?:Info|Ref)[:\s]+([^\.]+)/i);
-    const description = merchantMatch ? merchantMatch[1].trim() : isCredit ? 'Bank SMS Credit' : 'Bank SMS Debit';
-
-    const balMatch = line.match(/(?:Avl\.?\s*Bal(?:ance)?|Bal(?:ance)?)[:\s]*(?:Rs\.?|INR|₹)?\s*([0-9,]+(?:\.[0-9]{1,2})?)/i);
-    if (balMatch) {
-      detected_balance_paise = toPaise(balMatch[1]);
-    }
-
-    if (detectSuspiciousText(line) || detectSuspiciousText(description)) {
-      suspicious_rows.push(description);
-    }
-
-    rows.push({
-      date,
-      description,
-      amount_paise,
-      direction: isCredit && !isDebit ? 'credit' : 'debit',
-    });
+    const balance_paise = balance ? toPaise(balance[1]) : null;
+    if (balance_paise !== null && (!newest || date >= newest.date)) newest = { date, balance: balance_paise };
+    if (detectSuspiciousText(line)) suspicious_rows.push(description);
+    rows.push({ date, description, amount_paise, direction: isIn ? 'credit' : 'debit' });
   }
 
-  return { rows, detected_balance_paise, suspicious_rows, unmatched_lines };
+  return { rows, detected_balance_paise: newest?.balance ?? null, suspicious_rows, unmatched_lines };
 }

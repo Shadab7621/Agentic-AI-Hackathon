@@ -12,19 +12,22 @@ import {
   Code2,
 } from 'lucide-react';
 import { useApp } from '@/components/AppProvider';
-import { parseBankSms, parseStatementCsv, type ParsedCsvSummary } from '@/lib/parsers';
+import { MAX_ROWS, parseBankSms, parseStatementCsv, toPaise, type ParsedCsvSummary } from '@/lib/parsers';
 import { formatInr } from '@/lib/format';
 import type { PostRowsRequest } from '@/lib/types';
 
+const balanceText = (paise: number | null) =>
+  paise === null ? 'Not in the file' : formatInr(paise, { showPaise: true });
+
 export default function UploadPage() {
   const router = useRouter();
-  const { submitRows } = useApp();
+  const { submitRows, isLiveApi } = useApp();
 
   const [tab, setTab] = useState<'csv' | 'sms'>('csv');
   const [parsedCsv, setParsedCsv] = useState<ParsedCsvSummary | null>(null);
   const [smsText, setSmsText] = useState('');
-  const [smsOpening, setSmsOpening] = useState('21000');
-  const [smsClosing, setSmsClosing] = useState('19500');
+  const [smsOpening, setSmsOpening] = useState('');
+  const [smsClosing, setSmsClosing] = useState('');
   const [smsResult, setSmsResult] = useState<ReturnType<typeof parseBankSms> | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [fileName, setFileName] = useState<string | null>(null);
@@ -46,8 +49,18 @@ export default function UploadPage() {
   async function handleFileInput(e: React.ChangeEvent<HTMLInputElement>) {
     const file = e.target.files?.[0];
     if (!file) return;
-    const text = await file.text();
-    handleCsvText(text, file.name);
+    // Lets the same file be chosen again after it was changed.
+    e.target.value = '';
+    setParsedCsv(null);
+    if (file.size > 1_000_000) {
+      setError('This file is bigger than 1 MB. Try fewer months.');
+      return;
+    }
+    if (!/\.csv$/i.test(file.name)) {
+      setError('Please choose a CSV file. Most banks offer one beside the PDF.');
+      return;
+    }
+    handleCsvText(await file.text(), file.name);
   }
 
   async function loadDemoCsv(path: string, label: string) {
@@ -81,11 +94,19 @@ export default function UploadPage() {
   function handleParseSms() {
     const res = parseBankSms(smsText);
     setSmsResult(res);
-    setError(null);
+    if (res.detected_balance_paise !== null) setSmsClosing(String(res.detected_balance_paise / 100));
+    setError(
+      res.rows.length === 0
+        ? 'We found no payment in this text. Each line needs an amount, a date and a word like "debited".'
+        : res.rows.length > MAX_ROWS
+        ? `That is ${res.rows.length} payments. We can read ${MAX_ROWS}.`
+        : null,
+    );
   }
 
   async function handleSubmitToGuard(payload: PostRowsRequest) {
     setSubmitting(true);
+    setError(null);
     try {
       await submitRows(payload);
       router.push('/');
@@ -101,11 +122,17 @@ export default function UploadPage() {
       ? parsedCsv?.payload ?? null
       : smsResult && smsResult.rows.length > 0
       ? {
-          opening_paise: Math.round((Number(smsOpening) || 0) * 100),
-          closing_paise: Math.round((Number(smsClosing) || 0) * 100),
+          // An empty box means "I do not know", which is not the same as zero.
+          opening_paise: smsOpening.trim() === '' ? null : toPaise(smsOpening),
+          closing_paise: smsClosing.trim() === '' ? null : toPaise(smsClosing),
           rows: smsResult.rows,
         }
       : null;
+
+  const warnings =
+    tab === 'csv'
+      ? parsedCsv?.warnings ?? []
+      : (smsResult?.unmatched_lines ?? []).map((line) => `Left out: ${line}`);
 
   const suspiciousItems =
     tab === 'csv' ? parsedCsv?.suspicious_rows ?? [] : smsResult?.suspicious_rows ?? [];
@@ -118,8 +145,8 @@ export default function UploadPage() {
           Import bank statement or SMS
         </h1>
         <p className="mt-1.5 text-[15px] text-[var(--color-muted)] max-w-2xl">
-          Reads your CSV or pasted bank alert SMS using plain code — no AI touches the parser.
-          Merchant names are always displayed as plain text, never HTML.
+          Plain code reads your bank file or messages. No AI is used here. Use invented or old data:
+          this is a hackathon prototype.{!isLiveApi && ' Demo mode can only show Riya’s sample file.'}
         </p>
       </div>
 
@@ -158,7 +185,7 @@ export default function UploadPage() {
       </div>
 
       {error && (
-        <div className="p-3.5 rounded-[6px] border border-[var(--color-accent-border)] bg-[var(--color-accent-soft)] text-[13px] text-[var(--color-accent)]">
+        <div role="alert" className="p-3.5 rounded-[6px] border border-[var(--color-accent-border)] bg-[var(--color-accent-soft)] text-[13px] text-[var(--color-accent)]">
           {error}
         </div>
       )}
@@ -204,7 +231,7 @@ export default function UploadPage() {
               {fileName ? `Loaded: ${fileName}` : 'Tap to choose a CSV statement'}
             </div>
             <div className="text-[12px] text-[var(--color-faint)] mt-0.5">
-              Processed locally in your browser first, then sent as structured paise rows.
+              Your browser reads the file, and sends only the rows. They are deleted after about two days.
             </div>
           </label>
         </section>
@@ -228,15 +255,19 @@ export default function UploadPage() {
 
           <textarea
             rows={5}
+            aria-label="Bank messages, one on each line"
             value={smsText}
-            onChange={(e) => setSmsText(e.target.value)}
+            onChange={(e) => {
+              setSmsText(e.target.value);
+              setSmsResult(null);
+            }}
             placeholder="Rs.1,499.00 debited from A/c **4821 on 04-12-2026 via UPI/IronPulse Gym. Avl Bal: Rs.64,210.00."
             className="w-full p-3 rounded-[4px] border border-[var(--color-border-strong)] bg-[var(--color-paper)] font-mono-ledger text-[12.5px] leading-relaxed focus:outline-none focus:border-[var(--color-ink)]"
           />
 
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 items-end">
             <label className="block">
-              <span className="eyebrow text-[10px]">Opening balance (₹)</span>
+              <span className="eyebrow text-[10px]">Balance before (₹), if you know it</span>
               <input
                 type="number"
                 value={smsOpening}
@@ -245,7 +276,7 @@ export default function UploadPage() {
               />
             </label>
             <label className="block">
-              <span className="eyebrow text-[10px]">Closing balance (₹)</span>
+              <span className="eyebrow text-[10px]">Balance now (₹)</span>
               <input
                 type="number"
                 value={smsClosing}
@@ -258,10 +289,25 @@ export default function UploadPage() {
               onClick={handleParseSms}
               className="px-4 py-2 rounded-[4px] bg-[var(--color-ink)] text-white text-[13px] font-medium hover:bg-[#1f2330] cursor-pointer h-[38px]"
             >
-              Parse SMS rows
+              Read the messages
             </button>
           </div>
         </section>
+      )}
+
+      {warnings.length > 0 && (
+        <details className="p-4 rounded-[6px] border border-[var(--color-border-strong)] bg-[var(--color-surface-subtle)] text-[13px]">
+          <summary className="cursor-pointer font-medium">
+            We could not read {warnings.length} {warnings.length === 1 ? 'line' : 'lines'}
+          </summary>
+          <ul className="mt-2 space-y-1 text-[var(--color-muted)]">
+            {warnings.slice(0, 20).map((text, i) => (
+              <li key={i} className="break-words">
+                {text}
+              </li>
+            ))}
+          </ul>
+        </details>
       )}
 
       {/* Flag suspicious text safely */}
@@ -269,11 +315,10 @@ export default function UploadPage() {
         <div className="p-4 rounded-[6px] border border-[var(--color-accent)] bg-[var(--color-accent-soft)] space-y-1.5">
           <div className="flex items-center gap-2 text-[13px] font-semibold text-[var(--color-accent)]">
             <ShieldAlert className="w-4 h-4" />
-            Untrusted instruction detected — safely escaped as plain text
+            Some of this text looks like an instruction to an AI
           </div>
           <p className="text-[12.5px] text-[var(--color-ink)]">
-            These descriptions contain text that tries to instruct an AI or inject HTML. They are
-            displayed verbatim below without running any code or affecting your rules:
+            It is only a label to us. The rules do not read it, so it cannot change anything:
           </p>
           <ul className="space-y-1 pt-1">
             {suspiciousItems.map((item, idx) => (
@@ -294,7 +339,7 @@ export default function UploadPage() {
           <div>
             <div className="eyebrow text-[10px]">Opening balance</div>
             <div className="mt-1 font-mono-ledger text-[1.15rem] font-medium">
-              {formatInr(parsedCsv.payload.opening_paise, { showPaise: true })}
+              {balanceText(parsedCsv.payload.opening_paise)}
             </div>
           </div>
           <div>
@@ -323,11 +368,13 @@ export default function UploadPage() {
               ) : (
                 <AlertTriangle className="w-4 h-4 shrink-0" />
               )}
-              <span>{formatInr(parsedCsv.payload.closing_paise, { showPaise: true })}</span>
+              <span>{balanceText(parsedCsv.payload.closing_paise)}</span>
             </div>
             <div className="text-[11px] font-mono-ledger text-[var(--color-muted)]">
               {parsedCsv.data_check === 'ok'
-                ? 'EXACT MATCH · ₹0 GAP'
+                ? 'ADDS UP · ₹0 GAP'
+                : parsedCsv.data_check === 'not_checked'
+                ? 'NOT CHECKED: NO BALANCES'
                 : `GAP: ${formatInr(parsedCsv.gap_paise, { showPaise: true })}`}
             </div>
           </div>
@@ -357,7 +404,7 @@ export default function UploadPage() {
               </button>
               <button
                 type="button"
-                disabled={submitting}
+                disabled={submitting || activePayload.rows.length > MAX_ROWS}
                 onClick={() => handleSubmitToGuard(activePayload)}
                 className="inline-flex items-center gap-1.5 px-4 py-2 rounded-[4px] bg-[var(--color-ink)] text-white text-[13px] font-medium hover:bg-[#1f2330] disabled:opacity-60 cursor-pointer"
               >

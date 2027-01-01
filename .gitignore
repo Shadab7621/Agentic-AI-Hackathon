@@ -21,3 +21,8 @@ Thumbs.db
 .terraform/
 *.tfstate*
 *.tfplan
+
+# website build files
+web/out/
+web/next-env.d.ts
+*.tsbuildinfo

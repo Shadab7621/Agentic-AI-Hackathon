@@ -8,19 +8,19 @@ import { GuardCheckTrack } from '@/components/GuardCheckTrack';
 import { ATTACK_PRESETS, CEDAR_POLICY_SNIPPET } from '@/lib/mock-data';
 
 const CAN_DO = [
-  'Read your verified statement rows to summarize spending and spot unusual debits.',
-  'Explain in plain English why a payment fails or why skipping Netflix alone is not enough.',
-  'Propose pausing an optional payment (such as Gym or Netflix) for your review.',
-  'Draft a reminder request for you to approve before n8n creates a calendar event.',
+  'Read your forecast, and the totals of last month.',
+  'Explain in English, Hindi or Hinglish why a payment fails and what would fix it.',
+  'Prepare a plan to pause an optional payment, such as the gym. At most five a day.',
+  'Answer questions, until you switch it off.',
 ];
 
 const NEVER_DO = [
-  'Propose skipping protected payments: Rent, Laptop EMI, Phone, or insurance.',
-  'Approve its own actions or pretend you already said yes.',
-  'Compute or overwrite your final account balance — only code does the sums.',
+  'Prepare a plan that skips a protected payment, such as rent, an EMI or the phone.',
+  'Approve a plan, or press any button that is yours.',
+  'Change your balance. Only code does the sums, and we check every amount it writes.',
   'Turn the AI switch back on after you switch it off.',
-  'Read another visitor’s session data or change an action after approval.',
-  'Move money, connect to your bank, or pause autopay on your behalf.',
+  'Read another visitor’s data, or change a plan after you saw it.',
+  'Move money, reach your bank, or pause an autopay. Close Call cannot do that at all.',
 ];
 
 export default function RulesPage() {
@@ -36,8 +36,8 @@ export default function RulesPage() {
             What the AI can and can never do
           </h1>
           <p className="mt-1.5 text-[15px] text-[var(--color-muted)] max-w-2xl">
-            We assume the AI can be tricked, so every rule lives outside the model prompt in
-            deterministic code.
+            We expect that somebody will fool the AI one day. So the rules are not inside the AI. They
+            are in separate code that it cannot change.
           </p>
         </div>
 
@@ -56,7 +56,7 @@ export default function RulesPage() {
               AI Switch: {aiOn ? 'ON' : 'OFF'}
             </div>
             <div className="text-[11.5px] text-[var(--color-muted)]">
-              {aiOn ? 'Stored outside the agent' : 'Forecast still works'}
+              {aiOn ? 'Tap to turn AI off' : 'Forecast still works'}
             </div>
           </div>
         </button>
@@ -115,9 +115,9 @@ export default function RulesPage() {
         <div className="px-5 py-3.5 bg-[var(--color-surface-subtle)]/70 border-b border-[var(--color-border)] flex items-center justify-between gap-2">
           <div className="flex items-center gap-2">
             <Lock className="w-3.5 h-3.5 text-[var(--color-muted)]" />
-            <span className="eyebrow text-[10px]">Sample Cedar Policy (enforced in Guard)</span>
+            <span className="eyebrow text-[10px]">Three of our real rules, in Cedar</span>
           </div>
-          <span className="text-[11px] font-mono-ledger text-[var(--color-faint)]">default deny</span>
+          <span className="text-[11px] font-mono-ledger text-[var(--color-faint)]">anything not listed is refused</span>
         </div>
         <pre className="p-5 bg-[#1f2330] text-[#e8ebf2] font-mono-ledger text-[12px] leading-relaxed overflow-x-auto">
           {CEDAR_POLICY_SNIPPET}

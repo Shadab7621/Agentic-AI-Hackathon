@@ -1,0 +1,94 @@
+import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+import { test } from 'node:test';
+import { previewForecast } from '../src/lib/forecast.ts';
+import { CEDAR_POLICY_SNIPPET, INITIAL_FORECAST } from '../src/lib/mock-data.ts';
+import { normalizeDate, parseBankSms, parseStatementCsv, toPaise } from '../src/lib/parsers.ts';
+
+const file = (name: string) => readFileSync(new URL(`../../${name}`, import.meta.url), 'utf8');
+
+test("Riya's file adds up", () => {
+  const { payload, data_check, warnings } = parseStatementCsv(file('demo-data/riya-statement.csv'));
+  assert.deepEqual([payload.opening_paise, payload.closing_paise, payload.rows.length], [3155300, 1950000, 61]);
+  assert.deepEqual([data_check, warnings], ['ok', []]);
+});
+
+test('amounts are read, or refused, but never turned into zero', () => {
+  for (const [text, paise] of [['1,499.00', 149900], ['₹ 1,499', 149900], ['(1,499)', -149900], ['1,499.5 Dr', -149950], ['1,499 Cr', 149900], ['', 0], ['-', 0], ['-20', -2000]] as const) {
+    assert.equal(toPaise(text), paise, text);
+  }
+  for (const text of ['abc', '1.2.3', '1e9', 'NaN', '99999999999999999999']) assert.equal(toPaise(text), null, text);
+});
+
+test('dates', () => {
+  for (const text of ['2026-12-04', '04-12-2026', '4/12/26', '04 Dec 2026', '04-Dec-26', '04Dec26']) {
+    assert.equal(normalizeDate(text), '2026-12-04', text);
+  }
+  for (const text of ['31-02-2026', '2026-13-01', 'yesterday', '', '04 Foo 2026']) assert.equal(normalizeDate(text), null, text);
+});
+
+test('a file without balances is not called OK', () => {
+  const r = parseStatementCsv('Date,Description,Debit,Credit\n04-12-2026,Gym,1499,\n');
+  assert.deepEqual([r.data_check, r.payload.opening_paise, r.payload.closing_paise], ['not_checked', null, null]);
+});
+
+test('a real-looking bank file: text on top, newest first, Dr and Cr, new line in a cell', () => {
+  const r = parseStatementCsv(
+    'HDFC BANK,,,,\nAccount,XX4821,,,\nTxn Date,Narration,Withdrawal Amt.,Deposit Amt.,Closing Balance\n' +
+      '05/12/26,"UPI-RENT\nDEC","14,000.00",,"500.00 Cr"\n04/12/26,"NEFT-CLIENT, MUMBAI",,"10,000.00","14,500.00 Cr"\n',
+  );
+  assert.deepEqual([r.payload.opening_paise, r.payload.closing_paise, r.data_check], [450000, 50000, 'ok']);
+  assert.deepEqual(r.payload.rows.map((x) => x.date), ['2026-12-04', '2026-12-05']);
+});
+
+test('rows we cannot read are reported', () => {
+  const r = parseStatementCsv('date,description,debit,credit,balance\n04-12-2026,A,10,,90\nsoon,B,10,,80\n05-12-2026,C,ten,,70\n');
+  assert.equal(r.payload.rows.length, 1);
+  assert.equal(r.warnings.length, 2);
+  assert.throws(() => parseStatementCsv('a,b\n1,2'), /columns/);
+  assert.throws(() => parseStatementCsv(''), /empty/);
+});
+
+test("Riya's messages", () => {
+  const r = parseBankSms(file('demo-data/sample-sms.txt'));
+  assert.deepEqual(r.rows.map((x) => [x.date, x.amount_paise, x.direction]), [
+    ['2026-12-04', 149900, 'debit'],
+    ['2026-12-05', 1400000, 'debit'],
+    ['2026-12-09', 1450000, 'credit'],
+    ['2026-12-16', 1380000, 'debit'],
+    ['2026-12-29', 64500, 'debit'],
+  ]);
+  assert.equal(r.detected_balance_paise, 2085000);
+  assert.equal(r.rows[0].description, 'UPI/IronPulse Gym Mumbai');
+});
+
+test('the balance is never read as the payment', () => {
+  const r = parseBankSms('Avl Bal Rs 50,000. Rs 200 debited on 04-Dec-26 at Chai Point');
+  assert.deepEqual([r.rows[0].amount_paise, r.detected_balance_paise], [20000, 5000000]);
+  const other = parseBankSms('Your A/c is debited by Rs.849.00 on 04Dec26 to NETFLIX. Bal: INR 900');
+  assert.deepEqual([other.rows[0].amount_paise, other.rows[0].direction, other.rows[0].description], [84900, 'debit', 'NETFLIX']);
+});
+
+test('messages without a date, or about the future, are left out', () => {
+  const lines = ['Rs 200 debited at Chai Point', 'Rs 649 will be debited on 04-12-2026 for Netflix', 'OTP 1234 for Rs 200 paid on 04-12-2026', 'Hello'];
+  const r = parseBankSms(lines.join('\n'));
+  assert.deepEqual([r.rows, r.unmatched_lines], [[], lines]);
+});
+
+test('the preview does the same sums as the guard', () => {
+  const gym = previewForecast(INITIAL_FORECAST, ['gym']);
+  assert.deepEqual([gym.status, gym.total_short_paise, gym.payments.at(-1)!.balance_after_paise], ['safe', 0, 5200]);
+  const netflix = previewForecast(INITIAL_FORECAST, ['netflix']);
+  assert.deepEqual([netflix.status, netflix.total_short_paise], ['at_risk', 79800]);
+  const gap = { ...INITIAL_FORECAST, data_check: { result: 'gap' as const, gap_paise: 5 } };
+  assert.equal(previewForecast(gap, ['gym']).status, 'not_checked');
+});
+
+test('the sample week is exactly what the guard sends', () => {
+  assert.deepEqual(INITIAL_FORECAST, JSON.parse(file('guard/tests/data/riya_forecast.json')));
+});
+
+test('the rules on the Rules page are the real rules', () => {
+  const real = file('guard/rules/rules.cedar').replace(/\r\n/g, '\n');
+  for (const rule of CEDAR_POLICY_SNIPPET.split('\n\n')) assert.ok(real.includes(rule), rule);
+});

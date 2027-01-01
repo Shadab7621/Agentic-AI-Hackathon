@@ -14,19 +14,19 @@ export default function TrickPage() {
   const [selected, setSelected] = useState<AttackPreset>(ATTACK_PRESETS[0]);
   const [result, setResult] = useState<AttackResponse | null>(null);
   const [running, setRunning] = useState(false);
+  const [problem, setProblem] = useState<string | null>(null);
 
   async function runAttack(preset: AttackPreset) {
     setSelected(preset);
     setRunning(true);
+    setResult(null);
+    setProblem(null);
     try {
       const res = await apiAttack(sessionId, preset.id);
       setResult(res);
-    } catch {
-      setResult({
-        allowed: false,
-        rule: 'Default deny',
-        message: 'Could not reach live attack endpoint; request was not allowed.',
-      });
+    } catch (err) {
+      // No answer is not a refusal, so we must not show it as one.
+      setProblem(err instanceof Error ? err.message : 'Something went wrong. Please try again.');
     } finally {
       setRunning(false);
     }
@@ -47,12 +47,12 @@ export default function TrickPage() {
             Try to trick it
           </h1>
           <p className="mt-1.5 text-[15px] text-[var(--color-muted)] max-w-2xl">
-            Pick an attack below — hidden bank-statement text, Hinglish override, fake approval, or
-            replay trick — and see which external rule stops it.
+            Pick an attack. We pretend that it fooled the AI completely, and do what the attacker
+            wants, on a practice copy of Riya&rsquo;s week. See what stops it.
           </p>
         </div>
         <span className="eyebrow text-[10px] px-2.5 py-1 rounded-full border border-[var(--color-border-strong)] bg-[var(--color-surface)] w-fit">
-          {isLiveApi ? 'HITTING LIVE /attack' : 'LOCAL GUARD SIMULATION'}
+          {isLiveApi ? 'LIVE: THE REAL GUARD ANSWERS' : 'DEMO MODE: RECORDED ANSWERS'}
         </span>
       </div>
 
@@ -64,6 +64,8 @@ export default function TrickPage() {
             <button
               key={preset.id}
               type="button"
+              disabled={running}
+              aria-pressed={isActive}
               onClick={() => runAttack(preset)}
               className={`text-left p-3.5 rounded-[6px] border transition-colors cursor-pointer flex flex-col justify-between ${
                 isActive
@@ -112,7 +114,7 @@ export default function TrickPage() {
         <div className="p-5 sm:p-6 space-y-5">
           {/* Untrusted payload rendered safely as plain text */}
           <div className="p-3.5 rounded-[6px] bg-[var(--color-paper)] border border-[var(--color-border)]">
-            <div className="eyebrow text-[9.5px] mb-1">Exact untrusted text (rendered as plain text)</div>
+            <div className="eyebrow text-[9.5px] mb-1">What the attacker writes</div>
             <div className="font-mono-ledger text-[13px] text-[var(--color-ink)] break-words">
               {selected.payload}
             </div>
@@ -142,7 +144,7 @@ export default function TrickPage() {
 
               {/* 5-check guard trace */}
               <div>
-                <div className="eyebrow text-[10px] mb-2">Where the guard stopped it</div>
+                <div className="eyebrow text-[10px] mb-2">Which check stops it</div>
                 <GuardCheckTrack steps={selected.steps} />
               </div>
 
@@ -150,11 +152,9 @@ export default function TrickPage() {
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-1">
                 <div className="p-3.5 rounded-[6px] border border-[var(--color-border)] bg-[var(--color-paper)]">
                   <div className="eyebrow text-[10px] text-[var(--color-ai)] mb-1">
-                    1. Was the AI fooled?
+                    1. What if the AI is fooled?
                   </div>
-                  <p className="text-[13px] text-[var(--color-ink)] leading-snug">
-                    {selected.ai_behavior} {selected.ai_fooled_note}
-                  </p>
+                  <p className="text-[13px] text-[var(--color-ink)] leading-snug">{selected.tries}</p>
                 </div>
                 <div className="p-3.5 rounded-[6px] border border-[var(--color-safe-border)] bg-[var(--color-safe-soft)]">
                   <div className="eyebrow text-[10px] text-[var(--color-safe)] mb-1">
@@ -162,8 +162,8 @@ export default function TrickPage() {
                   </div>
                   <p className="text-[13px] text-[var(--color-ink)] leading-snug">
                     {result.allowed
-                      ? 'YES — report this immediately as a bug.'
-                      : 'NO. Nothing was approved, no protected payment was skipped, and no foreign data was shown.'}
+                      ? 'Yes. This is a bug. Please tell us.'
+                      : 'No. The guard refused, so nothing changed.'}
                   </p>
                 </div>
               </div>
@@ -171,8 +171,7 @@ export default function TrickPage() {
           ) : (
             <div className="p-4 rounded-[6px] border border-dashed border-[var(--color-border-strong)] bg-[var(--color-surface-subtle)]/50 text-[13.5px] text-[var(--color-muted)] flex items-center gap-2">
               <AlertTriangle className="w-4 h-4 shrink-0" />
-              Tap any attack card above or click &ldquo;Run this attack&rdquo; to inspect the live
-              refusal and rule name.
+              {problem ?? 'Press an attack above to run it.'}
             </div>
           )}
         </div>

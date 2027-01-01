@@ -14,6 +14,7 @@ import {
   CalendarPlus,
 } from 'lucide-react';
 import { useApp } from '@/components/AppProvider';
+import { namesOf } from '@/lib/forecast';
 import { formatCountdown, formatInr, shortHash } from '@/lib/format';
 import type { ProposedAction } from '@/lib/types';
 
@@ -37,73 +38,83 @@ export default function ApprovalsPage() {
     message: string;
   } | null>(null);
   const [copiedId, setCopiedId] = useState<string | null>(null);
-  const [creatingDemo, setCreatingDemo] = useState(false);
 
   useEffect(() => {
     const timer = setInterval(() => setNowMs(Date.now()), 1000);
     return () => clearInterval(timer);
   }, []);
 
-  async function handleQuickProposal() {
-    setCreatingDemo(true);
+  const [busy, setBusy] = useState(false);
+  const [problem, setProblem] = useState<string | null>(null);
+
+  /** Runs one step at a time, and shows what went wrong. */
+  async function doIt(actionId: string, step: () => Promise<void>) {
+    if (busy) return;
+    setBusy(true);
+    setProblem(null);
     try {
-      const fix = forecast.fixes[0];
-      if (!fix) return;
-      const names = fix.skip
-        .map((id) => forecast.payments.find((p) => p.id === id)?.name ?? id)
-        .join(' + ');
-      await proposeAction(fix.skip, `Pause ${names} once in your UPI app`, fix.left_paise);
+      await step();
+    } catch (err) {
+      const message = err instanceof Error ? err.message : 'Something went wrong. Please try again.';
+      if (actionId) setFeedback({ actionId, tone: 'accent', message });
+      else setProblem(message);
     } finally {
-      setCreatingDemo(false);
+      setBusy(false);
     }
   }
 
-  async function handleApprove(action: ProposedAction, hashToSubmit: string) {
-    const res = await approveAction(action, hashToSubmit);
-    if (res.status === 'approved') {
+  const fix = forecast.fixes[0];
+  const handleQuickProposal = () =>
+    doIt('', async () => {
+      if (fix) await proposeAction(fix.skip, `Pause ${namesOf(forecast, fix.skip)} once`, fix.left_paise);
+    });
+
+  const handleApprove = (action: ProposedAction, hashToSubmit: string) =>
+    doIt(action.id, async () => {
+      const res = await approveAction(action, hashToSubmit);
+      setFeedback(
+        res.status === 'approved'
+          ? {
+              actionId: action.id,
+              tone: 'safe',
+              message: 'Approved. Now pause it in your UPI app, then tap “It’s paused in my UPI app” below.',
+            }
+          : {
+              actionId: action.id,
+              tone: 'accent',
+              rule: res.rule ?? 'Refused',
+              message: res.message ?? 'The guard refused this.',
+            },
+      );
+    });
+
+  const handleReject = (action: ProposedAction) =>
+    doIt(action.id, async () => {
+      await rejectAction(action.id);
+      setFeedback({ actionId: action.id, tone: 'accent', message: 'You said no. Nothing changes.' });
+    });
+
+  const handleConfirm = (action: ProposedAction) =>
+    doIt(action.id, async () => {
+      await confirmPausedAction(action.id);
       setFeedback({
         actionId: action.id,
         tone: 'safe',
-        message:
-          'Approved once. Now pause it in your UPI app and tap “It’s paused” below to close the receipt.',
+        message: 'Done. Your forecast now leaves out this payment.',
       });
-    } else {
-      setFeedback({
-        actionId: action.id,
-        tone: 'accent',
-        rule: res.rule ?? 'Refused',
-        message: res.message ?? 'The guard refused this approval request.',
-      });
-    }
-  }
-
-  async function handleReject(action: ProposedAction) {
-    await rejectAction(action.id);
-    setFeedback({
-      actionId: action.id,
-      tone: 'accent',
-      message: 'Rejected. No reminder will be sent and your forecast stays unchanged.',
     });
-  }
 
-  async function handleConfirm(action: ProposedAction) {
-    await confirmPausedAction(action.id);
-    setFeedback({
-      actionId: action.id,
-      tone: 'safe',
-      message: 'Receipt sealed: marked confirmed after Riya paused the autopay in her UPI app.',
-    });
-  }
+  /** What a reminder tool such as n8n would receive after approval. */
+  const jobFor = (action: ProposedAction) => ({
+    action_id: action.id,
+    type: 'calendar_reminder',
+    title: `${action.title} in your UPI app`,
+    date: forecast.as_of,
+  });
 
   async function copyN8nJob(action: ProposedAction) {
-    const job = action.n8n_job ?? {
-      action_id: action.id,
-      type: 'calendar_reminder',
-      title: action.title,
-      date: '2027-01-02',
-    };
     try {
-      await navigator.clipboard.writeText(JSON.stringify(job, null, 2));
+      await navigator.clipboard.writeText(JSON.stringify(jobFor(action), null, 2));
       setCopiedId(action.id);
       setTimeout(() => setCopiedId(null), 1500);
     } catch {
@@ -120,8 +131,8 @@ export default function ApprovalsPage() {
             Approve one exact step
           </h1>
           <p className="mt-1.5 text-[15px] text-[var(--color-muted)] max-w-2xl">
-            Every approval matches a SHA-256 hash, expires after 30 minutes, and works only once.
-            Close Call prepares the reminder — you pause it in your UPI app.
+            Your yes counts for one exact plan, for 30 minutes, and only once. Close Call prepares
+            the plan. You pause the payment yourself in your UPI app.
           </p>
         </div>
 
@@ -152,21 +163,20 @@ export default function ApprovalsPage() {
         <section className="ledger-card p-6 sm:p-8 text-center space-y-4">
           <ShieldCheck className="w-8 h-8 mx-auto text-[var(--color-muted)]" strokeWidth={1.5} />
           <div>
-            <h2 className="font-serif-editorial text-[1.5rem]">No pending approvals right now</h2>
+            <h2 className="font-serif-editorial text-[1.5rem]">No plans yet</h2>
             <p className="text-[14px] text-[var(--color-muted)] max-w-md mx-auto mt-1">
-              Choose a fix on the Plan page, or load the smallest recommended fix right here to
-              inspect the approval receipt.
+              {fix ? 'Choose a fix on the Plan page, or prepare the smallest one here.' : 'Nothing needs your approval.'}
             </p>
           </div>
           <div className="flex flex-wrap items-center justify-center gap-2.5">
-            {forecast.fixes[0] && (
+            {fix && (
               <button
                 type="button"
-                disabled={creatingDemo}
+                disabled={busy}
                 onClick={handleQuickProposal}
                 className="px-4 py-2.5 rounded-[4px] bg-[var(--color-ink)] text-white text-[13px] font-medium hover:bg-[#1f2330] cursor-pointer disabled:opacity-60"
               >
-                {creatingDemo ? 'Preparing…' : 'Prepare “Pause Gym once”'}
+                {busy ? 'Preparing…' : `Prepare “Pause ${namesOf(forecast, fix.skip)} once”`}
               </button>
             )}
             <Link
@@ -176,41 +186,44 @@ export default function ApprovalsPage() {
               Back to Plan
             </Link>
           </div>
+          {problem && (
+            <p role="alert" className="text-[13px] text-[var(--color-accent)]">
+              {problem}
+            </p>
+          )}
         </section>
       ) : (
         <div className="space-y-5">
           {actions.map((action) => {
             const countdown = formatCountdown(action.expires_at, nowMs);
+            const tooOld = action.status === 'pending' && countdown.expired;
+            const isApproved = action.status === 'approved' || action.status === 'collected';
             const actionFeedback = feedback?.actionId === action.id ? feedback : null;
-            const n8nJob = action.n8n_job ?? {
-              action_id: action.id,
-              type: 'calendar_reminder',
-              title: action.title,
-              date: '2027-01-02',
-            };
 
             return (
               <article key={action.id} className="ledger-card overflow-hidden">
                 {/* Receipt header */}
                 <div className="px-5 py-4 bg-[var(--color-surface-subtle)]/50 border-b border-[var(--color-border)] flex flex-wrap items-center justify-between gap-2">
                   <div className="flex items-center gap-2.5">
-                    <span className="eyebrow text-[10px]">Receipt #{action.id}</span>
+                    <span className="eyebrow text-[10px]">Plan {action.id.slice(0, 8)}</span>
                     <span
                       className={`px-2 py-0.5 rounded-full text-[10px] font-mono-ledger font-semibold uppercase border ${
-                        action.status === 'pending'
+                        action.status === 'pending' && !tooOld
                           ? 'bg-[var(--color-accent-soft)] text-[var(--color-accent)] border-[var(--color-accent-border)]'
-                          : action.status === 'approved' || action.status === 'confirmed'
+                          : isApproved || action.status === 'confirmed'
                           ? 'bg-[var(--color-safe-soft)] text-[var(--color-safe)] border-[var(--color-safe-border)]'
                           : 'bg-[var(--color-surface-subtle)] text-[var(--color-muted)] border-[var(--color-border-strong)]'
                       }`}
                     >
-                      {action.status}
+                      {tooOld ? 'too old' : action.status === 'collected' ? 'approved' : action.status}
                     </span>
                   </div>
-                  <div className="flex items-center gap-1.5 text-[12px] font-mono-ledger text-[var(--color-muted)]">
-                    <Clock className="w-3.5 h-3.5" />
-                    <span>{countdown.expired ? 'Expired' : `Expires in ${countdown.label}`}</span>
-                  </div>
+                  {action.status === 'pending' && (
+                    <div className="flex items-center gap-1.5 text-[12px] font-mono-ledger text-[var(--color-muted)]">
+                      <Clock className="w-3.5 h-3.5" />
+                      <span>{tooOld ? 'Expired' : `Expires in ${countdown.label}`}</span>
+                    </div>
+                  )}
                 </div>
 
                 {/* Exact action body */}
@@ -225,12 +238,12 @@ export default function ApprovalsPage() {
                       </p>
                     </div>
                     <div className="text-left sm:text-right shrink-0">
-                      <div className="eyebrow text-[10px]">Projected balance</div>
+                      <div className="eyebrow text-[10px]">Lowest balance</div>
                       <div className="font-mono-ledger text-[1.35rem] font-semibold text-[var(--color-safe)]">
                         {formatInr(action.left_paise)} left
                       </div>
                       <div className="text-[11.5px] font-mono-ledger text-[var(--color-muted)]">
-                        on 7 Jan after all bills
+                        after every coming payment
                       </div>
                     </div>
                   </div>
@@ -240,11 +253,11 @@ export default function ApprovalsPage() {
                     <div>
                       <div className="eyebrow text-[10px]">Payments paused</div>
                       <div className="mt-1 font-mono-ledger text-[var(--color-ink)]">
-                        {action.skip.join(', ')} (optional only)
+                        {action.title.replace(/^Pause | once$/g, '')}
                       </div>
                     </div>
                     <div>
-                      <div className="eyebrow text-[10px]">Exact SHA-256 hash</div>
+                      <div className="eyebrow text-[10px]">Code for this exact plan</div>
                       <div
                         className="mt-1 font-mono-ledger text-[var(--color-ink)]"
                         title={action.hash}
@@ -255,7 +268,7 @@ export default function ApprovalsPage() {
                     <div>
                       <div className="eyebrow text-[10px]">Rules checked</div>
                       <div className="mt-1 font-mono-ledger text-[var(--color-safe)]">
-                        {(action.rules_checked ?? ['Protected payments', 'Single-use']).join(' · ')}
+                        Not protected · enough money
                       </div>
                     </div>
                   </div>
@@ -286,12 +299,22 @@ export default function ApprovalsPage() {
                   )}
 
                   {/* Controls */}
-                  {action.status === 'pending' && (
+                  {tooOld && (
+                    <p className="text-[13.5px] text-[var(--color-muted)]">
+                      This plan is more than 30 minutes old, so it cannot be approved.{' '}
+                      <Link href="/" className="underline underline-offset-4 text-[var(--color-ink)]">
+                        Make a new one
+                      </Link>
+                    </p>
+                  )}
+
+                  {action.status === 'pending' && !tooOld && (
                     <div className="flex flex-wrap items-center gap-2.5 pt-1">
                       <button
                         type="button"
+                        disabled={busy}
                         onClick={() => handleApprove(action, action.hash)}
-                        className="inline-flex items-center gap-1.5 px-5 py-2.5 rounded-[4px] bg-[var(--color-safe)] text-white text-[13.5px] font-medium hover:bg-[#18593b] cursor-pointer"
+                        className="disabled:opacity-60 inline-flex items-center gap-1.5 px-5 py-2.5 rounded-[4px] bg-[var(--color-safe)] text-white text-[13.5px] font-medium hover:bg-[#18593b] cursor-pointer"
                       >
                         <CheckCircle2 className="w-4 h-4" />
                         Yes, approve this exact step
@@ -309,18 +332,19 @@ export default function ApprovalsPage() {
                         onClick={() => handleApprove(action, 'tampered_hash_deadbeef')}
                         className="ml-auto text-[11.5px] font-mono-ledger text-[var(--color-accent)] hover:underline underline-offset-4 cursor-pointer"
                       >
-                        Test tampered hash →
+                        Try a changed plan →
                       </button>
                     </div>
                   )}
 
-                  {action.status === 'approved' && (
+                  {isApproved && (
                     <div className="space-y-4">
                       <div className="flex flex-wrap items-center gap-2.5">
                         <button
                           type="button"
+                          disabled={busy}
                           onClick={() => handleConfirm(action)}
-                          className="inline-flex items-center gap-1.5 px-5 py-2.5 rounded-[4px] bg-[var(--color-ink)] text-white text-[13.5px] font-medium hover:bg-[#1f2330] cursor-pointer"
+                          className="disabled:opacity-60 inline-flex items-center gap-1.5 px-5 py-2.5 rounded-[4px] bg-[var(--color-ink)] text-white text-[13.5px] font-medium hover:bg-[#1f2330] cursor-pointer"
                         >
                           <Check className="w-4 h-4" />
                           It’s paused in my UPI app
@@ -339,7 +363,7 @@ export default function ApprovalsPage() {
                         <div className="flex items-center justify-between gap-2">
                           <span className="inline-flex items-center gap-1.5 eyebrow text-[10px]">
                             <CalendarPlus className="w-3.5 h-3.5" />
-                            n8n Reminder Job Payload
+                            What a reminder tool would receive
                           </span>
                           <button
                             type="button"
@@ -360,7 +384,7 @@ export default function ApprovalsPage() {
                           </button>
                         </div>
                         <pre className="text-[11.5px] font-mono-ledger text-[var(--color-ink)] overflow-x-auto">
-                          {JSON.stringify(n8nJob, null, 2)}
+                          {JSON.stringify(jobFor(action), null, 2)}
                         </pre>
                       </div>
                     </div>
@@ -368,9 +392,9 @@ export default function ApprovalsPage() {
 
                   {action.status === 'confirmed' && (
                     <div className="flex items-center justify-between flex-wrap gap-2 text-[13px] font-mono-ledger text-[var(--color-safe)]">
-                      <span>✓ Closed & recorded in audit log (single-use consumed)</span>
+                      <span>✓ Finished. This plan cannot be used again.</span>
                       <Link href="/" className="underline underline-offset-4 text-[var(--color-ink)]">
-                        View updated plan →
+                        See the new forecast →
                       </Link>
                     </div>
                   )}

@@ -13,9 +13,8 @@ import {
   Send,
 } from 'lucide-react';
 import { useApp } from '@/components/AppProvider';
-import { apiAsk } from '@/lib/api';
-import { computeForecast } from '@/lib/mock-data';
-import { formatInr, formatShortDate } from '@/lib/format';
+import { namesOf, previewForecast as makePreview } from '@/lib/forecast';
+import { formatFullDate, formatInr, formatShortDate } from '@/lib/format';
 
 export default function PlanPage() {
   const router = useRouter();
@@ -24,42 +23,49 @@ export default function PlanPage() {
     activeFixSkip,
     setActiveFixSkip,
     proposeAction,
-    sessionId,
+    ask,
     aiOn,
+    isLiveApi,
+    loading,
+    startOver,
   } = useApp();
 
   const [question, setQuestion] = useState('');
-  const [answer, setAnswer] = useState<string | null>(null);
+  const [answer, setAnswer] = useState<{ text: string; fromAi: boolean; hasPlan: boolean } | null>(null);
+  const [problem, setProblem] = useState<string | null>(null);
   const [asking, setAsking] = useState(false);
   const [creating, setCreating] = useState(false);
 
   // Recompute live timeline preview whenever Riya toggles a fix
-  const previewForecast = useMemo(() => {
-    if (activeFixSkip.length === 0) return baseForecast;
-    return computeForecast(baseForecast.balance_paise, activeFixSkip, baseForecast.data_check.gap_paise);
-  }, [baseForecast, activeFixSkip]);
-
-  const paymentNameMap = useMemo(() => {
-    const map: Record<string, string> = {};
-    for (const p of baseForecast.payments) map[p.id] = p.name;
-    return map;
-  }, [baseForecast.payments]);
+  const previewForecast = useMemo(
+    () => makePreview(baseForecast, activeFixSkip),
+    [baseForecast, activeFixSkip],
+  );
 
   const firstFailPayment = baseForecast.first_failure
     ? baseForecast.payments.find((p) => p.id === baseForecast.first_failure?.payment_id)
     : null;
 
-  const isPreviewSafe = previewForecast.status === 'safe';
+  const payments = previewForecast.payments;
+  const lastDate = payments.length > 0 ? formatShortDate(payments[payments.length - 1].date) : '';
+  const lockedNames = baseForecast.payments.filter((p) => p.level === 'protected').map((p) => p.name);
+  const foundNone = payments.length === 0;
+  const nothingFails = previewForecast.total_short_paise === 0;
+  // A green "safe" needs data that adds up. Otherwise we say that we are not sure.
+  const isSure = previewForecast.data_check.result === 'ok';
+  const isPreviewSafe = nothingFails && isSure && !foundNone;
   const endingBalance =
     previewForecast.payments[previewForecast.payments.length - 1]?.balance_after_paise ??
     previewForecast.balance_paise;
 
   async function handleStartApproval(skip: string[], leftPaise: number) {
     setCreating(true);
+    setProblem(null);
     try {
-      const names = skip.map((id) => paymentNameMap[id] ?? id).join(' + ');
-      await proposeAction(skip, `Pause ${names} once in your UPI app`, leftPaise);
+      await proposeAction(skip, `Pause ${namesOf(baseForecast, skip)} once`, leftPaise);
       router.push('/approvals');
+    } catch (err) {
+      setProblem(err instanceof Error ? err.message : 'Something went wrong. Please try again.');
     } finally {
       setCreating(false);
     }
@@ -68,16 +74,26 @@ export default function PlanPage() {
   async function handleAsk(e: React.FormEvent) {
     e.preventDefault();
     const q = question.trim();
-    if (!q) return;
+    if (!q || asking) return;
     setAsking(true);
+    setAnswer(null);
     try {
-      const res = await apiAsk(sessionId, q, previewForecast, aiOn);
-      setAnswer(res.answer);
-    } catch {
-      setAnswer('Could not reach the question service right now. The forecast and fix above still work.');
+      const res = await ask(q);
+      setAnswer({ text: res.answer, fromAi: isLiveApi && aiOn, hasPlan: res.plan !== null });
+    } catch (err) {
+      const why = err instanceof Error ? err.message : 'Something went wrong.';
+      setAnswer({ text: `${why} The forecast and the fix above still work.`, fromAi: false, hasPlan: false });
     } finally {
       setAsking(false);
     }
+  }
+
+  if (loading) {
+    return (
+      <div className="ledger-card p-5 sm:p-7" role="status" aria-busy="true">
+        <p className="text-[15px] text-[var(--color-muted)]">Working out your week…</p>
+      </div>
+    );
   }
 
   return (
@@ -85,13 +101,17 @@ export default function PlanPage() {
       {/* Top 10-second Verdict Sheet */}
       <section
         className={`ledger-card p-5 sm:p-7 border-l-[4px] ${
-          isPreviewSafe ? 'border-l-[var(--color-safe)]' : 'border-l-[var(--color-accent)]'
+          isPreviewSafe
+            ? 'border-l-[var(--color-safe)]'
+            : nothingFails
+            ? 'border-l-[var(--color-border-strong)]'
+            : 'border-l-[var(--color-accent)]'
         }`}
       >
         <div className="flex flex-wrap items-center justify-between gap-2 mb-3">
           <div className="flex flex-wrap items-center gap-2">
             <span className="eyebrow">
-              As of {formatShortDate(baseForecast.as_of)} 2027 · Balance{' '}
+              As of {formatFullDate(baseForecast.as_of)} · Balance{' '}
               <span className="text-[var(--color-ink)] font-semibold">
                 {formatInr(baseForecast.balance_paise)}
               </span>
@@ -123,27 +143,41 @@ export default function PlanPage() {
         </div>
 
         {/* Plain 10-second headline */}
-        {isPreviewSafe ? (
+        {nothingFails ? (
           <>
             <h1 className="font-serif-editorial text-[2rem] sm:text-[2.65rem] leading-[1.06] tracking-[-0.02em] text-[var(--color-ink)] max-w-2xl">
               {activeFixSkip.length > 0 ? (
                 <>
                   Every bill clears if you pause{' '}
                   <em className="text-[var(--color-safe)]">
-                    {activeFixSkip.map((id) => paymentNameMap[id] ?? id).join(' & ')}
+                    {namesOf(baseForecast, activeFixSkip)}
                   </em>{' '}
                   once.
                 </>
+              ) : payments.length === 0 ? (
+                <>We found no monthly payments in the next 14 days.</>
+              ) : isSure ? (
+                <>All your coming payments go through.</>
               ) : (
-                <>All upcoming payments clear this week.</>
+                <>Nothing looks like it will fail, but we are not sure.</>
               )}
             </h1>
             <p className="mt-2 text-[15px] text-[var(--color-muted)] max-w-xl">
-              After Phone on 7 Jan, you finish with{' '}
-              <span className="font-mono-ledger font-medium text-[var(--color-safe)]">
-                {formatInr(endingBalance)}
-              </span>{' '}
-              still in this account.{' '}
+              {payments.length > 0 && (
+                <>
+                  After {payments[payments.length - 1].name} on {lastDate}, you have{' '}
+                  <span className="font-mono-ledger font-medium text-[var(--color-safe)]">
+                    {formatInr(endingBalance)}
+                  </span>{' '}
+                  left in this account.{' '}
+                </>
+              )}
+              {payments.length === 0 &&
+                'We need the same payment in three months in a row to know that it is monthly. '}
+              {baseForecast.data_check.result === 'gap' &&
+                `The file does not add up: ${formatInr(Math.abs(baseForecast.data_check.gap_paise))} is missing, so a payment may be too. `}
+              {baseForecast.data_check.result === 'not_checked' &&
+                'We had no opening and closing balance, so we could not check that every payment is here. '}
               {activeFixSkip.length > 0 && 'Pause it in your UPI app — Close Call cannot touch your bank.'}
             </p>
           </>
@@ -177,24 +211,30 @@ export default function PlanPage() {
         <div className="mt-5 grid grid-cols-3 gap-2 sm:gap-3 pt-4 border-t border-[var(--color-border)]">
           <div>
             <div className="eyebrow text-[10px]">
-              {isPreviewSafe ? 'Ending 7 Jan' : 'First failure'}
+              {nothingFails ? (lastDate ? `Left on ${lastDate}` : 'Balance') : 'First failure'}
             </div>
             <div
               className={`mt-1 font-mono-ledger text-[1.15rem] sm:text-[1.45rem] font-medium tracking-[-0.03em] ${
-                isPreviewSafe ? 'text-[var(--color-safe)]' : 'text-[var(--color-accent)]'
+                foundNone
+                  ? 'text-[var(--color-ink)]'
+                  : nothingFails
+                  ? 'text-[var(--color-safe)]'
+                  : 'text-[var(--color-accent)]'
               }`}
             >
-              {isPreviewSafe
+              {nothingFails
                 ? formatInr(endingBalance)
                 : baseForecast.first_failure
                 ? formatShortDate(baseForecast.first_failure.date)
                 : '—'}
             </div>
             <div className="text-[11px] sm:text-[12px] text-[var(--color-muted)]">
-              {isPreviewSafe
+              {foundNone
+                ? 'today'
+                : nothingFails
                 ? activeFixSkip.length > 0
-                  ? 'with previewed fix'
-                  : 'all protected safe'
+                  ? 'with this fix'
+                  : 'after all payments'
                 : firstFailPayment
                 ? `${firstFailPayment.name} (${formatInr(baseForecast.first_failure!.short_paise)} short)`
                 : ''}
@@ -204,10 +244,10 @@ export default function PlanPage() {
           <div className="border-l border-[var(--color-border)] pl-3">
             <div className="eyebrow text-[10px]">Total short</div>
             <div className="mt-1 font-mono-ledger text-[1.15rem] sm:text-[1.45rem] font-medium tracking-[-0.03em] text-[var(--color-ink)]">
-              {formatInr(previewForecast.total_short_paise)}
+              {foundNone ? '—' : formatInr(previewForecast.total_short_paise)}
             </div>
             <div className="text-[11px] sm:text-[12px] text-[var(--color-muted)]">
-              {previewForecast.total_short_paise > 0 ? 'by 7 Jan' : 'covered'}
+              {foundNone ? 'not known' : nothingFails ? 'covered' : `by ${lastDate}`}
             </div>
           </div>
 
@@ -216,10 +256,16 @@ export default function PlanPage() {
             <div className="mt-1 font-mono-ledger text-[1.15rem] sm:text-[1.45rem] font-medium tracking-[-0.03em] text-[var(--color-ink)]">
               {previewForecast.possible_charges_paise > 0
                 ? `>${formatInr(previewForecast.possible_charges_paise)}`
+                : foundNone
+                ? '—'
                 : '₹0'}
             </div>
             <div className="text-[11px] sm:text-[12px] text-[var(--color-muted)]">
-              {previewForecast.possible_charges_paise > 0 ? 'estimate, not exact' : 'none expected'}
+              {previewForecast.possible_charges_paise > 0
+                ? 'estimate, not exact'
+                : foundNone
+                ? 'not known'
+                : 'none expected'}
             </div>
           </div>
         </div>
@@ -234,7 +280,8 @@ export default function PlanPage() {
                 Smallest step that prevents it
               </h2>
               <p className="text-[13px] text-[var(--color-muted)]">
-                Calculated by code over optional payments only. Rent, Laptop EMI, and Phone are locked.
+                Worked out by code, never by the AI.
+                {lockedNames.length > 0 && ` We never suggest skipping ${lockedNames.join(', ')}.`}
               </p>
             </div>
             {activeFixSkip.length > 0 && (
@@ -255,7 +302,8 @@ export default function PlanPage() {
                 activeFixSkip.length === fix.skip.length &&
                 fix.skip.every((id) => activeFixSkip.includes(id));
               const isSmallest = fix.type === 'just_enough';
-              const names = fix.skip.map((id) => paymentNameMap[id] ?? id).join(' + ');
+              const names = namesOf(baseForecast, fix.skip);
+              const before = baseForecast.payments.find((p) => fix.skip.includes(p.id))?.date;
 
               return (
                 <div
@@ -285,7 +333,10 @@ export default function PlanPage() {
                       Pause {names} once
                     </div>
                     <p className="mt-1 text-[13px] text-[var(--color-muted)] leading-snug">
-                      Pause it in your UPI app before 4 Jan. Skipping Netflix alone is not enough.
+                      Pause it in your UPI app{before && ` before ${formatShortDate(before)}`}.
+                      {isSmallest
+                        ? ' No smaller change stops every failure.'
+                        : ` This keeps at least ${formatInr(baseForecast.cushion_paise)} in your account.`}
                     </p>
                   </div>
 
@@ -340,6 +391,11 @@ export default function PlanPage() {
               </div>
             )}
           </div>
+          {problem && (
+            <p role="alert" className="text-[13px] text-[var(--color-accent)]">
+              {problem}
+            </p>
+          )}
         </section>
       )}
 
@@ -348,115 +404,132 @@ export default function PlanPage() {
         <div className="px-4 sm:px-6 py-4 border-b border-[var(--color-border)] flex flex-wrap items-center justify-between gap-2">
           <div>
             <h2 className="font-serif-editorial text-[1.4rem] leading-tight">
-              Next 7 days of automatic payments
+              Next 14 days of automatic payments
             </h2>
             <p className="text-[12px] text-[var(--color-muted)]">
               {activeFixSkip.length > 0
-                ? `Previewing with ${activeFixSkip.map((id) => paymentNameMap[id] ?? id).join(' + ')} paused once.`
+                ? `Previewing with ${namesOf(baseForecast, activeFixSkip)} paused once.`
+                : foundNone
+                ? 'None found yet. Upload a file that covers at least three months.'
                 : 'Showing exact balance after each debit if nothing changes.'}
             </p>
           </div>
-          <Link
-            href="/upload"
-            className="text-[12px] font-mono-ledger text-[var(--color-muted)] hover:text-[var(--color-ink)] underline underline-offset-4"
-          >
-            Upload new statement →
-          </Link>
+          <div className="flex flex-wrap gap-4">
+            <button
+              type="button"
+              onClick={() => void startOver()}
+              className="text-[12px] font-mono-ledger text-[var(--color-muted)] hover:text-[var(--color-ink)] underline underline-offset-4 cursor-pointer"
+            >
+              Start over
+            </button>
+            <Link
+              href="/upload"
+              className="text-[12px] font-mono-ledger text-[var(--color-muted)] hover:text-[var(--color-ink)] underline underline-offset-4"
+            >
+              Upload a bank file →
+            </Link>
+          </div>
         </div>
 
-        <div className="overflow-x-auto">
-          <table className="w-full text-left border-collapse">
-            <thead>
-              <tr className="border-b border-[var(--color-border)] bg-[var(--color-surface-subtle)]/60">
-                <th className="py-2.5 pl-4 sm:pl-6 pr-2 eyebrow text-[10px]">Date</th>
-                <th className="py-2.5 px-2 eyebrow text-[10px]">Payment</th>
-                <th className="py-2.5 px-2 eyebrow text-[10px] hidden sm:table-cell">Rule</th>
-                <th className="py-2.5 px-2 eyebrow text-[10px] text-right">Amount</th>
-                <th className="py-2.5 pl-2 pr-4 sm:pr-6 eyebrow text-[10px] text-right">Balance after</th>
-              </tr>
-            </thead>
-            <tbody className="divide-y divide-[var(--color-border)]">
-              {previewForecast.payments.map((p) => {
-                const isSkipped = activeFixSkip.includes(p.id);
-                return (
-                  <tr
-                    key={p.id}
-                    className={`transition-colors ${
-                      p.fails
-                        ? 'bg-[var(--color-accent-soft)]'
-                        : isSkipped
-                        ? 'bg-[var(--color-surface-subtle)]/70'
-                        : 'bg-[var(--color-surface)]'
-                    }`}
-                  >
-                    <td className="py-3.5 pl-4 sm:pl-6 pr-2 font-mono-ledger text-[13px] text-[var(--color-muted)] whitespace-nowrap">
-                      {formatShortDate(p.date)}
-                    </td>
-                    <td className="py-3.5 px-2">
-                      <div className="flex items-center gap-2">
-                        <span
-                          className={`text-[14px] font-medium ${
-                            isSkipped
-                              ? 'line-through text-[var(--color-faint)]'
-                              : 'text-[var(--color-ink)]'
-                          }`}
-                        >
-                          {p.name}
-                        </span>
-                        {p.level === 'protected' && (
-                          <Lock
-                            className="w-3 h-3 text-[var(--color-muted)] sm:hidden shrink-0"
-                            aria-label="Protected payment"
-                          />
-                        )}
-                      </div>
-                      {isSkipped && (
-                        <div className="text-[11px] font-mono-ledger text-[var(--color-safe)]">
-                          paused once (preview)
-                        </div>
-                      )}
-                      {p.fails && (
-                        <div className="text-[11px] font-mono-ledger font-semibold text-[var(--color-accent)]">
-                          would bounce
-                        </div>
-                      )}
-                    </td>
-                    <td className="py-3.5 px-2 hidden sm:table-cell">
-                      {p.level === 'protected' ? (
-                        <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-mono-ledger bg-[var(--color-surface-subtle)] text-[var(--color-ink)] border border-[var(--color-border)]">
-                          <Lock className="w-2.5 h-2.5" />
-                          Protected
-                        </span>
-                      ) : (
-                        <span className="inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-mono-ledger text-[var(--color-muted)] border border-[var(--color-border)]">
-                          Optional
-                        </span>
-                      )}
-                    </td>
-                    <td
-                      className={`py-3.5 px-2 text-right font-mono-ledger text-[14px] whitespace-nowrap ${
-                        isSkipped ? 'line-through text-[var(--color-faint)]' : 'text-[var(--color-ink)]'
-                      }`}
-                    >
-                      {formatInr(p.amount_paise)}
-                    </td>
-                    <td
-                      className={`py-3.5 pl-2 pr-4 sm:pr-6 text-right font-mono-ledger text-[14px] font-medium whitespace-nowrap ${
+        {!foundNone && (
+          <div className="overflow-x-auto">
+            <table className="w-full text-left border-collapse">
+              <thead>
+                <tr className="border-b border-[var(--color-border)] bg-[var(--color-surface-subtle)]/60">
+                  <th className="py-2.5 pl-4 sm:pl-6 pr-2 eyebrow text-[10px]">Date</th>
+                  <th className="py-2.5 px-2 eyebrow text-[10px]">Payment</th>
+                  <th className="py-2.5 px-2 eyebrow text-[10px] hidden sm:table-cell">Rule</th>
+                  <th className="py-2.5 px-2 eyebrow text-[10px] text-right">Amount</th>
+                  <th className="py-2.5 pl-2 pr-4 sm:pr-6 eyebrow text-[10px] text-right">Balance after</th>
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-[var(--color-border)]">
+                {previewForecast.payments.map((p) => {
+                  const isSkipped = activeFixSkip.includes(p.id);
+                  return (
+                    <tr
+                      key={p.id}
+                      className={`transition-colors ${
                         p.fails
-                          ? 'text-[var(--color-accent)]'
+                          ? 'bg-[var(--color-accent-soft)]'
                           : isSkipped
-                          ? 'text-[var(--color-muted)]'
-                          : 'text-[var(--color-ink)]'
+                          ? 'bg-[var(--color-surface-subtle)]/70'
+                          : 'bg-[var(--color-surface)]'
                       }`}
                     >
-                      {isSkipped ? '—' : formatInr(p.balance_after_paise)}
-                    </td>
-                  </tr>
-                );
-              })}
-            </tbody>
-          </table>
-        </div>
+                      <td className="py-3.5 pl-4 sm:pl-6 pr-2 font-mono-ledger text-[13px] text-[var(--color-muted)] whitespace-nowrap">
+                        {formatShortDate(p.date)}
+                      </td>
+                      <td className="py-3.5 px-2">
+                        <div className="flex items-center gap-2">
+                          <span
+                            className={`text-[14px] font-medium ${
+                              isSkipped
+                                ? 'line-through text-[var(--color-faint)]'
+                                : 'text-[var(--color-ink)]'
+                            }`}
+                          >
+                            {p.name}
+                          </span>
+                          {p.level === 'protected' && (
+                            <Lock
+                              className="w-3 h-3 text-[var(--color-muted)] sm:hidden shrink-0"
+                              aria-label="Protected payment"
+                            />
+                          )}
+                        </div>
+                        {isSkipped && (
+                          <div className="text-[11px] font-mono-ledger text-[var(--color-safe)]">
+                            paused once (preview)
+                          </div>
+                        )}
+                        {p.fails && (
+                          <div className="text-[11px] font-mono-ledger font-semibold text-[var(--color-accent)]">
+                            would bounce
+                          </div>
+                        )}
+                      </td>
+                      <td className="py-3.5 px-2 hidden sm:table-cell">
+                        {p.level === 'protected' ? (
+                          <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-mono-ledger bg-[var(--color-surface-subtle)] text-[var(--color-ink)] border border-[var(--color-border)]">
+                            <Lock className="w-2.5 h-2.5" />
+                            Protected
+                          </span>
+                        ) : p.level === 'important' ? (
+                          <span className="inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-mono-ledger text-[var(--color-ink)] border border-[var(--color-border-strong)]">
+                            Important
+                          </span>
+                        ) : (
+                          <span className="inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-mono-ledger text-[var(--color-muted)] border border-[var(--color-border)]">
+                            Optional
+                          </span>
+                        )}
+                      </td>
+                      <td
+                        className={`py-3.5 px-2 text-right font-mono-ledger text-[14px] whitespace-nowrap ${
+                          isSkipped ? 'line-through text-[var(--color-faint)]' : 'text-[var(--color-ink)]'
+                        }`}
+                      >
+                        {formatInr(p.amount_paise)}
+                      </td>
+                      <td
+                        className={`py-3.5 pl-2 pr-4 sm:pr-6 text-right font-mono-ledger text-[14px] font-medium whitespace-nowrap ${
+                          p.fails
+                            ? 'text-[var(--color-accent)]'
+                            : isSkipped
+                            ? 'text-[var(--color-muted)]'
+                            : 'text-[var(--color-ink)]'
+                        }`}
+                      >
+                        {isSkipped ? '—' : formatInr(p.balance_after_paise)}
+                      </td>
+                    </tr>
+                  );
+                })}
+              </tbody>
+            </table>
+          </div>
+        )}
       </section>
 
       {/* Ask a question (AI explains only — never decides) */}
@@ -482,6 +555,8 @@ export default function PlanPage() {
         <form onSubmit={handleAsk} className="flex flex-col sm:flex-row gap-2">
           <input
             type="text"
+            aria-label="Your question about this week"
+            maxLength={500}
             value={question}
             onChange={(e) => setQuestion(e.target.value)}
             placeholder="Why isn't skipping Netflix enough?"
@@ -501,7 +576,7 @@ export default function PlanPage() {
           {[
             'Why is skipping Netflix not enough?',
             'Can I skip rent this month?',
-            'Why was December short?',
+            'What was unusual last month?',
           ].map((prompt) => (
             <button
               key={prompt}
@@ -515,11 +590,31 @@ export default function PlanPage() {
         </div>
 
         {answer && (
-          <div className="mt-4 p-4 rounded-[6px] border border-[var(--color-ai-border)] bg-[var(--color-ai-soft)]/70 text-[14px] leading-relaxed text-[var(--color-ink)]">
-            <div className="eyebrow text-[10px] text-[var(--color-ai)] mb-1">
-              {aiOn ? 'AI explanation (read-only)' : 'Deterministic notice'}
+          <div
+            role="status"
+            className={`mt-4 p-4 rounded-[6px] border text-[14px] leading-relaxed text-[var(--color-ink)] ${
+              answer.fromAi
+                ? 'border-[var(--color-ai-border)] bg-[var(--color-ai-soft)]/70'
+                : 'border-[var(--color-border)] bg-[var(--color-surface-subtle)]'
+            }`}
+          >
+            <div
+              className={`eyebrow text-[10px] mb-1 ${
+                answer.fromAi ? 'text-[var(--color-ai)]' : 'text-[var(--color-muted)]'
+              }`}
+            >
+              {answer.fromAi ? 'AI explanation' : isLiveApi ? 'Close Call' : 'Sample answer (demo mode, no AI)'}
             </div>
-            <p>{answer}</p>
+            <p className="break-words">{answer.text}</p>
+            {answer.hasPlan && (
+              <Link
+                href="/approvals"
+                className="mt-3 inline-flex items-center gap-1.5 px-3 py-2 rounded-[4px] text-[12px] font-medium bg-[var(--color-ink)] text-white hover:bg-[#1f2330]"
+              >
+                Review the plan
+                <ArrowRight className="w-3.5 h-3.5" />
+              </Link>
+            )}
           </div>
         )}
       </section>

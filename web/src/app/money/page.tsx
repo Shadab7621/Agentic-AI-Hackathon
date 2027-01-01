@@ -1,24 +1,32 @@
 'use client';
 
 import React from 'react';
-import { AlertCircle, Repeat, Target, Sparkles } from 'lucide-react';
+import { AlertCircle, Calculator, Repeat, Target } from 'lucide-react';
 import { useApp } from '@/components/AppProvider';
-import { formatInr, formatShortDate } from '@/lib/format';
+import { formatInr, formatMonth, formatShortDate } from '@/lib/format';
 
 export default function MoneyPage() {
-  const { month, aiOn } = useApp();
+  const { month, loading } = useApp();
 
   const totalLimit = month.categories.reduce((acc, c) => acc + c.limit_paise, 0);
   const totalSpent = month.categories.reduce((acc, c) => acc + c.spent_paise, 0);
   const totalLocked = month.categories.reduce((acc, c) => acc + c.locked_paise, 0);
   const totalFree = Math.max(0, totalLimit - totalSpent - totalLocked);
 
+  if (loading) {
+    return (
+      <div className="ledger-card p-5" role="status" aria-busy="true">
+        <p className="text-[15px] text-[var(--color-muted)]">Adding up your month…</p>
+      </div>
+    );
+  }
+
   return (
     <div className="space-y-6">
       {/* Header & monthly net */}
       <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
         <div>
-          <div className="eyebrow mb-1">December 2026 overview</div>
+          <div className="eyebrow mb-1">{formatMonth(month.month)}</div>
           <h1 className="font-serif-editorial text-[2.1rem] sm:text-[2.5rem] leading-[1.08] tracking-[-0.02em]">
             Where your money sits
           </h1>
@@ -41,15 +49,9 @@ export default function MoneyPage() {
 
       {/* Summary note */}
       <section className="ledger-card p-5 flex flex-col sm:flex-row sm:items-start gap-3">
-        <span
-          className={`shrink-0 inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-mono-ledger font-medium border w-fit mt-0.5 ${
-            aiOn
-              ? 'bg-[var(--color-ai-soft)] text-[var(--color-ai)] border-[var(--color-ai-border)]'
-              : 'bg-[var(--color-surface-subtle)] text-[var(--color-muted)] border-[var(--color-border)]'
-          }`}
-        >
-          <Sparkles className="w-3 h-3" />
-          {aiOn ? 'AI SUMMARY' : 'PLAIN SUMMARY'}
+        <span className="shrink-0 inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-mono-ledger font-medium border w-fit mt-0.5 bg-[var(--color-surface-subtle)] text-[var(--color-muted)] border-[var(--color-border)]">
+          <Calculator className="w-3 h-3" />
+          WRITTEN BY CODE
         </span>
         <p className="text-[14.5px] leading-relaxed text-[var(--color-ink)]">{month.summary}</p>
       </section>
@@ -62,7 +64,7 @@ export default function MoneyPage() {
               Budget bar: spent, locked & free
             </h2>
             <p className="text-[13px] text-[var(--color-muted)]">
-              Locked money is reserved for upcoming protected automatic payments.
+              Locked money is for bills that are coming up again. The limits are examples.
             </p>
           </div>
           <div className="flex flex-wrap items-center gap-4 text-[11px] font-mono-ledger text-[var(--color-muted)]">
@@ -171,8 +173,11 @@ export default function MoneyPage() {
             <h2 className="font-serif-editorial text-[1.45rem] leading-tight">Subscriptions</h2>
           </div>
           <ul className="divide-y divide-[var(--color-border)]">
-            {month.subscriptions.map((sub) => (
-              <li key={sub.name} className="py-2.5 flex items-center justify-between gap-3">
+            {month.subscriptions.length === 0 && (
+              <li className="py-2.5 text-[14px] text-[var(--color-muted)]">We found none in this month.</li>
+            )}
+            {month.subscriptions.map((sub, i) => (
+              <li key={i} className="py-2.5 flex items-center justify-between gap-3">
                 <span className="text-[14px] text-[var(--color-ink)]">{sub.name}</span>
                 <span className="font-mono-ledger text-[14px] font-medium text-[var(--color-ink)]">
                   {formatInr(sub.amount_paise)}
@@ -193,7 +198,7 @@ export default function MoneyPage() {
         <section className="ledger-card p-5 sm:p-6">
           <div className="flex items-center gap-2 mb-4">
             <Target className="w-4 h-4 text-[var(--color-muted)]" />
-            <h2 className="font-serif-editorial text-[1.45rem] leading-tight">Goals</h2>
+            <h2 className="font-serif-editorial text-[1.45rem] leading-tight">Goals (example)</h2>
           </div>
           <div className="space-y-4">
             {month.goals.map((goal) => {

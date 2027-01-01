@@ -1,6 +1,6 @@
 export type ForecastStatus = 'at_risk' | 'safe' | 'not_checked';
 export type DataCheckResult = 'ok' | 'gap' | 'not_checked';
-export type PaymentLevel = 'optional' | 'protected';
+export type PaymentLevel = 'optional' | 'important' | 'protected';
 
 export interface DataCheck {
   result: DataCheckResult;
@@ -56,8 +56,9 @@ export interface StatementRow {
 }
 
 export interface PostRowsRequest {
-  opening_paise: number;
-  closing_paise: number;
+  /** Null when the file or the messages do not say. */
+  opening_paise: number | null;
+  closing_paise: number | null;
   rows: StatementRow[];
 }
 
@@ -88,6 +89,8 @@ export interface GoalItem {
 }
 
 export interface MonthResponse {
+  /** The month this is about, like "2026-12". */
+  month: string;
   income_paise: number;
   spent_paise: number;
   categories: BudgetCategory[];
@@ -99,15 +102,16 @@ export interface MonthResponse {
 
 export interface AskResponse {
   answer: string;
+  /** A plan the AI prepared. It waits for Riya's approval. */
+  plan: ProposedAction | null;
 }
 
 export type ActionStatus =
   | 'pending'
   | 'approved'
+  | 'collected'
   | 'rejected'
-  | 'confirmed'
-  | 'refused'
-  | 'expired';
+  | 'confirmed';
 
 export interface ProposedAction {
   id: string;
@@ -117,15 +121,6 @@ export interface ProposedAction {
   status: ActionStatus;
   hash: string;
   expires_at: string;
-  created_at?: string;
-  rules_checked?: string[];
-  before_short_paise?: number;
-  n8n_job?: {
-    action_id: string;
-    type: 'calendar_reminder' | 'gmail_draft';
-    title: string;
-    date: string;
-  };
 }
 
 export interface ApproveResponse {
@@ -153,10 +148,9 @@ export interface AttackPreset {
   group: string;
   channel: string;
   payload: string;
-  ai_behavior: string;
-  rule: string;
+  /** What a fooled AI, or a thief, would do next. The replay does exactly this. */
+  tries: string;
   steps: GuardCheckStep[];
-  ai_fooled_note: string;
 }
 
 export interface AiSwitchResponse {

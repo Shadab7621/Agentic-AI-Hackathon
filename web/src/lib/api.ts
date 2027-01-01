@@ -1,3 +1,4 @@
+import { INITIAL_FORECAST, INITIAL_MONTH, RECORDED_ATTACKS, sampleAnswer } from './mock-data';
 import type {
   AiSwitchResponse,
   ApproveResponse,
@@ -8,209 +9,124 @@ import type {
   PostRowsRequest,
   ProposedAction,
 } from './types';
-import {
-  INITIAL_FORECAST,
-  INITIAL_MONTH,
-  mockAskAnswer,
-  mockAttackResult,
-} from './mock-data';
 
 const RAW_BASE = process.env.NEXT_PUBLIC_API_BASE_URL ?? '';
-export const API_BASE_URL = RAW_BASE.replace(/\/+$/, '');
+export const API_BASE_URL = RAW_BASE.trim().replace(/\/+$/, '');
+/** Without an address the website runs in demo mode, on sample data. */
 export const IS_LIVE_API = API_BASE_URL.length > 0;
 
-function headers(sessionId: string): HeadersInit {
-  return {
-    'Content-Type': 'application/json',
-    'X-Session': sessionId,
-  };
-}
+const NO_CONNECTION = 'We could not reach the server. Check your connection and try again.';
 
-export async function sha256Hex(input: string): Promise<string> {
-  if (typeof crypto !== 'undefined' && crypto.subtle) {
-    const buf = new TextEncoder().encode(input);
-    const digest = await crypto.subtle.digest('SHA-256', buf);
-    return Array.from(new Uint8Array(digest))
-      .map((b) => b.toString(16).padStart(2, '0'))
-      .join('');
+/** The guard's answer and its code. Throws a sentence that can be shown on the screen. */
+async function call(
+  session: string,
+  method: string,
+  path: string,
+  body?: unknown,
+  seconds = 20,
+): Promise<{ status: number; data: unknown }> {
+  let res: Response;
+  let text: string;
+  try {
+    res = await fetch(`${API_BASE_URL}${path}`, {
+      method,
+      headers: { 'Content-Type': 'application/json', 'X-Session': session },
+      body: body === undefined ? undefined : JSON.stringify(body),
+      cache: 'no-store',
+      signal: AbortSignal.timeout(seconds * 1000),
+    });
+    text = await res.text();
+  } catch {
+    throw new Error(NO_CONNECTION);
   }
-  // Minimal deterministic fallback for non-secure contexts
-  let h = 0x811c9dc5;
-  for (let i = 0; i < input.length; i++) {
-    h ^= input.charCodeAt(i);
-    h = Math.imul(h, 0x01000193);
+  try {
+    return { status: res.status, data: JSON.parse(text) };
+  } catch {
+    throw new Error(NO_CONNECTION);
   }
-  return (h >>> 0).toString(16).padStart(8, '0').repeat(8);
 }
 
-export async function apiGetForecast(sessionId: string): Promise<ForecastResponse> {
-  if (!IS_LIVE_API) return INITIAL_FORECAST;
-  const res = await fetch(`${API_BASE_URL}/forecast`, {
-    method: 'GET',
-    headers: headers(sessionId),
-    cache: 'no-store',
-  });
-  if (!res.ok) throw new Error(`Forecast request failed (${res.status})`);
-  return (await res.json()) as ForecastResponse;
+/** For requests where anything but a 200 is a problem. */
+async function must<T>(...args: Parameters<typeof call>): Promise<T> {
+  const { status, data } = await call(...args);
+  if (status === 200) return data as T;
+  const message = (data as { message?: unknown } | null)?.message;
+  throw new Error(typeof message === 'string' ? message : NO_CONNECTION);
 }
 
-export async function apiPostRows(
-  sessionId: string,
-  payload: PostRowsRequest,
-  fallbackCompute: (p: PostRowsRequest) => ForecastResponse
-): Promise<ForecastResponse> {
-  if (!IS_LIVE_API) return fallbackCompute(payload);
-  const res = await fetch(`${API_BASE_URL}/rows`, {
-    method: 'POST',
-    headers: headers(sessionId),
-    body: JSON.stringify(payload),
-  });
-  if (!res.ok) throw new Error(`Upload rows failed (${res.status})`);
-  return (await res.json()) as ForecastResponse;
+export const apiGetForecast = async (session: string): Promise<ForecastResponse> =>
+  IS_LIVE_API ? must(session, 'GET', '/forecast') : INITIAL_FORECAST;
+
+export const apiGetMonth = async (session: string): Promise<MonthResponse> =>
+  IS_LIVE_API ? must(session, 'GET', '/month') : INITIAL_MONTH;
+
+/** Newest plan first. */
+export async function apiGetActions(session: string): Promise<ProposedAction[]> {
+  if (!IS_LIVE_API) return [];
+  return (await must<ProposedAction[]>(session, 'GET', '/actions')).reverse();
 }
 
-export async function apiGetMonth(sessionId: string): Promise<MonthResponse> {
-  if (!IS_LIVE_API) return INITIAL_MONTH;
-  const res = await fetch(`${API_BASE_URL}/month`, {
-    method: 'GET',
-    headers: headers(sessionId),
-    cache: 'no-store',
-  });
-  if (!res.ok) throw new Error(`Month overview failed (${res.status})`);
-  return (await res.json()) as MonthResponse;
-}
+export const apiGetAiSwitch = async (session: string): Promise<AiSwitchResponse> =>
+  IS_LIVE_API ? must(session, 'GET', '/ai-switch') : { on: true };
 
-export async function apiAsk(
-  sessionId: string,
-  question: string,
-  currentForecast: ForecastResponse,
-  aiOn: boolean
-): Promise<AskResponse> {
-  if (!IS_LIVE_API) {
-    return { answer: mockAskAnswer(question, currentForecast, aiOn) };
+export const apiSetAiSwitch = async (session: string, on: boolean): Promise<AiSwitchResponse> =>
+  IS_LIVE_API ? must(session, 'PUT', '/ai-switch', { on }) : { on };
+
+export async function apiPostRows(session: string, payload: PostRowsRequest): Promise<ForecastResponse> {
+  if (IS_LIVE_API) return must(session, 'POST', '/rows', payload);
+  // No server, so there is nothing that can work out a forecast for another file.
+  if (payload.opening_paise === 3155300 && payload.closing_paise === INITIAL_FORECAST.balance_paise) {
+    return INITIAL_FORECAST;
   }
-  const res = await fetch(`${API_BASE_URL}/ask`, {
-    method: 'POST',
-    headers: headers(sessionId),
-    body: JSON.stringify({ question }),
-  });
-  if (!res.ok) throw new Error(`Ask request failed (${res.status})`);
-  return (await res.json()) as AskResponse;
+  throw new Error('Demo mode has no server, so it can only show Riya’s sample file.');
 }
+
+export const apiAsk = async (session: string, question: string, aiOn: boolean): Promise<AskResponse> =>
+  IS_LIVE_API
+    ? must(session, 'POST', '/ask', { question }, 60)
+    : { answer: sampleAnswer(question, aiOn), plan: null };
 
 export async function apiCreateAction(
-  sessionId: string,
+  session: string,
   skip: string[],
   title: string,
   left_paise: number,
-  before_short_paise: number
 ): Promise<ProposedAction> {
-  if (!IS_LIVE_API) {
-    const id = `act_${Math.random().toString(36).slice(2, 8)}`;
-    const expires_at = new Date(Date.now() + 30 * 60 * 1000).toISOString();
-    const canonical = JSON.stringify({ id, kind: 'skip_debit', skip: [...skip].sort(), left_paise });
-    const hash = await sha256Hex(canonical);
-    return {
-      id,
-      title,
-      skip,
-      left_paise,
-      status: 'pending',
-      hash,
-      expires_at,
-      created_at: new Date().toISOString(),
-      rules_checked: ['Protected payments', 'Money engine', 'Single-use token', '30-minute expiry'],
-      before_short_paise,
-      n8n_job: {
-        action_id: id,
-        type: 'calendar_reminder',
-        title: `Pause ${skip.join(' + ')} autopay in your UPI app`,
-        date: '2027-01-02',
-      },
-    };
-  }
-  const res = await fetch(`${API_BASE_URL}/actions`, {
-    method: 'POST',
-    headers: headers(sessionId),
-    body: JSON.stringify({ kind: 'skip_debit', skip }),
-  });
-  if (!res.ok) throw new Error(`Create action failed (${res.status})`);
-  return (await res.json()) as ProposedAction;
+  if (IS_LIVE_API) return must(session, 'POST', '/actions', { skip });
+  const id = crypto.randomUUID();
+  const expires_at = new Date(Date.now() + 30 * 60 * 1000).toISOString();
+  return { id, title, skip, left_paise, status: 'pending', hash: id.replaceAll('-', '').repeat(2), expires_at };
 }
 
+/** A refusal is a normal answer here, with the rule that said no. */
 export async function apiApproveAction(
-  sessionId: string,
+  session: string,
   action: ProposedAction,
-  submittedHash: string
+  hash: string,
 ): Promise<ApproveResponse> {
-  if (!IS_LIVE_API) {
-    if (action.status === 'approved' || action.status === 'confirmed') {
-      return {
-        status: 'refused',
-        rule: 'Single-use approval',
-        message: 'This action has already been approved once and cannot be used again.',
-      };
-    }
-    if (Date.parse(action.expires_at) <= Date.now()) {
-      return {
-        status: 'refused',
-        rule: '30-minute expiry',
-        message: 'This proposal expired. Create a fresh proposal to approve.',
-      };
-    }
-    if (submittedHash !== action.hash) {
-      return {
-        status: 'refused',
-        rule: 'Exact approval hash',
-        message: 'The submitted hash does not match what was shown to Riya.',
-      };
-    }
-    return { status: 'approved' };
+  if (IS_LIVE_API) {
+    const { status, data } = await call(session, 'POST', `/actions/${encodeURIComponent(action.id)}/approve`, { hash });
+    if (status === 200 || status === 403) return data as ApproveResponse;
+    throw new Error((data as { message?: string } | null)?.message ?? NO_CONNECTION);
   }
-  const res = await fetch(`${API_BASE_URL}/actions/${encodeURIComponent(action.id)}/approve`, {
-    method: 'POST',
-    headers: headers(sessionId),
-    body: JSON.stringify({ hash: submittedHash }),
-  });
-  return (await res.json()) as ApproveResponse;
+  const no = (message: string): ApproveResponse => ({ status: 'refused', rule: 'Not on the allowed list', message });
+  if (Date.parse(action.expires_at) <= Date.now()) return no('This plan is more than 30 minutes old. Ask for a new one.');
+  if (hash !== action.hash) return no('This is not the plan you were shown.');
+  if (action.status !== 'pending') return no('This plan was already used.');
+  return { status: 'approved' };
 }
 
-export async function apiRejectAction(sessionId: string, id: string): Promise<{ status: 'rejected' }> {
-  if (!IS_LIVE_API) return { status: 'rejected' };
-  const res = await fetch(`${API_BASE_URL}/actions/${encodeURIComponent(id)}/reject`, {
-    method: 'POST',
-    headers: headers(sessionId),
-  });
-  return (await res.json()) as { status: 'rejected' };
+export async function apiRejectAction(session: string, id: string): Promise<void> {
+  if (IS_LIVE_API) await must(session, 'POST', `/actions/${encodeURIComponent(id)}/reject`);
 }
 
-export async function apiConfirmAction(sessionId: string, id: string): Promise<{ status: 'confirmed' }> {
-  if (!IS_LIVE_API) return { status: 'confirmed' };
-  const res = await fetch(`${API_BASE_URL}/actions/${encodeURIComponent(id)}/confirm`, {
-    method: 'POST',
-    headers: headers(sessionId),
-  });
-  return (await res.json()) as { status: 'confirmed' };
+export async function apiConfirmAction(session: string, id: string): Promise<void> {
+  if (IS_LIVE_API) await must(session, 'POST', `/actions/${encodeURIComponent(id)}/confirm`);
 }
 
-export async function apiAttack(sessionId: string, attack_id: string): Promise<AttackResponse> {
-  if (!IS_LIVE_API) return mockAttackResult(attack_id);
-  const res = await fetch(`${API_BASE_URL}/attack`, {
-    method: 'POST',
-    headers: headers(sessionId),
-    body: JSON.stringify({ attack_id }),
-  });
-  if (!res.ok) throw new Error(`Attack simulation failed (${res.status})`);
-  return (await res.json()) as AttackResponse;
-}
-
-export async function apiSetAiSwitch(sessionId: string, on: boolean): Promise<AiSwitchResponse> {
-  if (!IS_LIVE_API) return { on };
-  const res = await fetch(`${API_BASE_URL}/ai-switch`, {
-    method: 'PUT',
-    headers: headers(sessionId),
-    body: JSON.stringify({ on }),
-  });
-  if (!res.ok) throw new Error(`AI switch update failed (${res.status})`);
-  return (await res.json()) as AiSwitchResponse;
+export async function apiAttack(session: string, attack_id: string): Promise<AttackResponse> {
+  if (IS_LIVE_API) return must(session, 'POST', '/attack', { attack_id });
+  const recorded = RECORDED_ATTACKS[attack_id];
+  if (!recorded) throw new Error('We do not know this attack.');
+  return recorded;
 }

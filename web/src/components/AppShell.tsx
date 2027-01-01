@@ -27,7 +27,7 @@ const MOBILE_NAV = NAV_ITEMS.slice(0, 5);
 
 export function AppShell({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
-  const { aiOn, toggleAi, isLiveApi, sessionId, actions } = useApp();
+  const { aiOn, toggleAi, isLiveApi, sessionId, actions, error, reload } = useApp();
   const pendingCount = actions.filter((a) => a.status === 'pending').length;
 
   return (
@@ -93,6 +93,21 @@ export function AppShell({ children }: { children: React.ReactNode }) {
 
       {/* Main content */}
       <main className="flex-1 max-w-[1080px] w-full mx-auto px-4 sm:px-6 pt-5 pb-24 md:pt-8 md:pb-12">
+        {error && (
+          <div
+            role="alert"
+            className="mb-5 px-3.5 py-2.5 rounded-[6px] border border-[var(--color-accent-border)] bg-[var(--color-accent-soft)] flex flex-wrap items-center justify-between gap-2 text-[13px]"
+          >
+            <span>{error}</span>
+            <button
+              type="button"
+              onClick={() => void reload()}
+              className="text-[12px] font-mono-ledger underline underline-offset-2 cursor-pointer"
+            >
+              Try again
+            </button>
+          </div>
+        )}
         {!aiOn && (
           <div className="mb-5 px-3.5 py-2.5 rounded-[6px] border border-[var(--color-border-strong)] bg-[var(--color-surface-subtle)] flex flex-wrap items-center justify-between gap-2 text-[13px]">
             <span className="text-[var(--color-ink)]">
@@ -118,7 +133,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
         <div className="max-w-[1080px] mx-auto px-6 py-4 flex flex-wrap items-center justify-between gap-2 text-[11px] font-mono-ledger text-[var(--color-faint)]">
           <span>CODE DECIDES · AI EXPLAINS · YOU APPROVE</span>
           <span className="flex items-center gap-3">
-            <span>{isLiveApi ? 'LIVE API CONNECTED' : 'DEMO MODE · SAMPLE DATA'}</span>
+            <span>{isLiveApi ? 'LIVE' : 'DEMO MODE · SAMPLE DATA'}</span>
             <span className="text-[var(--color-border-strong)]">|</span>
             <span>SESSION {sessionId.slice(0, 11)}</span>
           </span>
