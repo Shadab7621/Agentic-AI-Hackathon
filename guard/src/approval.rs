@@ -129,10 +129,12 @@ fn refusal(rule: String, plan: &Plan, checks: Checks) -> Refusal {
         "This is not the plan you were shown."
     } else if !checks.forecast_unchanged {
         "Your balance or payments have changed. Ask for a new plan."
-    } else if plan.status != Status::Pending {
-        "This plan was already used."
+    } else if plan.status == Status::Pending {
+        "This plan is not approved yet."
+    } else if plan.status == Status::Rejected {
+        "You said no to this plan."
     } else {
-        "This is not allowed."
+        "This plan was already used."
     };
     Refusal {
         rule,
@@ -230,6 +232,25 @@ pub fn approve(
     let mut approved = plan.clone();
     approved.status = Status::Approved;
     Ok(approved)
+}
+
+/// Riya says that she paused it in her UPI app.
+pub fn confirm(
+    rulebook: &Rulebook,
+    person: &str,
+    plan: &Plan,
+    month: &Month,
+    now: i64,
+) -> Result<Plan, Refusal> {
+    let mut checks = check_again(plan, &plan_hash(plan), month, now);
+    checks.expired = false;
+    let answer = rulebook.check(&ask(Door::User, person, Step::ConfirmDone, plan, checks));
+    if !answer.allowed {
+        return Err(refusal(answer.rule, plan, checks));
+    }
+    let mut confirmed = plan.clone();
+    confirmed.status = Status::Confirmed;
+    Ok(confirmed)
 }
 
 /// n8n collects an approved plan, once.

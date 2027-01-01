@@ -91,7 +91,7 @@ fn recurring_looks_only_at_the_next_14_days() {
 #[test]
 fn recurring_never_marks_an_unknown_payment_as_optional() {
     let found = find_recurring(&monthly("AUTOPAY/Mystery Ltd", 4, &[100; 3]), TODAY);
-    assert_eq!(found[0].level, Level::Important);
+    assert_eq!(found[0].level, Level::Protected);
     // "Current" has "rent" inside it, but it is not rent.
     let found = find_recurring(&monthly("Current Electricals", 4, &[100; 3]), TODAY);
     assert_ne!(found[0].id, "rent");
@@ -104,4 +104,136 @@ fn recurring_gives_two_gyms_different_ids() {
     let found = find_recurring(&rows, TODAY);
     assert_eq!(found.len(), 2);
     assert_ne!(found[0].id, found[1].id);
+}
+
+fn dated(description: &str, rows: &[(&str, i64)]) -> Vec<BankRow> {
+    rows.iter().map(|(date, amount)| row(date, description, *amount, Direction::Debit)).collect()
+}
+
+/// The dates and amounts we expect next.
+fn next(rows: &[BankRow], today: &str) -> Vec<(String, i64)> {
+    find_recurring(rows, today).into_iter().map(|p| (p.date, p.amount_paise)).collect()
+}
+
+fn one(date: &str, amount: i64) -> Vec<(String, i64)> {
+    vec![(date.to_string(), amount)]
+}
+
+#[test]
+fn clean_keeps_hindi_words_whole() {
+    for text in ["किराया", "चाय की दुकान", "ரேஷன் கடை", "दूध/मासिक"] {
+        assert_eq!(clean_text(text), text);
+    }
+}
+
+#[test]
+fn only_full_dates_are_good() {
+    use guard::upload::good_date;
+    assert!(good_date("2026-12-04"));
+    for bad in ["2026-12-4", "+2026-12-4", "2026-02-30", "04-12-2026", ""] {
+        assert!(!good_date(bad), "{bad}");
+    }
+}
+
+#[test]
+fn recurring_bills_we_must_never_skip_are_protected() {
+    for name in ["AUTOPAY/HouseRent", "NACH/LIC OF INDIA", "ACH D- BAJAJ FINSERV", "UPI/Kiraya Sharma ji",
+                 "UPI/किराया", "ACH/HDFC HOME LOAN", "AUTOPAY/Gym Loan EMI", "UPI/Ramesh Kumar"] {
+        let found = find_recurring(&monthly(name, 4, &[100; 3]), TODAY);
+        assert_eq!(found[0].level, Level::Protected, "{name}");
+    }
+}
+
+#[test]
+fn recurring_ignores_reference_numbers_and_month_names() {
+    let mut rows = dated("x", &[("2026-10-04", 649), ("2026-11-04", 649), ("2026-12-04", 649)]);
+    for (r, text) in rows.iter_mut().zip(["UPI/DR/432198/Netflix", "UPI/DR/907711/Netflix", "UPI/DR/100345/Netflix"]) {
+        r.description = text.to_string();
+    }
+    assert_eq!(next(&rows, TODAY), one("2027-01-04", 649));
+    for (r, text) in rows.iter_mut().zip(["NACH/LIC/OCT26", "NACH/LIC/NOV26", "NACH/LIC/DEC26"]) {
+        r.description = text.to_string();
+    }
+    assert_eq!(next(&rows, TODAY), one("2027-01-04", 649));
+}
+
+#[test]
+fn recurring_allows_weekends_and_short_months() {
+    let weekend = dated("AUTOPAY/Rent", &[("2026-10-05", 9), ("2026-11-06", 9), ("2026-12-05", 9)]);
+    assert_eq!(next(&weekend, TODAY), one("2027-01-05", 9));
+    let month_end = dated("NACH/Car Loan", &[("2026-11-30", 9), ("2026-12-31", 9), ("2027-01-31", 9)]);
+    assert_eq!(next(&month_end, "2027-02-20"), one("2027-02-28", 9));
+    // The 31st was a Sunday, so the bank took it on the 1st.
+    let moved = dated("NACH/Car Loan", &[("2026-10-30", 9), ("2026-11-30", 9), ("2027-01-01", 9)]);
+    assert_eq!(next(&moved, "2027-01-25"), one("2027-01-30", 9));
+}
+
+#[test]
+fn recurring_allows_a_new_price_for_a_bill_but_not_for_a_shop() {
+    let price = [("2026-10-04", 649), ("2026-11-04", 649), ("2026-12-04", 799)];
+    assert_eq!(next(&dated("AUTOPAY/Netflix", &price), TODAY), one("2027-01-04", 799));
+    assert!(next(&dated("UPI/Corner Shop", &price), TODAY).is_empty());
+}
+
+#[test]
+fn recurring_counts_a_bounced_and_repeated_payment_once() {
+    let rows = dated("NACH/Bajaj Finserv", &[("2026-10-06", 9), ("2026-11-06", 9), ("2026-12-06", 9), ("2026-12-08", 9)]);
+    assert_eq!(next(&rows, TODAY).len(), 1);
+}
+
+#[test]
+fn recurring_finds_two_loans_from_one_bank() {
+    let mut rows = dated("NACH/Bajaj Finserv", &[("2026-10-03", 9), ("2026-11-03", 9), ("2026-12-03", 9)]);
+    rows.extend(dated("NACH/Bajaj Finserv", &[("2026-10-12", 9), ("2026-11-12", 9), ("2026-12-12", 9)]));
+    assert_eq!(next(&rows, TODAY), [("2027-01-03".to_string(), 9), ("2027-01-12".to_string(), 9)]);
+}
+
+#[test]
+fn recurring_does_not_call_the_daily_coffee_a_bill() {
+    let rows: Vec<BankRow> = (10..=12)
+        .flat_map(|m| (1..=28).step_by(3).map(move |d| row(&format!("2026-{m}-{d:02}"), "UPI/Chai Point", 20, Direction::Debit)))
+        .collect();
+    assert!(next(&rows, TODAY).is_empty());
+    let same_month = dated("UPI/Ramesh", &[("2026-12-03", 9), ("2026-12-04", 9), ("2026-12-05", 9)]);
+    assert!(next(&same_month, TODAY).is_empty());
+}
+
+#[test]
+fn recurring_does_not_care_about_the_order_of_the_file() {
+    let mut rows = monthly("AUTOPAY/Rent", 5, &[9; 4]);
+    let right = next(&rows, TODAY);
+    rows.reverse();
+    assert_eq!(next(&rows, TODAY), right);
+    assert_eq!(right.len(), 1);
+}
+
+#[test]
+fn recurring_a_late_payment_is_still_coming() {
+    let rows = dated("AUTOPAY/Rent", &[("2026-09-30", 9), ("2026-10-30", 9), ("2026-11-30", 9)]);
+    assert_eq!(next(&rows, TODAY), one("2027-01-01", 9));
+}
+
+#[test]
+fn a_shop_gets_a_readable_name() {
+    use guard::recurring::shop_name;
+    for (text, name) in [
+        ("UPI/Zomato/dinner", "Zomato"),
+        ("UPI/DR/432198765/ZOMATO/paytm", "ZOMATO"),
+        ("UPI-SWIGGY-98765432", "SWIGGY"),
+        ("D-Mart", "D-Mart"),
+        ("UPI", "UPI"),
+        ("", ""),
+    ] {
+        assert_eq!(shop_name(text), name);
+    }
+}
+
+#[test]
+fn two_thousand_rows_are_quick() {
+    let rows: Vec<BankRow> = (0..2000)
+        .map(|i| row(&format!("2026-{:02}-{:02}", 10 + i % 3, 1 + i % 28), "AUTOPAY/Rent", 9, Direction::Debit))
+        .collect();
+    let start = std::time::Instant::now();
+    find_recurring(&rows, TODAY);
+    assert!(start.elapsed().as_secs() < 5, "{:?}", start.elapsed());
 }

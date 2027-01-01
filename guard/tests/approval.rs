@@ -161,3 +161,12 @@ fn nobody_else_can_approve_riyas_plan() {
     let plan = gym_plan();
     assert!(approve(&rules(), "someone_else", &plan, &plan_hash(&plan), &riya(), NOW).is_err());
 }
+
+#[test]
+fn n8n_needs_the_right_hash() {
+    let plan = gym_plan();
+    let approved = approve(&rules(), "riya", &plan, &plan_hash(&plan), &riya(), NOW).unwrap();
+    for bad in ["", "changed"] {
+        assert!(collect(&rules(), &approved, bad, &riya(), NOW).is_err());
+    }
+}

@@ -1,23 +1,36 @@
-use chrono::{DateTime, NaiveDate, SecondsFormat};
+use std::sync::LazyLock;
+
+use chrono::{DateTime, Days, NaiveDate, SecondsFormat};
 use serde::{Deserialize, Serialize};
 use serde_json::{Value, json};
 
-use crate::approval::{Plan, Proposer, Refusal, Status, approve, collect, plan_hash, propose};
+use crate::approval::{
+    Plan, Proposer, Refusal, Status, approve, collect, confirm, plan_hash, propose,
+};
 use crate::attack::attack;
 use crate::recurring::find_recurring;
 use crate::report::{CheckResult, DataCheck, Month, build_report};
 use crate::rules::{Action as Step, Ask, Door, Rulebook};
 use crate::summary::{Overview, make_overview};
 use crate::types::{Level, Payment};
-use crate::upload::{BankRow, check_rows, clean_text};
+use crate::upload::{BankRow, check_rows, clean_text, good_date};
 
 /// Every visitor is Riya, with their own private copy of her month.
 const PERSON: &str = "riya";
 /// Riya's invented bank file, the same as in demo-data.
 const DEMO_ROWS: &str = include_str!("../data/riya_rows.json");
+/// "Today" in Riya's story, so that the demo is the same on every day.
+const DEMO_TODAY: &str = "2027-01-01";
 const MAX_ROWS: usize = 2_000;
+/// We remember this many plans for one visitor. The oldest is forgotten first.
+pub const MAX_PLANS: usize = 30;
+/// One plan can skip at most this many payments.
+const MAX_SKIP: usize = 50;
 /// Ten crore rupees. Nothing in a personal account should be bigger.
 const MAX_PAISE: i64 = 10_000_000_000;
+
+/// Riya's week is the same for everybody, so we work it out only once.
+static RIYA: LazyLock<Visitor> = LazyLock::new(Visitor::make);
 
 /// Everything we remember about one visitor.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
@@ -50,6 +63,10 @@ pub struct Reply {
 impl Visitor {
     /// A fresh copy of Riya's week.
     pub fn new() -> Self {
+        RIYA.clone()
+    }
+
+    fn make() -> Self {
         let payment = |id: &str, name: &str, day: u32, amount_paise, level| Payment {
             id: id.to_string(),
             name: name.to_string(),
@@ -58,7 +75,7 @@ impl Visitor {
             level,
         };
         let month = Month {
-                today: "2027-01-01".to_string(),
+                today: DEMO_TODAY.to_string(),
                 balance_paise: 1_950_000,
                 cushion_paise: 50_000,
                 possible_charges_paise: 120_000,
@@ -102,10 +119,10 @@ fn refused(no: Refusal) -> Reply {
 }
 
 /// The plan as the approval screen expects it.
-fn plan_reply(plan: &Plan) -> Reply {
+fn plan_json(plan: &Plan) -> Value {
     let expires_at = DateTime::from_timestamp(plan.expires_at, 0)
         .map_or_else(String::new, |t| t.to_rfc3339_opts(SecondsFormat::Secs, true));
-    reply(200, json!({
+    json!({
         "id": plan.id,
         "title": plan.title,
         "skip": plan.skip,
@@ -113,18 +130,24 @@ fn plan_reply(plan: &Plan) -> Reply {
         "status": plan.status,
         "hash": plan_hash(plan),
         "expires_at": expires_at,
-    }))
+    })
 }
 
 /// The payment ids in `{ "skip": ["gym"] }`. Repeated ids count once.
-fn skip_list(body: &Value) -> Vec<String> {
+/// None means that this is not a list of ids, or that it is far too long.
+fn skip_list(body: &Value) -> Option<Vec<String>> {
+    let list = body["skip"].as_array()?;
+    if list.len() > MAX_SKIP {
+        return None;
+    }
     let mut skip: Vec<String> = Vec::new();
-    for id in body["skip"].as_array().into_iter().flatten().filter_map(Value::as_str) {
+    for id in list {
+        let id = id.as_str()?;
         if !skip.iter().any(|s| s == id) {
             skip.push(id.to_string());
         }
     }
-    skip
+    Some(skip)
 }
 
 fn forecast_reply(visitor: &Visitor) -> Reply {
@@ -141,6 +164,18 @@ struct Upload {
     rows: Vec<BankRow>,
 }
 
+/// The day we look ahead from. A file that ends in the month before Riya's day
+/// uses her day. Any other file starts from the day after its last row.
+fn today_for(last_row: &str) -> String {
+    let (Ok(last), Ok(demo)) = (last_row.parse::<NaiveDate>(), DEMO_TODAY.parse::<NaiveDate>()) else {
+        return DEMO_TODAY.to_string();
+    };
+    if (0..=31).contains(&(demo - last).num_days()) {
+        return DEMO_TODAY.to_string();
+    }
+    last.checked_add_days(Days::new(1)).unwrap_or(last).to_string()
+}
+
 /// Replaces Riya's month with the one in an uploaded bank file.
 fn save_rows(visitor: &mut Visitor, call: &Call) -> Reply {
     let bad = |message: &str| reply(400, json!({ "message": message }));
@@ -155,7 +190,7 @@ fn save_rows(visitor: &mut Visitor, call: &Call) -> Reply {
     let rows_ok = upload
         .rows
         .iter()
-        .all(|r| r.date.parse::<NaiveDate>().is_ok() && (0..=MAX_PAISE).contains(&r.amount_paise));
+        .all(|r| good_date(&r.date) && (0..=MAX_PAISE).contains(&r.amount_paise));
     if !balances_ok || !rows_ok {
         return bad("A row has a wrong date or amount.");
     }
@@ -164,13 +199,20 @@ fn save_rows(visitor: &mut Visitor, call: &Call) -> Reply {
     }
     upload.rows.sort_by(|a, b| a.date.cmp(&b.date));
 
-    let month = &mut visitor.month;
+    // Work on a copy, so that a file we refuse changes nothing.
+    let mut next = visitor.clone();
+    let month = &mut next.month;
+    month.today = today_for(&upload.rows[upload.rows.len() - 1].date);
     month.data_check = check_rows(upload.opening_paise, upload.closing_paise, &upload.rows);
     month.balance_paise = upload.closing_paise.unwrap_or(month.balance_paise);
     month.payments = find_recurring(&upload.rows, &month.today);
-    visitor.overview = make_overview(&upload.rows, month);
-    visitor.plans.clear();
-    forecast_reply(visitor)
+    next.overview = make_overview(&upload.rows, month);
+    next.plans.clear();
+    let answer = forecast_reply(&next);
+    if answer.code == 200 {
+        *visitor = next;
+    }
+    answer
 }
 
 /// Riya says no.
@@ -185,16 +227,18 @@ fn no(visitor: &mut Visitor, id: &str) -> Reply {
 }
 
 /// Riya says "It's paused". Only now does the forecast count it.
-fn paused(visitor: &mut Visitor, id: &str) -> Reply {
-    let ready = [Status::Approved, Status::Collected];
-    let Some(plan) = visitor.plans.iter_mut().find(|p| p.id == id && ready.contains(&p.status))
-    else {
+fn paused(rulebook: &Rulebook, visitor: &mut Visitor, call: &Call, id: &str) -> Reply {
+    let Some(i) = visitor.plans.iter().position(|p| p.id == id) else {
         return not_found();
     };
-    plan.status = Status::Confirmed;
-    let skip = plan.skip.clone();
-    visitor.month.payments.retain(|p| !skip.contains(&p.id));
-    reply(200, json!({ "status": "confirmed" }))
+    match confirm(rulebook, PERSON, &visitor.plans[i], &visitor.month, call.now) {
+        Ok(done) => {
+            visitor.month.payments.retain(|p| !done.skip.contains(&p.id));
+            visitor.plans[i] = done;
+            reply(200, json!({ "status": "confirmed" }))
+        }
+        Err(no) => refused(no),
+    }
 }
 
 /// n8n collects an approved plan and gets the job to do.
@@ -253,7 +297,6 @@ fn start_new_day(visitor: &mut Visitor, now: i64) {
 
 /// Every request comes through here.
 pub fn handle(rulebook: &Rulebook, visitor: &mut Visitor, call: &Call) -> Reply {
-    start_new_day(visitor, call.now);
     let parts: Vec<&str> = call.path.trim_matches('/').split('/').collect();
     match call.door {
         Door::User => user_door(rulebook, visitor, call, &parts),
@@ -271,13 +314,18 @@ fn user_door(rulebook: &Rulebook, visitor: &mut Visitor, call: &Call, parts: &[&
         ("GET", ["forecast"]) => forecast_reply(visitor),
         ("GET", ["month"]) => reply(200, json!(visitor.overview)),
         ("POST", ["rows"]) => save_rows(visitor, call),
+        ("GET", ["actions"]) => reply(200, visitor.plans.iter().map(plan_json).collect()),
         ("POST", ["actions"]) => new_plan(rulebook, visitor, call),
         ("POST", ["actions", id, "approve"]) => yes(rulebook, visitor, call, id),
         ("POST", ["actions", id, "reject"]) => no(visitor, id),
-        ("POST", ["actions", id, "confirm"]) => paused(visitor, id),
+        ("POST", ["actions", id, "confirm"]) => paused(rulebook, visitor, call, id),
         ("POST", ["attack"]) => attack(rulebook, call.now, call.body["attack_id"].as_str().unwrap_or("")),
+        ("GET", ["ai-switch"]) => reply(200, json!({ "on": visitor.ai_on })),
         ("PUT", ["ai-switch"]) => {
-            visitor.ai_on = call.body["on"].as_bool().unwrap_or(false);
+            let Some(on) = call.body["on"].as_bool() else {
+                return reply(400, json!({ "message": "Say true or false." }));
+            };
+            visitor.ai_on = on;
             reply(200, json!({ "on": visitor.ai_on }))
         }
         _ => not_found(),
@@ -300,7 +348,12 @@ fn agent_door(rulebook: &Rulebook, visitor: &mut Visitor, call: &Call, parts: &[
 
 /// Makes a plan that waits for Riya.
 fn new_plan(rulebook: &Rulebook, visitor: &mut Visitor, call: &Call) -> Reply {
-    let skip = skip_list(&call.body);
+    let Some(skip) = skip_list(&call.body) else {
+        return reply(400, json!({ "message": "Tell us which payments to skip." }));
+    };
+    if call.door == Door::Agent {
+        start_new_day(visitor, call.now);
+    }
     let by = Proposer {
         door: call.door,
         person: PERSON.to_string(),
@@ -314,7 +367,10 @@ fn new_plan(rulebook: &Rulebook, visitor: &mut Visitor, call: &Call) -> Reply {
             if call.door == Door::Agent {
                 visitor.proposals_today += 1;
             }
-            let answer = plan_reply(&plan);
+            let answer = reply(200, plan_json(&plan));
+            if visitor.plans.len() >= MAX_PLANS {
+                visitor.plans.remove(0);
+            }
             visitor.plans.push(plan);
             answer
         }

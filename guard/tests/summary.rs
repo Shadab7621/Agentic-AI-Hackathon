@@ -125,3 +125,46 @@ fn an_empty_file_does_not_crash() {
     let overview = make_overview(&[], &month());
     assert_eq!((overview.income_paise, overview.spent_paise), (0, 0));
 }
+
+#[test]
+fn a_file_with_only_this_month_is_not_shown_as_empty() {
+    let mut month = month();
+    month.today = "2026-12-20".to_string();
+    let rows = [row("2026-12-04", "UPI/Shop", 1_000, Direction::Debit)];
+    let overview = make_overview(&rows, &month);
+    assert_eq!((overview.month.as_str(), overview.spent_paise), ("2026-12", 1_000));
+    assert!(overview.summary.starts_with("So far this month"));
+    assert_eq!(december().month, "2026-12");
+}
+
+#[test]
+fn free_rows_do_not_break_the_usual_amount() {
+    let mut rows = small_shops();
+    rows.iter_mut().for_each(|r| r.amount_paise = 0);
+    rows.push(row("2026-12-20", "UPI/Shop", 2, Direction::Debit));
+    assert!(make_overview(&rows, &month()).unusual.is_empty());
+}
+
+#[test]
+fn a_shop_with_the_price_and_day_of_a_bill_is_not_that_bill() {
+    let rows = [row("2026-12-04", "UPI/Corner Shop", 149_900, Direction::Debit)];
+    let overview = make_overview(&rows, &month());
+    assert_eq!(category(&overview, "Other").spent_paise, 149_900);
+}
+
+#[test]
+fn a_subscription_paid_twice_in_a_month_is_shown_once() {
+    let rows: Vec<BankRow> = ["2026-11-04", "2026-12-04", "2026-12-05"]
+        .iter()
+        .map(|d| row(d, "AUTOPAY/Spotify", 11_900, Direction::Debit))
+        .collect();
+    assert_eq!(make_overview(&rows, &month()).subscriptions.len(), 1);
+}
+
+#[test]
+fn paise_are_not_lost_in_the_summary() {
+    let rows = [row("2026-12-04", "UPI/Shop", 1_234_550, Direction::Debit)];
+    let summary = make_overview(&rows, &month()).summary;
+    assert!(summary.contains("₹12,345.50 went out"), "{summary}");
+    assert!(summary.contains("more than you earned by ₹12,345.50"), "{summary}");
+}

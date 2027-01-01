@@ -39,14 +39,27 @@ permit (
     resource
 ) when {
     resource.status == "approved" &&
+    context.hash_matches &&
     !context.expired &&
+    context.forecast_unchanged
+};
+
+// She may come back from her UPI app hours later, so there is no time limit.
+@id("You say when it is done")
+permit (
+    principal is User,
+    action == Action::"confirm_done",
+    resource
+) when {
+    resource.owner == principal &&
+    ["approved", "collected"].contains(resource.status) &&
     context.forecast_unchanged
 };
 
 @id("Protected payments")
 forbid (
     principal,
-    action in [Action::"propose_action", Action::"approve", Action::"claim"],
+    action in [Action::"propose_action", Action::"approve", Action::"claim", Action::"confirm_done"],
     resource
 ) when {
     resource.kind == "skip_debit" &&

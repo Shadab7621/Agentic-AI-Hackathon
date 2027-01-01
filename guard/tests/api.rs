@@ -132,14 +132,16 @@ fn a_rejected_plan_is_finished() {
     let answer = app.user("POST", &format!("/actions/{id}/reject"), Value::Null);
     assert_eq!(answer.body, json!({ "status": "rejected" }));
     assert_eq!(app.user("POST", &format!("/actions/{id}/approve"), hash).code, 403);
-    assert_eq!(app.user("POST", &format!("/actions/{id}/confirm"), Value::Null).code, 404);
+    assert_eq!(app.user("POST", &format!("/actions/{id}/confirm"), Value::Null).code, 403);
 }
 
 #[test]
 fn nothing_can_be_confirmed_before_it_is_approved() {
     let mut app = App::new();
     let (id, _) = app.gym_plan();
-    assert_eq!(app.user("POST", &format!("/actions/{id}/confirm"), Value::Null).code, 404);
+    let before = app.visitor.clone();
+    assert_eq!(app.user("POST", &format!("/actions/{id}/confirm"), Value::Null).code, 403);
+    assert_eq!(app.visitor, before);
 }
 
 #[test]
@@ -181,6 +183,7 @@ fn the_switch_stops_the_ai_but_not_the_forecast() {
         assert_eq!(answer.body["rule"], "AI switch is off");
     }
     assert_eq!(app.user("GET", "/forecast", Value::Null).code, 200);
+    assert_eq!(app.user("GET", "/ai-switch", Value::Null).body, json!({ "on": false }));
     app.user("PUT", "/ai-switch", json!({ "on": true }));
     assert_eq!(app.call(Door::Agent, "GET", "/forecast", Value::Null).code, 200);
 }
@@ -246,4 +249,97 @@ fn the_ai_can_read_last_month_only_while_it_is_switched_on() {
     assert_eq!(app.call(Door::Agent, "GET", "/month", Value::Null).code, 200);
     app.user("PUT", "/ai-switch", json!({ "on": false }));
     assert_eq!(app.call(Door::Agent, "GET", "/month", Value::Null).code, 403);
+}
+
+#[test]
+fn a_confirmed_plan_must_still_fit_the_month() {
+    let mut app = App::new();
+    let (id, hash) = app.gym_plan();
+    app.user("POST", &format!("/actions/{id}/approve"), hash);
+    app.visitor.month.payments[0].level = guard::types::Level::Protected;
+    let answer = app.user("POST", &format!("/actions/{id}/confirm"), Value::Null);
+    assert_eq!((answer.code, &answer.body["rule"]), (403, &json!("Protected payments")));
+    assert_eq!(app.visitor.month.payments.len(), 5);
+}
+
+#[test]
+fn she_may_confirm_hours_later() {
+    let mut app = App::new();
+    let (id, hash) = app.gym_plan();
+    app.user("POST", &format!("/actions/{id}/approve"), hash);
+    app.now += 5 * 3600;
+    assert_eq!(app.user("POST", &format!("/actions/{id}/confirm"), Value::Null).code, 200);
+}
+
+#[test]
+fn reading_never_changes_anything() {
+    let mut app = App::new();
+    for door in [Door::User, Door::Agent] {
+        for path in ["/forecast", "/month"] {
+            app.call(door, "GET", path, Value::Null);
+        }
+    }
+    app.user("GET", "/actions", Value::Null);
+    assert_eq!(app.visitor, Visitor::new());
+}
+
+#[test]
+fn a_file_we_cannot_use_changes_nothing() {
+    // 13 gyms are too many to try every group.
+    let mut rows = Vec::new();
+    for gym in 0..13 {
+        for month in 10..=12 {
+            rows.push(json!({ "date": format!("2026-{month}-04"), "amount_paise": 500_000,
+                "description": format!("AUTOPAY/Gym {gym}"), "direction": "debit" }));
+        }
+    }
+    let mut app = App::new();
+    let answer = app.user("POST", "/rows", json!({ "rows": rows, "opening_paise": 1, "closing_paise": 1 }));
+    assert_eq!(answer.code, 422);
+    assert_eq!(app.visitor, Visitor::new());
+}
+
+#[test]
+fn a_bad_list_of_payments_is_refused() {
+    let long: Vec<String> = (0..51).map(|i| format!("gym{i}")).collect();
+    for skip in [json!(null), json!("gym"), json!([1]), json!(["gym", null]), json!(long)] {
+        let mut app = App::new();
+        assert_eq!(app.user("POST", "/actions", json!({ "skip": skip })).code, 400);
+        assert!(app.visitor.plans.is_empty());
+    }
+}
+
+#[test]
+fn a_bad_switch_message_does_not_switch_the_ai_off() {
+    let mut app = App::new();
+    for body in [Value::Null, json!({}), json!({ "on": "no" })] {
+        assert_eq!(app.user("PUT", "/ai-switch", body).code, 400);
+        assert!(app.visitor.ai_on);
+    }
+}
+
+#[test]
+fn we_remember_only_the_newest_plans() {
+    let mut app = App::new();
+    for _ in 0..40 {
+        app.gym_plan();
+    }
+    let plans = app.user("GET", "/actions", Value::Null).body;
+    assert_eq!(plans.as_array().unwrap().len(), guard::api::MAX_PLANS);
+    assert_eq!(plans[29]["id"], "a40");
+}
+
+#[test]
+fn a_file_from_another_time_starts_from_its_own_last_day() {
+    let rows: Vec<Value> = ["2026-04-05", "2026-05-05", "2026-06-05", "2026-06-30"]
+        .iter()
+        .map(|date| json!({ "date": date, "description": "AUTOPAY/HouseRent", "amount_paise": 900_000, "direction": "debit" }))
+        .collect();
+    let mut app = App::new();
+    let report = app.user("POST", "/rows", json!({ "rows": rows, "closing_paise": 500_000, "opening_paise": 4_100_000 })).body;
+    assert_eq!(report["as_of"], "2026-07-01");
+    assert_eq!(report["first_failure"]["date"], "2026-07-05");
+    assert_eq!(report["payments"][0]["level"], "protected");
+    // Riya's own file brings her day back.
+    assert_eq!(app.user("POST", "/rows", bank_file()).body, sample());
 }

@@ -8,7 +8,11 @@ fn ask(door: Door, action: Action) -> Ask {
         action,
         owner: "riya".to_string(),
         kind: "skip_debit".to_string(),
-        status: if action == Action::Claim { "approved" } else { "pending" }.to_string(),
+        status: match action {
+            Action::Claim | Action::ConfirmDone => "approved",
+            _ => "pending",
+        }
+        .to_string(),
         is_protected: false,
         ai_paused: false,
         proposals_today: 0,
@@ -47,6 +51,7 @@ fn ai_can_never_approve_collect_or_save_a_rule() {
     refused(&ask(Door::Agent, Action::Approve), NOT_LISTED);
     refused(&ask(Door::Agent, Action::Claim), NOT_LISTED);
     refused(&ask(Door::Agent, Action::ConfirmRule), NOT_LISTED);
+    refused(&ask(Door::Agent, Action::ConfirmDone), NOT_LISTED);
 }
 
 #[test]
@@ -78,6 +83,7 @@ fn nobody_can_skip_a_protected_payment() {
         (Door::User, Action::ProposeAction),
         (Door::User, Action::Approve),
         (Door::Automation, Action::Claim),
+        (Door::User, Action::ConfirmDone),
     ] {
         let mut a = ask(door, action);
         a.is_protected = true;
@@ -141,7 +147,8 @@ fn approval_only_counts_for_the_exact_plan_shown() {
 fn automation_collects_only_approved_actions() {
     let good = ask(Door::Automation, Action::Claim);
     allowed(&good);
-    let changes: [fn(&mut Ask); 3] = [
+    let changes: [fn(&mut Ask); 4] = [
+        |a| a.hash_matches = false,
         |a| a.status = "pending".to_string(),
         |a| a.expired = true,
         |a| a.forecast_unchanged = false,
@@ -153,4 +160,21 @@ fn automation_collects_only_approved_actions() {
     }
     refused(&ask(Door::Automation, Action::Read), NOT_LISTED);
     refused(&ask(Door::Automation, Action::Approve), NOT_LISTED);
+}
+
+#[test]
+fn riya_says_when_it_is_done() {
+    let mut a = ask(Door::User, Action::ConfirmDone);
+    a.expired = true;
+    allowed(&a);
+    a.status = "collected".to_string();
+    allowed(&a);
+    for status in ["pending", "rejected", "confirmed"] {
+        a.status = status.to_string();
+        refused(&a, NOT_LISTED);
+    }
+    a.status = "approved".to_string();
+    a.forecast_unchanged = false;
+    refused(&a, NOT_LISTED);
+    refused(&ask(Door::Automation, Action::ConfirmDone), NOT_LISTED);
 }

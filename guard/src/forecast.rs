@@ -19,7 +19,14 @@ pub fn forecast(balance_paise: i64, payments: &[Payment], skip: &[String]) -> Ve
         }
     }
 
-    kept.sort_by(|a, b| a.date.cmp(&b.date));
+    // Nobody knows which payment a bank takes first on one day.
+    // We expect the biggest one first, so the answer is always the same.
+    kept.sort_by(|a, b| {
+        a.date
+            .cmp(&b.date)
+            .then(b.amount_paise.cmp(&a.amount_paise))
+            .then(a.id.cmp(&b.id))
+    });
 
     let mut balance = balance_paise;
     let mut rows = Vec::new();

@@ -19,7 +19,7 @@ type Facts = {
   forecast_unchanged: Bool,
 };
 
-action read, propose_action, confirm_rule, approve, claim appliesTo {
+action read, propose_action, confirm_rule, approve, claim, confirm_done appliesTo {
   principal: [User, Agent, Automation],
   resource: Item,
   context: Facts,

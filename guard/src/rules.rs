@@ -23,6 +23,7 @@ pub enum Action {
     ConfirmRule,
     Approve,
     Claim,
+    ConfirmDone,
 }
 
 impl Action {
@@ -33,6 +34,7 @@ impl Action {
             Action::ConfirmRule => "confirm_rule",
             Action::Approve => "approve",
             Action::Claim => "claim",
+            Action::ConfirmDone => "confirm_done",
         }
     }
 }
