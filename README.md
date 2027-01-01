@@ -1,6 +1,6 @@
-# Short Month
+# Close Call
 
-**Other finance apps tell you where your money went. Short Month tells you which payment will fail next, and the smallest change that prevents it.**
+**Some apps can warn you that your balance will run low. Close Call shows the smallest thing you can do about it.**
 
 An AI personal finance agent for the Product Space "Build with AI" hackathon, 1 to 3 January 2027. Problem Statement 2, FinPilot.
 
@@ -18,7 +18,7 @@ Riya is a freelance designer in Mumbai. A client is paying late, she has ₹19,5
 | 6 Jan | Laptop EMI | ₹4,200 | **fails** | ₹651 |
 | 7 Jan | Phone | ₹599 | **₹1,447 short in total** | ₹52 |
 
-A normal budget app would show her this after the EMI bounced. Short Month shows it days earlier and finds the fix. Skipping Netflix alone is not enough. Skipping the gym once is the only single change that works.
+Some apps would warn her that her balance is running low. Close Call also finds the fix, days before the EMI bounces. Skipping Netflix alone is not enough. Skipping the gym once is the only single change that works.
 
 ## What it will do
 
@@ -34,11 +34,11 @@ It also covers the full brief: uploads, automatic categories, subscriptions, unu
 
 **Code decides, AI explains, you approve.**
 
-![Architecture of Short Month](docs/architecture.png)
+![Architecture of Close Call](docs/architecture.png)
 
 | Part | Built with | Job |
 |---|---|---|
-| Web app | Next.js on AWS Amplify | Plan, money overview, questions, rules page |
+| Web app | Next.js on Render | Plan, money overview, questions, rules page |
 | Reader | TypeScript, AWS Lambda | Turns messy files into typed rows. Has no tools |
 | Agent | TypeScript, AWS Lambda | Answers questions, explains, proposes actions |
 | Guard | Rust, AWS Lambda | Does all the sums and checks every request against the rules |
@@ -85,7 +85,7 @@ The design draws on the OWASP Top 10 for Agentic Applications and the RBI's volu
 
 ## Limits
 
-- Short Month does not connect to banks and does not move money. It prepares the step, and you confirm it in your bank or UPI app.
+- Close Call does not connect to banks and does not move money. It prepares the step, and you confirm it in your bank or UPI app.
 - It gives options and their effects. It is not financial or investment advice.
 - The demo uses invented data. The AI model may run outside India, so a real launch would need a model that keeps data in the country.
 
