@@ -1,7 +1,7 @@
 import { InvokeCommand, LambdaClient } from "@aws-sdk/client-lambda";
 import { ask, type Answer } from "./agent.ts";
 import { nova } from "./nova.ts";
-import type { Data } from "./tools.ts";
+import { doorFor, type Data } from "./tools.ts";
 
 /** What the guard sends: a checked session id and a question of up to 500 letters. */
 type Question = { session: string; question: string };
@@ -43,10 +43,8 @@ export async function handler({ session, question }: Question): Promise<Answer> 
   return ask(question, {
     think: nova,
     use: async (name, input) => {
-      if (name === "get_forecast") return knock(session, "GET", "/forecast");
-      if (name === "get_month") return knock(session, "GET", "/month");
-      if (name === "propose_plan") return knock(session, "POST", "/actions", { skip: input.skip });
-      return { message: "There is no such tool." };
+      const door = doorFor(name, input);
+      return door ? knock(session, door.method, door.path, door.body) : { message: "There is no such tool." };
     },
   });
 }

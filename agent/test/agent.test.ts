@@ -81,3 +81,48 @@ test("a refused plan is not given to Riya", async () => {
   const { outside } = pretend(uses("propose_plan", { skip: ["rent"] }), says("Rent is protected."));
   assert.equal((await ask("Skip rent", outside)).plan, null);
 });
+
+test("a claim that something is done is never shown", async () => {
+  const { outside } = pretend(
+    uses("propose_plan", { skip: ["gym"] }),
+    says("I have paused your gym."),
+    says("The plan is ready. Approve it on the Approvals page."),
+  );
+  assert.match((await ask("Set it up", outside)).answer, /^The plan is ready/);
+});
+
+test("a saved plan is not lost when the AI stops answering", async () => {
+  const { outside } = pretend(uses("propose_plan", { skip: ["gym"] }));
+  const think = outside.think;
+  let turns = 0;
+  outside.think = async (messages) => {
+    if (++turns > 1) throw new Error("busy");
+    return think(messages);
+  };
+  const { answer, plan } = await ask("Set it up", outside);
+  assert.equal(plan?.title, "Pause Gym once");
+  assert.match(answer, /Approvals page/);
+});
+
+test("an AI that stops before any plan gives an error, not a guess", async () => {
+  const { outside } = pretend(says(""));
+  outside.think = async () => {
+    throw new Error("busy");
+  };
+  await assert.rejects(ask("Hi", outside), /busy/);
+});
+
+test("the AI cannot run tools without end", async () => {
+  const many: Message = { role: "assistant", content: Array.from({ length: 50 }, () => uses("get_forecast").content![0]!) };
+  const { sent, outside } = pretend(many, says("The gym is optional."));
+  let used = 0;
+  outside.use = async (name, input) => (used++, pretendGuard(name, input));
+  await ask("Explain", outside);
+  assert.equal(used, 8);
+  assert.equal(sent[1]![2]!.content!.length, 50, "every request still gets a reply");
+});
+
+test("thinking that was cut off is never shown", async () => {
+  const { outside } = pretend(says("<thinking>secret plan"), says("The gym is optional."));
+  assert.equal((await ask("Explain", outside)).answer, "The gym is optional.");
+});

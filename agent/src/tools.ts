@@ -60,12 +60,26 @@ export function toolCalls(reply: Message): ToolCall[] {
 /** The words in this reply. */
 export function textOf(reply: Message): string {
   const text = (reply.content ?? []).map((block) => block.text ?? "").join("");
-  return text.replace(/<thinking>[\s\S]*?<\/thinking>/g, "").trim();
+  // A reply that was cut off may never close its thinking.
+  return text.replace(/<thinking>[\s\S]*?(?:<\/thinking>|$)/g, "").trim();
 }
 
-/** 144700 becomes "₹1,447". */
+/** 144700 becomes "₹1,447", and -84850 becomes "-₹848.50". */
 export function rupees(paise: number): string {
-  return `₹${(paise / 100).toLocaleString("en-IN")}`;
+  const digits = paise % 100 === 0 ? 0 : 2;
+  const amount = (Math.abs(paise) / 100).toLocaleString("en-IN", {
+    minimumFractionDigits: digits,
+    maximumFractionDigits: digits,
+  });
+  return `${paise < 0 ? "-" : ""}₹${amount}`;
+}
+
+/** Where each tool knocks on the AI's own door of the guard. */
+export function doorFor(name: string, input: Data): { method: string; path: string; body?: Data } | null {
+  if (name === "get_forecast") return { method: "GET", path: "/forecast" };
+  if (name === "get_month") return { method: "GET", path: "/month" };
+  if (name === "propose_plan") return { method: "POST", path: "/actions", body: { skip: input.skip ?? null } };
+  return null;
 }
 
 /**

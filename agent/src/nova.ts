@@ -5,7 +5,9 @@ import { TOOLS } from "./tools.ts";
 /** Amazon only offers this model here through its worldwide address. */
 const MODEL = "global.amazon.nova-2-lite-v1:0";
 
-const client = new BedrockRuntimeClient({ region: "ap-south-1", maxAttempts: 3 });
+/** Two tries and 15 seconds each, so that one question cannot use up the whole minute. */
+const client = new BedrockRuntimeClient({ region: "ap-south-1", maxAttempts: 2 });
+const WAIT = 15_000;
 
 /** Sends the conversation to Amazon Nova. */
 export async function nova(messages: Message[]): Promise<Message> {
@@ -17,6 +19,7 @@ export async function nova(messages: Message[]): Promise<Message> {
       toolConfig: { tools: TOOLS },
       inferenceConfig: { maxTokens: 800, temperature: 0 },
     }),
+    { abortSignal: AbortSignal.timeout(WAIT) },
   );
   const reply = answer.output?.message;
   if (!reply) throw new Error("Nova sent no message");
