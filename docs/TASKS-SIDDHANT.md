@@ -10,7 +10,7 @@ You can do all of this without waiting for Shadab. Build with the sample data be
 
 ## Do these first (added Friday night)
 
-1. Pull the latest `main` into your branch `siddhant`.
+1. Stay on your branch `siddhant`, and do not pull `main` yet. `main` has a small temporary page in `web/` that your app will replace. Shadab handles that when merging.
 2. Change "Short Month" to **Close Call** and `short-month` to `closecall` everywhere, including `web/package.json` and the n8n file name.
 3. In `web/next.config.ts`, add `output: 'export'` and `trailingSlash: true`. The site goes on Render as a static site, and the second setting makes links like `/money/` work after a refresh.
 4. Run `npm run build` in `web/`. It should create a folder called `out`. Then push. Shadab reviews it and merges to `main`.
