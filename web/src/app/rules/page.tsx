@@ -125,7 +125,7 @@ export default function RulesPage() {
       </section>
 
       <p className="text-[12.5px] text-[var(--color-muted)] leading-relaxed">
-        Short Month draws on the OWASP Top 10 for Agentic Applications and the RBI’s voluntary
+        Close Call draws on the OWASP Top 10 for Agentic Applications and the RBI’s voluntary
         guidance on responsible AI in finance (December 2026). This is a hackathon prototype — it
         has not been audited and does not claim regulatory compliance.
       </p>

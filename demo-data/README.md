@@ -1,6 +1,6 @@
 # Demo Data (Invented)
 
-All people, accounts, merchants, and amounts here are completely invented for the Short Month hackathon demo.
+All people, accounts, merchants, and amounts here are completely invented for the Close Call hackathon demo.
 
 - **`riya-statement.csv`** — Clean statement from `2026-09-01` to `2026-12-31`.
   - Columns: `date,description,debit,credit,balance`

@@ -24,7 +24,7 @@ const instrumentSerif = Instrument_Serif({
 });
 
 export const metadata: Metadata = {
-  title: 'Short Month — Code decides, AI explains, you approve',
+  title: 'Close Call — Code decides, AI explains, you approve',
   description:
     'Spots which automatic payment will fail next and shows the smallest step that prevents it. Built for FinPilot.',
 };

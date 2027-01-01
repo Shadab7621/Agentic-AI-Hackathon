@@ -121,7 +121,7 @@ export default function ApprovalsPage() {
           </h1>
           <p className="mt-1.5 text-[15px] text-[var(--color-muted)] max-w-2xl">
             Every approval matches a SHA-256 hash, expires after 30 minutes, and works only once.
-            Short Month prepares the reminder — you pause it in your UPI app.
+            Close Call prepares the reminder — you pause it in your UPI app.
           </p>
         </div>
 

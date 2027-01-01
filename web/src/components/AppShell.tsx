@@ -38,7 +38,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
           <div className="flex items-center gap-3 min-w-0">
             <Link href="/" className="flex items-baseline gap-2.5 group shrink-0">
               <span className="font-serif-editorial text-[1.45rem] leading-none tracking-[-0.015em] text-[var(--color-ink)]">
-                Short Month
+                Close Call
               </span>
               <span className="hidden sm:inline eyebrow text-[10px] tracking-[0.16em] text-[var(--color-faint)]">
                 FinPilot

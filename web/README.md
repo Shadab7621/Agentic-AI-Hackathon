@@ -1,6 +1,6 @@
-# Short Month — Web App (`web/`)
+# Close Call — Web App (`web/`)
 
-Next.js (App Router + TypeScript + Tailwind CSS) frontend for **Short Month**.
+Next.js (App Router + TypeScript + Tailwind CSS) frontend for **Close Call**.
 
 **Core line:** Code decides, AI explains, you approve.
 
@@ -16,7 +16,7 @@ Open `http://localhost:3000`. All screens work immediately with Riya's invented 
 
 ## Connect to Shadab's live API (one setting)
 
-Copy `.env.example` to `.env.local` (or set it in Vercel Environment Variables) and add the live HTTPS URL:
+Copy `.env.example` to `.env.local` (or set it in Render Static Site Environment Variables) and add the live HTTPS URL:
 
 ```env
 NEXT_PUBLIC_API_BASE_URL=https://xxxxxxxx.execute-api.ap-south-1.amazonaws.com
@@ -38,4 +38,4 @@ Every request automatically includes the random per-visitor `X-Session` header g
 ## Checks
 
 - `npm run typecheck` — strict TypeScript check
-- `npm run build` — production Next.js build
+- `npm run build` — production static export (`output: 'export'`, `trailingSlash: true`) into `out/`

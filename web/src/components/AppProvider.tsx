@@ -43,17 +43,17 @@ interface AppContextValue {
 
 const AppContext = createContext<AppContextValue | null>(null);
 
-const SESSION_KEY = 'short_month_session_id';
+const SESSION_KEY = 'closecall_session_id';
 
 function generateSessionId(): string {
   if (typeof crypto !== 'undefined' && typeof crypto.randomUUID === 'function') {
-    return `sm_${crypto.randomUUID().slice(0, 12)}`;
+    return `cc_${crypto.randomUUID().slice(0, 12)}`;
   }
-  return `sm_${Math.random().toString(36).slice(2, 14)}`;
+  return `cc_${Math.random().toString(36).slice(2, 14)}`;
 }
 
 export function AppProvider({ children }: { children: React.ReactNode }) {
-  const [sessionId, setSessionId] = useState<string>('sm_demo');
+  const [sessionId, setSessionId] = useState<string>('cc_demo');
   const [aiOn, setAiOn] = useState<boolean>(true);
   const [forecast, setForecast] = useState<ForecastResponse>(INITIAL_FORECAST);
   const [month, setMonth] = useState<MonthResponse>(INITIAL_MONTH);

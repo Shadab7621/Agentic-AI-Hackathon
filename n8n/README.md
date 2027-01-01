@@ -1,12 +1,12 @@
 # n8n Automation — Approved Reminder Job
 
-This workflow takes **one** approved job from Short Month's Rust Approval Gate and creates either a Google Calendar reminder or a Gmail draft (never sending email or touching bank accounts).
+This workflow takes **one** approved job from Close Call's Rust Approval Gate and creates either a Google Calendar reminder or a Gmail draft (never sending email or touching bank accounts).
 
 **No passwords, tokens, or webhook URLs are stored in this repo.**
 
 ## Files
 
-- `short-month-reminder.json` — Importable n8n workflow
+- `closecall-reminder.json` — Importable n8n workflow
 - `sample-job.json` — Exact sample payload matching the team contract
 
 ## Contract
@@ -28,7 +28,7 @@ or `{ "action_id": "a1", "result": "failed" }` if validation or Google Calendar/
 ## Setup on n8n Cloud Trial
 
 1. Open your n8n Cloud workspace and click **Workflows → Import from File**.
-2. Select `n8n/short-month-reminder.json`.
+2. Select `n8n/closecall-reminder.json`.
 3. Click **Create Google Calendar Reminder** and connect your **spare Google demo account** (OAuth credential stays inside n8n Cloud, never in Git).
 4. Optionally connect the same spare Google account on **Create Gmail Draft**.
 5. Click **Listen for test event** on **Receive Approved Job**, then POST `n8n/sample-job.json` to the test URL:

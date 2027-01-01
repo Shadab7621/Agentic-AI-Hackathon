@@ -1,4 +1,4 @@
-# Short Month — Design System (`DESIGN.md`)
+# Close Call — Design System (`DESIGN.md`)
 
 **Core line:** Code decides, AI explains, you approve.
 **Visual direction:** Swiss financial ledger meets printed editorial statement.
@@ -62,7 +62,7 @@ Type scale:
 
 - **Mobile-first (`390px` baseline):** Single-column reading flow, generous `16px` horizontal padding, bottom sticky navigation bar with 5 compact destinations (`Plan`, `Money`, `Upload`, `Approve`, `Rules`). Zero horizontal page overflow.
 - **Desktop (`1024px+`):** Centered ledger container (`max-width: 1080px`) with a clean hairline top masthead containing:
-  - Wordmark (`Short Month` in Instrument Serif + `FINPILOT` mono tag)
+  - Wordmark (`Close Call` in Instrument Serif + `FINPILOT` mono tag)
   - Minimal single-row nav (`Plan`, `Money`, `Upload`, `Approve`, `Rules`, `Try to trick it`)
   - Global **AI switch** pill (`AI: On` / `AI: Off`) always visible in one glance
 - **Surface depth:** Flat paper with crisp `1px` borders (`rounded-[6px]` for cards, `rounded-[4px]` for buttons/inputs, `rounded-full` only for status pills). No heavy drop shadows except the faint sticky-bar edge on mobile.

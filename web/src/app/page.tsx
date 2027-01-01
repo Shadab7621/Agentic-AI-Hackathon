@@ -144,7 +144,7 @@ export default function PlanPage() {
                 {formatInr(endingBalance)}
               </span>{' '}
               still in this account.{' '}
-              {activeFixSkip.length > 0 && 'Pause it in your UPI app — Short Month cannot touch your bank.'}
+              {activeFixSkip.length > 0 && 'Pause it in your UPI app — Close Call cannot touch your bank.'}
             </p>
           </>
         ) : (

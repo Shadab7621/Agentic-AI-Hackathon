@@ -1,10 +1,10 @@
 {
-  "name": "Short Month — Approved Reminder Job",
+  "name": "Close Call — Approved Reminder Job",
   "nodes": [
     {
       "parameters": {
         "httpMethod": "POST",
-        "path": "short-month-job",
+        "path": "closecall-job",
         "responseMode": "responseNode",
         "options": {}
       },
@@ -13,11 +13,11 @@
       "type": "n8n-nodes-base.webhook",
       "typeVersion": 2,
       "position": [220, 300],
-      "webhookId": "short-month-job"
+      "webhookId": "closecall-job"
     },
     {
       "parameters": {
-        "jsCode": "const body = $input.first().json.body ?? $input.first().json;\nconst action_id = typeof body.action_id === 'string' ? body.action_id.trim() : '';\nconst type = typeof body.type === 'string' ? body.type.trim() : '';\nconst title = typeof body.title === 'string' ? body.title.trim().slice(0, 140) : '';\nconst date = typeof body.date === 'string' ? body.date.trim() : '';\nconst validDate = /^\\d{4}-\\d{2}-\\d{2}$/.test(date);\nconst validType = type === 'calendar_reminder' || type === 'gmail_draft';\nconst valid = Boolean(action_id && title && validDate && validType);\n\nreturn [{\n  json: {\n    valid,\n    action_id: action_id || 'unknown',\n    type,\n    title,\n    date,\n    start_iso: validDate ? `${date}T09:00:00+05:30` : '',\n    end_iso: validDate ? `${date}T09:15:00+05:30` : '',\n    description: 'Approved inside Short Month. Pause this autopay manually in your UPI app. Short Month cannot move money or change mandates.'\n  }\n}];"
+        "jsCode": "const body = $input.first().json.body ?? $input.first().json;\nconst action_id = typeof body.action_id === 'string' ? body.action_id.trim() : '';\nconst type = typeof body.type === 'string' ? body.type.trim() : '';\nconst title = typeof body.title === 'string' ? body.title.trim().slice(0, 140) : '';\nconst date = typeof body.date === 'string' ? body.date.trim() : '';\nconst validDate = /^\\d{4}-\\d{2}-\\d{2}$/.test(date);\nconst validType = type === 'calendar_reminder' || type === 'gmail_draft';\nconst valid = Boolean(action_id && title && validDate && validType);\n\nreturn [{\n  json: {\n    valid,\n    action_id: action_id || 'unknown',\n    type,\n    title,\n    date,\n    start_iso: validDate ? `${date}T09:00:00+05:30` : '',\n    end_iso: validDate ? `${date}T09:15:00+05:30` : '',\n    description: 'Approved inside Close Call. Pause this autopay manually in your UPI app. Close Call cannot move money or change mandates.'\n  }\n}];"
       },
       "id": "node-validate",
       "name": "Validate Job Payload",
