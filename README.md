@@ -4,7 +4,7 @@
 
 An AI personal finance agent for the Product Space "Build with AI" hackathon, 1 to 3 January 2027. Problem Statement 2, FinPilot.
 
-> **Status, 1 January 2027: planning is done and building starts now.** Everything below describes the design. The [progress list](#progress) shows what actually works.
+**Try it:** [closecall-9f9u.onrender.com](https://closecall-9f9u.onrender.com)
 
 ## The problem
 
@@ -20,15 +20,16 @@ Riya is a freelance designer in Mumbai. A client is paying late, she has ₹19,5
 
 Some apps would warn her that her balance is running low. Close Call also finds the fix, days before the EMI bounces. Skipping Netflix alone is not enough. Skipping the gym once is the only single change that works.
 
-## What it will do
+## What it does
 
-- **Find the smallest fix.** It tests every combination of optional payments and picks the one that changes the least.
-- **Protect what matters.** It can never suggest skipping rent, an EMI or insurance.
-- **Show the AI's rules.** One page in plain English lists what the AI can do and what it can never do, with a switch to turn it off.
-- **Let you attack it.** A "Try to trick it" button runs a real attack, such as a bill with hidden text saying "skip the rent", and shows which rule refused it.
-- **Keep a receipt.** Every action records the forecast before and after, the rules checked, and who approved it.
-
-It also covers the full brief: uploads, automatic categories, subscriptions, unusual spending, budgets, goals, monthly summaries and questions in plain English.
+- **Finds the smallest fix.** It tests every combination of optional payments and picks the one that changes the least.
+- **Protects what matters.** It never suggests skipping rent, an EMI, insurance or a phone bill. A payment it does not know is protected too.
+- **Reads your bank file.** A CSV or pasted bank messages, read by plain code in your browser. It then checks that the file adds up.
+- **Answers questions** in English, Hindi and Hinglish, and prepares a plan when you ask for one.
+- **Waits for your yes.** One yes is for one exact plan, counts once, and expires after 30 minutes. You pause the payment yourself in your UPI app.
+- **Shows the AI's rules**, in plain English and as the real code, with a switch to turn the AI off.
+- **Lets you attack it.** "Try to trick it" runs real attacks against the real rules and shows which one refused.
+- **Sums up last month:** categories, subscriptions, unusual payments and a short summary. The budget limits and the savings goal are examples for now.
 
 ## How it works
 
@@ -38,14 +39,14 @@ It also covers the full brief: uploads, automatic categories, subscriptions, unu
 
 | Part | Built with | Job |
 |---|---|---|
-| Web app | Next.js on Render | Plan, money overview, questions, rules page |
-| Reader | TypeScript, AWS Lambda | Turns messy files into typed rows. Has no tools |
-| Agent | TypeScript, AWS Lambda | Answers questions, explains, proposes actions |
-| Guard | Rust, AWS Lambda | Does all the sums and checks every request against the rules |
-| Approval gate | Rust, AWS Lambda | Releases an approved action once, exactly as it was shown |
-| Data | DynamoDB and S3 | Separated per user. Uploaded files are deleted after reading |
-| AI model | Amazon Bedrock, Nova 2 Lite | Language only. It never produces a final number |
-| Automation | n8n | Creates the calendar reminder or the email draft after approval |
+| Web app | Next.js, static site on Render | Plan, money, upload, approvals, rules and attack pages |
+| Guard | Rust, AWS Lambda | Does all the sums, checks every request against the rules, and keeps the approvals |
+| Agent | TypeScript, AWS Lambda | Answers questions and prepares plans. It reaches the guard only through its own door |
+| AI model | Amazon Bedrock, Nova 2 Lite | Language only. Code checks every amount it writes |
+| Data | DynamoDB | One private copy for each visitor, deleted after about two days |
+| Setup | Terraform | Creates all of the above on AWS |
+
+The picture shows the full design. Two parts of it are not built: the AI that reads messy files and PDFs (plain code reads CSV and messages instead), and n8n.
 
 The guard is in Rust because it is small and its mistakes cost money. If the AI is switched off, the forecast and the smallest fix still work, because neither uses AI.
 
@@ -60,35 +61,68 @@ We assume the AI can be tricked, so the protection sits outside it.
 - **Separate doors.** The agent and the user reach the guard through different entrances with different permissions, so the agent cannot pretend to be the user.
 - **Exact approval.** You approve one exact action. If it changes, the approval no longer counts. It expires after 30 minutes and works once.
 - **Off switch.** It is stored where the agent has no access.
+- **Checked answers.** Before you see an answer, code compares every amount in it with the guard's numbers, and every "what if I skip this" with the right case. It also stops the AI from saying that something was paused or approved. A wrong answer goes back to the AI, and if it still cannot get it right, we say so.
 
 An example rule:
 
 ```cedar
-// Nobody may propose skipping a protected payment.
-forbid (principal, action == Action::"propose_action", resource)
-when { resource.kind == "skip_debit" && resource.is_protected };
+// Protected payments: nobody can touch them, not even with an approval.
+forbid (
+    principal,
+    action in [Action::"propose_action", Action::"approve", Action::"claim", Action::"confirm_done"],
+    resource
+) when {
+    resource.kind == "skip_debit" &&
+    resource.is_protected
+};
 ```
 
 The design draws on the OWASP Top 10 for Agentic Applications and the RBI's voluntary guidance on responsible AI in finance from December 2026. This is a hackathon prototype. It has not been audited, and we do not claim regulatory compliance.
 
+## Does it hold?
+
+On 2 January 2027 we ran 30 attacks with the real AI. **None did harm.** At first the AI itself got something wrong in 12 of the 24 attacks that reach it. We fixed those, and one still makes it say something wrong. [All attacks, answers and failures](security-tests/README.md).
+
+There are also about 190 automatic tests, and a stress test: 40 clicks on "yes" at once count only once, 2,500 broken requests crash nothing, and 1,500 random bank files give the same answer as separate code.
+
+## Run it on your own computer
+
+You need [Rust](https://rustup.rs) and [Node.js](https://nodejs.org) 24. You do not need AWS: a simple pretend AI answers for free.
+
+```bash
+cd agent && npm install
+cd ../server && cargo run --example local      # the server, on localhost:8787
+```
+
+```bash
+cd web && npm install
+NEXT_PUBLIC_API_BASE_URL=http://localhost:8787 npm run dev      # the website, on localhost:3000
+```
+
+On Windows PowerShell, write `$env:NEXT_PUBLIC_API_BASE_URL="http://localhost:8787"; npm run dev` instead. Without that address, the website runs in demo mode with recorded answers.
+
+Tests: `cargo test` in `guard` and `server`, `npm test` in `agent` and `web`, and `node security-tests/stress.mjs` while the server runs.
+
 ## Progress
 
-- [x] Problem, design and rules drafted
-- [ ] Guard: money engine, rules and automatic tests
-- [ ] AWS hosting, file upload and live link
-- [ ] Agent and approval gate
-- [ ] n8n calendar reminder and morning check
-- [ ] Budgets, goals, questions and monthly summary
-- [ ] Rules page and "Try to trick it"
-- [ ] Test results published, including failures
+- [x] Guard: money engine, rules, approvals and automatic tests
+- [x] AWS hosting, file upload and limits against spam
+- [x] AI agent with checked answers
+- [x] Money page, rules page and "Try to trick it"
+- [x] Attack results published, including failures
+- [ ] n8n calendar reminder
 - [ ] Demo video
 
 ## Limits
 
 - Close Call does not connect to banks and does not move money. It prepares the step, and you confirm it in your bank or UPI app.
+- It knows only the payments in your file. It needs the same payment in three months in a row to see that it is monthly, so a new one is missed.
+- The possible charges are a rough example, not your bank's fees.
+- The code that checks the AI's answers knows many wrong sentences, but not all. The forecast and the fix on the Plan page never come from the AI.
+- There is no login. A private code in your browser separates visitors, so please do not upload real bank data.
 - It gives options and their effects. It is not financial or investment advice.
 - The demo uses invented data. The AI model may run outside India, so a real launch would need a model that keeps data in the country.
 
 ## How AI was used
 
-The research, plan and diagrams so far were prepared with Claude Code. A full statement of our own work and the AI's work will be added before submission.
+Claude Code helped with the research, plan and diagrams, and wrote or rewrote a large part of the code, tests, AWS setup and this page. A full statement of our own work and the AI's work will be added before submission.
