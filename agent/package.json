@@ -1,0 +1,21 @@
+{
+  "name": "closecall-agent",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "test": "node --test \"test/*.test.ts\"",
+    "typecheck": "tsc --noEmit",
+    "try": "node test/try.ts",
+    "build": "esbuild src/lambda.ts --bundle --platform=node --target=node24 --format=esm --minify --outfile=dist/index.mjs --banner:js=\"import{createRequire}from'node:module';const require=createRequire(import.meta.url);\""
+  },
+  "dependencies": {
+    "@aws-sdk/client-bedrock-runtime": "^3.1200.0",
+    "@aws-sdk/client-lambda": "^3.1200.0"
+  },
+  "devDependencies": {
+    "@types/node": "^24.19.5",
+    "esbuild": "^0.28.2",
+    "typescript": "^5.8.2"
+  }
+}

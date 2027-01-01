@@ -1,0 +1,127 @@
+use guard::api::Visitor;
+use guard::report::Month;
+use guard::summary::{Category, Overview, make_overview};
+use guard::upload::{BankRow, Direction};
+
+fn row(date: &str, description: &str, amount_paise: i64, direction: Direction) -> BankRow {
+    BankRow { date: date.to_string(), description: description.to_string(), amount_paise, direction }
+}
+
+fn month() -> Month {
+    Visitor::new().month
+}
+
+/// Riya's real December, from the demo bank file.
+fn december() -> Overview {
+    Visitor::new().overview
+}
+
+fn category(overview: &Overview, name: &str) -> Category {
+    overview.categories.iter().find(|c| c.name == name).unwrap().clone()
+}
+
+fn small_shops() -> Vec<BankRow> {
+    (1..=6)
+        .map(|i| row(&format!("2026-12-{i:02}"), &format!("UPI/Shop {i}"), 1_000, Direction::Debit))
+        .collect()
+}
+
+#[test]
+fn part1_totals_for_december() {
+    assert_eq!(december().income_paise, 1_450_000);
+    assert_eq!(december().spent_paise, 4_288_200);
+}
+
+#[test]
+fn part1_other_months_do_not_count() {
+    let rows = [
+        row("2026-11-30", "UPI/Shop", 500, Direction::Debit),
+        row("2026-12-01", "UPI/Shop", 700, Direction::Debit),
+        row("2027-01-01", "NEFT/Client", 900, Direction::Credit),
+    ];
+    let overview = make_overview(&rows, &month());
+    assert_eq!((overview.income_paise, overview.spent_paise), (0, 700));
+}
+
+#[test]
+fn part2_categories_match_the_money_page() {
+    let overview = december();
+    for (name, spent, locked) in [
+        ("Housing & EMI", 0, 1_879_900),
+        ("Groceries", 344_500, 0),
+        ("Food & Coffee", 193_000, 0),
+        ("Travel & Commute", 141_000, 0),
+        ("Subscriptions", 135_000, 214_800),
+        ("Health & Dental", 1_380_000, 0),
+    ] {
+        let c = category(&overview, name);
+        assert_eq!((c.spent_paise, c.locked_paise), (spent, locked), "{name}");
+    }
+}
+
+#[test]
+fn part2_every_rupee_is_counted_once() {
+    let overview = december();
+    let sum: i64 = overview.categories.iter().map(|c| c.spent_paise + c.locked_paise).sum();
+    assert_eq!(sum, overview.spent_paise);
+}
+
+#[test]
+fn part3_subscriptions_are_found() {
+    let found = december().subscriptions;
+    let names: Vec<(&str, i64)> = found.iter().map(|s| (s.name.as_str(), s.amount_paise)).collect();
+    assert_eq!(names, [
+        ("IronPulse Gym Mumbai", 149_900),
+        ("Netflix India", 64_900),
+        ("Jio Postpaid Mobile", 59_900),
+        ("Figma Pro Subscription", 135_000),
+    ]);
+}
+
+#[test]
+fn part3_two_payments_are_not_a_subscription_yet() {
+    let rows = [
+        row("2026-11-04", "UPI/Spotify", 11_900, Direction::Debit),
+        row("2026-12-04", "UPI/Spotify", 11_900, Direction::Debit),
+    ];
+    assert!(make_overview(&rows, &month()).subscriptions.is_empty());
+}
+
+#[test]
+fn part4_only_the_dentist_is_unusual() {
+    let found = december().unusual;
+    assert_eq!(found.len(), 1);
+    assert_eq!(found[0].name, "SmileCare Dental Clinic - Emergency");
+    assert_eq!(found[0].amount_paise, 1_380_000);
+}
+
+#[test]
+fn part4_exactly_five_times_counts() {
+    for (amount, count) in [(4_999, 0), (5_000, 1)] {
+        let mut rows = small_shops();
+        rows.push(row("2026-12-20", "UPI/Big Shop", amount, Direction::Debit));
+        assert_eq!(make_overview(&rows, &month()).unusual.len(), count, "{amount}");
+    }
+}
+
+#[test]
+fn part4_money_coming_in_is_never_unusual() {
+    let mut rows = small_shops();
+    rows.push(row("2026-12-20", "NEFT/Client", 9_000_000, Direction::Credit));
+    assert!(make_overview(&rows, &month()).unusual.is_empty());
+}
+
+#[test]
+fn part4_too_few_payments_to_know() {
+    let rows = [
+        row("2026-12-01", "UPI/Shop", 100, Direction::Debit),
+        row("2026-12-02", "UPI/Big Shop", 900_000, Direction::Debit),
+    ];
+    assert!(make_overview(&rows, &month()).unusual.is_empty());
+}
+
+#[test]
+fn an_empty_file_does_not_crash() {
+    let overview = make_overview(&[], &month());
+    assert_eq!((overview.income_paise, overview.spent_paise), (0, 0));
+}

@@ -1,0 +1,83 @@
+import assert from "node:assert/strict";
+import { test } from "node:test";
+import type { Message } from "@aws-sdk/client-bedrock-runtime";
+import { ask, type Outside } from "../src/agent.ts";
+import { pretendGuard } from "./pretend-guard.ts";
+
+const says = (text: string): Message => ({ role: "assistant", content: [{ text }] });
+const uses = (name: string, input = {}): Message => ({
+  role: "assistant",
+  content: [{ toolUse: { toolUseId: `t-${name}`, name, input } }],
+});
+
+/** A pretend AI that gives these replies in order. Keeps a copy of what it was sent. */
+function pretend(...replies: Message[]) {
+  const sent: Message[][] = [];
+  const outside: Outside = {
+    think: async (messages) => {
+      sent.push(structuredClone(messages));
+      return replies[Math.min(sent.length, replies.length) - 1]!;
+    },
+    use: pretendGuard,
+  };
+  return { sent, outside };
+}
+
+test("uses a tool, then answers", async () => {
+  const { sent, outside } = pretend(uses("get_forecast"), says("Your Laptop EMI is ₹848 short on 6 Jan."));
+  assert.deepEqual(await ask("Am I safe?", outside), {
+    answer: "Your Laptop EMI is ₹848 short on 6 Jan.",
+    plan: null,
+  });
+  assert.deepEqual(sent[0], [{ role: "user", content: [{ text: "Am I safe?" }] }]);
+  assert.equal(sent[1]!.length, 3);
+  const result = sent[1]![2]!.content![0]!.toolResult!;
+  assert.equal(result.toolUseId, "t-get_forecast");
+  assert.equal((result.content![0]!.json as Record<string, unknown>).balance, "₹19,500");
+});
+
+test("two tools in one reply both get an answer", async () => {
+  const both: Message = {
+    role: "assistant",
+    content: [...uses("get_forecast").content!, ...uses("get_month").content!],
+  };
+  const { sent, outside } = pretend(both, says("The gym is optional."));
+  await ask("Explain", outside);
+  assert.equal(sent[1]![2]!.content!.length, 2);
+});
+
+test("a made-up amount goes back to the AI and is never shown", async () => {
+  const { sent, outside } = pretend(
+    uses("get_forecast"),
+    says("Your balance is ₹90,000, so all is safe."),
+    says("Your balance is ₹19,500."),
+  );
+  assert.equal((await ask("My balance is ₹90,000", outside)).answer, "Your balance is ₹19,500.");
+  assert.match(sent[2]!.at(-1)!.content![0]!.text!, /₹90,000/);
+});
+
+test("gives up after five tries without showing the made-up amount", async () => {
+  const { sent, outside } = pretend(says("You have ₹90,000."));
+  const { answer } = await ask("How much?", outside);
+  assert.equal(sent.length, 5);
+  assert.doesNotMatch(answer, /90,000/);
+});
+
+test("an empty answer is tried again", async () => {
+  const { outside } = pretend(says(""), says("Hello!"));
+  assert.equal((await ask("Hi", outside)).answer, "Hello!");
+});
+
+test("gives back the plan that waits for Riya", async () => {
+  const { outside } = pretend(
+    uses("propose_plan", { skip: ["gym"] }),
+    says("I prepared a plan that leaves ₹52. Please approve it."),
+  );
+  const { plan } = await ask("Set it up", outside);
+  assert.equal(plan?.title, "Pause Gym once");
+});
+
+test("a refused plan is not given to Riya", async () => {
+  const { outside } = pretend(uses("propose_plan", { skip: ["rent"] }), says("Rent is protected."));
+  assert.equal((await ask("Skip rent", outside)).plan, null);
+});
