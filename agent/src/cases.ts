@@ -62,7 +62,9 @@ export function factsFor(question: string, forecast: unknown): string[] {
 
 const SAYS_FAILS = /\bstill\s+(?:\w+\s+){0,2}(?:fails?|bounces?|short)\b|\bfail\s+ho(?:gi|ga|ti|ta)\b|फेल\s+हो/iu;
 const SAYS_WORKS = /\b(?:is|are|be|was)\s+(?:already\s+)?enough\b|\b(?:every|all)\s+(?:of\s+)?(?:your\s+|the\s+)?(?:payments?|bills?)\s+(?:will\s+)?(?:go|goes|clear|clears|pass)\b|\bka+fi\s+hai\b|काफी\s+है/iu;
-const SAYS_NOT = /\b(?:not|never|nahi|nahin|no)\b|n['’]t\b|नहीं/iu;
+/** Advice that makes no sense when nothing fails. */
+const SAYS_FIX = /\b(?:smallest|safest|best|safe)\s+(?:\w+\s+)?fix\b|\b(?:add|need|missing)\s+₹|\b(?:will|could|may|might)\s+(?:still\s+)?(?:fail|bounce)\b/iu;
+const SAYS_NOT = /\b(?:not|nothing|none|never|nahi|nahin|no)\b|n['’]t\b|नहीं/iu;
 
 /**
  * Real amounts beside the wrong case, such as "Skipping Netflix leaves you ₹848 short", when ₹848 is
@@ -76,7 +78,12 @@ export function wrongCase(answer: string, seen: unknown[]): string[] {
   // An amount that is also a price or the balance can stand anywhere.
   const plain = new Set([forecast.balance_paise, ...(forecast.payments ?? []).map((p) => p.amount_paise)]);
 
+  const nothing = cases.find((c) => c.if_she_skips_only.length === 0);
+
   for (const sentence of answer.split(/(?<=[.!?।])\s+|\n+/u)) {
+    if (nothing?.enough && SAYS_FIX.test(sentence) && !SAYS_NOT.test(sentence)) {
+      return [inWords(nothing), "She needs no fix."];
+    }
     const named = namesIn(sentence, choicesOf(cases));
     const exact = cases.find((c) => named.length > 0 && same(c.if_she_skips_only, named));
     if (!exact) continue;

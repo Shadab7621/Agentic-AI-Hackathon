@@ -54,3 +54,13 @@ test("finds the language of a message", () => {
     for (const text of texts) assert.equal(languageOf(text), language, text);
   }
 });
+
+test("no fix is offered when nothing fails", () => {
+  const safe = { what_if: [{ if_she_skips_only: [], enough: true, lowest_balance_paise: 5200 }] };
+  for (const text of ["The smallest safe fix is to add ₹599.", "Your phone bill could fail."]) {
+    assert.notDeepEqual(wrongCase(text, [safe]), [], text);
+  }
+  for (const text of ["Every payment goes through, and ₹52 is left.", "You do not need any fix. Nothing will fail."]) {
+    assert.deepEqual(wrongCase(text, [safe]), [], text);
+  }
+});
