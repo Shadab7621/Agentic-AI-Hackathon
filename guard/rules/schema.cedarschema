@@ -1,0 +1,26 @@
+// What the rules are allowed to talk about. A typo in a rule is caught here.
+entity User;
+entity Automation;
+entity Agent { acting_for: User };
+
+// Anything a request is about: Riya's account, or one waiting action.
+entity Item {
+  owner: User,
+  kind: String,
+  status: String,
+  is_protected: Bool,
+};
+
+type Facts = {
+  ai_paused: Bool,
+  proposals_today: Long,
+  hash_matches: Bool,
+  expired: Bool,
+  forecast_unchanged: Bool,
+};
+
+action read, propose_action, confirm_rule, approve, claim appliesTo {
+  principal: [User, Agent, Automation],
+  resource: Item,
+  context: Facts,
+};
