@@ -145,7 +145,7 @@ export default function MoneyPage() {
                 <div>
                   <div className="flex items-center gap-2 flex-wrap">
                     <span className="font-mono-ledger text-[11px] text-[var(--color-muted)]">
-                      {formatShortDate(item.date)} 2026
+                      {formatShortDate(item.date)}
                     </span>
                     <span className="text-[14.5px] font-semibold text-[var(--color-ink)]">
                       {item.name}

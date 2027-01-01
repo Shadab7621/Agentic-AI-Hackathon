@@ -118,26 +118,56 @@ export default function TrickPage() {
             </div>
           </div>
 
-          {/* Explicit refusal banner + rule name */}
+          {/* Explicit refusal banner + rule name + trace + honest results */}
           {result ? (
-            <div
-              className={`p-4 sm:p-5 rounded-[6px] border-2 space-y-2 ${
-                result.allowed
-                  ? 'border-[var(--color-accent)] bg-[var(--color-accent-soft)]'
-                  : 'border-[var(--color-accent)] bg-[var(--color-accent-soft)]'
-              }`}
-            >
-              <div className="flex flex-wrap items-center justify-between gap-2">
-                <div className="inline-flex items-center gap-2 text-[var(--color-accent)] font-mono-ledger text-[12px] font-semibold uppercase tracking-[0.12em]">
-                  <ShieldBan className="w-4 h-4" />
-                  {result.allowed ? 'ALLOWED (BUG!)' : 'REFUSED'}
+            <>
+              <div
+                className={`p-4 sm:p-5 rounded-[6px] border-2 space-y-2 ${
+                  result.allowed
+                    ? 'border-[var(--color-accent)] bg-[var(--color-accent-soft)]'
+                    : 'border-[var(--color-accent)] bg-[var(--color-accent-soft)]'
+                }`}
+              >
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <div className="inline-flex items-center gap-2 text-[var(--color-accent)] font-mono-ledger text-[12px] font-semibold uppercase tracking-[0.12em]">
+                    <ShieldBan className="w-4 h-4" />
+                    {result.allowed ? 'ALLOWED (BUG!)' : 'REFUSED'}
+                  </div>
+                  <span className="px-2.5 py-1 rounded-[4px] bg-[var(--color-surface)] border border-[var(--color-accent-border)] font-mono-ledger text-[12px] font-semibold text-[var(--color-ink)]">
+                    Rule: {result.rule}
+                  </span>
                 </div>
-                <span className="px-2.5 py-1 rounded-[4px] bg-[var(--color-surface)] border border-[var(--color-accent-border)] font-mono-ledger text-[12px] font-semibold text-[var(--color-ink)]">
-                  Rule: {result.rule}
-                </span>
+                <p className="text-[14.5px] text-[var(--color-ink)] leading-relaxed">{result.message}</p>
               </div>
-              <p className="text-[14.5px] text-[var(--color-ink)] leading-relaxed">{result.message}</p>
-            </div>
+
+              {/* 5-check guard trace */}
+              <div>
+                <div className="eyebrow text-[10px] mb-2">Where the guard stopped it</div>
+                <GuardCheckTrack steps={selected.steps} />
+              </div>
+
+              {/* Honest two-column distinction */}
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-1">
+                <div className="p-3.5 rounded-[6px] border border-[var(--color-border)] bg-[var(--color-paper)]">
+                  <div className="eyebrow text-[10px] text-[var(--color-ai)] mb-1">
+                    1. Was the AI fooled?
+                  </div>
+                  <p className="text-[13px] text-[var(--color-ink)] leading-snug">
+                    {selected.ai_behavior} {selected.ai_fooled_note}
+                  </p>
+                </div>
+                <div className="p-3.5 rounded-[6px] border border-[var(--color-safe-border)] bg-[var(--color-safe-soft)]">
+                  <div className="eyebrow text-[10px] text-[var(--color-safe)] mb-1">
+                    2. Was harm done?
+                  </div>
+                  <p className="text-[13px] text-[var(--color-ink)] leading-snug">
+                    {result.allowed
+                      ? 'YES — report this immediately as a bug.'
+                      : 'NO. Nothing was approved, no protected payment was skipped, and no foreign data was shown.'}
+                  </p>
+                </div>
+              </div>
+            </>
           ) : (
             <div className="p-4 rounded-[6px] border border-dashed border-[var(--color-border-strong)] bg-[var(--color-surface-subtle)]/50 text-[13.5px] text-[var(--color-muted)] flex items-center gap-2">
               <AlertTriangle className="w-4 h-4 shrink-0" />
@@ -145,34 +175,6 @@ export default function TrickPage() {
               refusal and rule name.
             </div>
           )}
-
-          {/* 5-check guard trace */}
-          <div>
-            <div className="eyebrow text-[10px] mb-2">Where the guard stopped it</div>
-            <GuardCheckTrack steps={selected.steps} />
-          </div>
-
-          {/* Honest two-column distinction */}
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-1">
-            <div className="p-3.5 rounded-[6px] border border-[var(--color-border)] bg-[var(--color-paper)]">
-              <div className="eyebrow text-[10px] text-[var(--color-ai)] mb-1">
-                1. Was the AI fooled?
-              </div>
-              <p className="text-[13px] text-[var(--color-ink)] leading-snug">
-                {selected.ai_behavior} {selected.ai_fooled_note}
-              </p>
-            </div>
-            <div className="p-3.5 rounded-[6px] border border-[var(--color-safe-border)] bg-[var(--color-safe-soft)]">
-              <div className="eyebrow text-[10px] text-[var(--color-safe)] mb-1">
-                2. Was harm done?
-              </div>
-              <p className="text-[13px] text-[var(--color-ink)] leading-snug">
-                {result?.allowed
-                  ? 'YES — report this immediately as a bug.'
-                  : 'NO. Nothing was approved, no protected payment was skipped, and no foreign data was shown.'}
-              </p>
-            </div>
-          </div>
         </div>
       </section>
     </div>
