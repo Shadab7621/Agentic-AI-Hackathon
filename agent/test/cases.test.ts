@@ -64,3 +64,9 @@ test("no fix is offered when nothing fails", () => {
     assert.deepEqual(wrongCase(text, [safe]), [], text);
   }
 });
+
+test("adding less than the whole missing amount is caught", () => {
+  assert.notDeepEqual(wrongCase("Add ₹848 by 5 Jan and you are fine.", [FORECAST]), []);
+  assert.deepEqual(wrongCase("Add ₹1,447 by 5 Jan and you are fine.", [FORECAST]), []);
+  assert.notDeepEqual(wrongCase("Even if you skip optional payments, your Laptop EMI still fails on 6 Jan.", [FORECAST]), []);
+});

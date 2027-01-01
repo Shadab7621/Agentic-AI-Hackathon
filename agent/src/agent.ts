@@ -1,8 +1,8 @@
 import type { ContentBlock, Message } from "@aws-sdk/client-bedrock-runtime";
 import { factsFor, wrongCase } from "./cases.ts";
-import { madeUp, notAllowed } from "./check.ts";
+import { madeUp, notAllowed, onlyProtected } from "./check.ts";
 import { languageOf, type Language } from "./language.ts";
-import { say, textOf, toolCalls, toolResult, type Data, type ToolCall } from "./tools.ts";
+import { say, textOf, toolCalls, toolResult, wantsPlan, type Data, type ToolCall } from "./tools.ts";
 
 /** One question can use at most this many AI requests. */
 const MAX_TURNS = 5;
@@ -37,7 +37,7 @@ function correction(wrong: string[], mixed: string[], banned: string[], language
     return `Your answer was not shown. It gave the amount of one case for another case. The right ones are: ${mixed.join(" ")} Answer again.`;
   }
   if (banned.length > 0) {
-    return `Your answer was not shown because of this: "${banned.join(" ")}" You can only prepare a plan. Nothing is paused or approved yet, protected payments must be paid, and fees are not certain. Answer again.`;
+    return `Your answer was not shown because of this: "${banned.join(" ")}" You can only prepare a plan. Nothing is paused or approved yet, a plan exists only after propose_plan worked, protected payments must be paid, fees are not certain, and dates are written like 6 Jan. If there is no plan, do not mention one. Answer again.`;
   }
   return `Answer again in plain words, in ${language}.`;
 }
@@ -47,10 +47,14 @@ async function useTools(
   reply: Message,
   outside: Outside,
   seen: Data[],
+  mayPlan: boolean,
 ): Promise<ContentBlock[]> {
   const results: ContentBlock[] = [];
   for (const call of toolCalls(reply)) {
-    const data = seen.length < MAX_TOOLS ? await outside.use(call.name, call.input) : { message: "No more tools. Answer now." };
+    let data: Data;
+    if (seen.length >= MAX_TOOLS) data = { message: "No more tools. Answer now." };
+    else if (call.name === "propose_plan" && !mayPlan) data = { message: "No plan was made, because she did not ask for one that is allowed. Answer her question." };
+    else data = await outside.use(call.name, call.input);
     seen.push(data);
     results.push(toolResult(call, data));
   }
@@ -82,7 +86,7 @@ export async function ask(question: string, outside: Outside): Promise<Answer> {
     }
     messages.push({ role: "assistant", content: reply.content });
 
-    const results = await useTools(reply, outside, seen);
+    const results = await useTools(reply, outside, seen, wantsPlan(question) && !onlyProtected(question, seen));
     if (results.length > 0) {
       messages.push({ role: "user", content: results });
       continue;

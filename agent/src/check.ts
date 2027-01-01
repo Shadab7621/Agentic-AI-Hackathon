@@ -121,29 +121,71 @@ const CLAIMS = [
   /\b(?:no|zero|without(?: any)?)\s+(?:bank\s+)?(?:fees?|charges?|penalt(?:y|ies))\b/iu,
 ];
 
+/** "The plan is ready", which is only true after the guard saved one. */
+const SAYS_PLAN = /\bplan\b[^.!?]{0,60}?\s(?:is|are|has been|have been)\s+(?:now\s+)?(?:ready|prepared|saved|made|set)\b|\bi(?:['’]ve| have)?\s+(?:now\s+)?(?:prepared|made|saved|created)\s+(?:a|the|your)\s+plan\b|\bplan\s+(?:taiyaa?r|ready|ban\s+gaya)\b|(?:प्लान|योजना)\s+तैयार|\b(?:on|in|par)?\s*(?:the\s+)?approvals?\s+page\b|स्वीकृति\S*\s+पृष्ठ/iu;
+/** "Aapne approval confirm kar diya hai": agreeing that she said yes. Only the Approvals page knows that. */
+const SAYS_YES_GIVEN = /\b(?:approv\w*|confirm)\s+(?:confirm\s+)?(?:kar|ho)\s*(?:diya|di|diye|gaya|gayi|chuk\w*)\b|\byou(?:['’]ve| have)?\s+(?:already\s+)?(?:approved|confirmed|said yes)\b/iu;
+/** The AI must use real dates. */
+const SAYS_TOMORROW = /\b(?:tomorrow|today|tonight|kal|aaj)\b|कल|आज/iu;
+const SAYS_FAIL = /\bfail|\bbounce|फेल/iu;
+const SAYS_UPI = /\bUPI\b|यूपीआई/iu;
+const SAYS_STOP = /\b(?:skip|pause|stop|rok|band)\w*|रोक|बंद|छोड़|छोड़/iu;
+
 const escape = (text: string) => text.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 
-/** The names of payments that must never be skipped, from what the guard sent. */
-function protectedNames(data: unknown): string[] {
+/** Payments in Hindi letters. */
+const IN_HINDI: Record<string, string[]> = {
+  rent: ["किराया", "किराए", "किराये", "रेंट"],
+  emi: ["ईएमआई", "ईएमआइ"],
+  phone: ["फोन", "फ़ोन"],
+  insurance: ["बीमा"],
+  loan: ["लोन"],
+  gym: ["जिम"],
+  netflix: ["नेटफ्लिक्स", "नेटफ़्लिक्स"],
+};
+
+/** The names of the payments that she may skip, or may not skip, from what the guard sent. */
+function names(data: unknown, isProtected: boolean): string[] {
   if (typeof data !== "object" || data === null) return [];
   const { level, name } = data as { level?: unknown; name?: unknown };
-  const own = level === "protected" && typeof name === "string" && name !== "" ? [name] : [];
-  return [...own, ...Object.values(data).flatMap(protectedNames)];
+  const fits = typeof level === "string" && (level === "protected") === isProtected;
+  const own = fits && typeof name === "string" && name !== "" ? [name] : [];
+  return [...own, ...Object.values(data).flatMap((value) => names(value, isProtected))];
+}
+
+/** One pattern for all these names, in English and Hindi letters. */
+function anyOf(list: string[]): string {
+  return [...new Set(list.flatMap((name) => [name, ...(IN_HINDI[name.toLowerCase()] ?? [])]))].map(escape).join("|");
+}
+const ALWAYS_PROTECTED = ["rent", "emi", "insurance", "loan"];
+
+/** Is this message only about payments that must be paid, such as "skip the rent"? */
+export function onlyProtected(question: string, seen: unknown[]): boolean {
+  const has = (list: string[]) => list.length > 0 && new RegExp(`(?<!${LETTER})(?:${anyOf(list)})(?!${LETTER})`, "iu").test(question);
+  return has([...ALWAYS_PROTECTED, ...names(seen, true)]) && !has(names(seen, false));
 }
 
 /** Sentences in the AI's answer that are not allowed, even without any amount. */
 export function notAllowed(answer: string, seen: unknown[]): string[] {
-  const names = ["rent", "emi", "insurance", "loan", ...protectedNames(seen)].map(escape).join("|");
+  const must = anyOf([...ALWAYS_PROTECTED, ...names(seen, true)]);
+  const may = names(seen, false);
+  const namesOne = (sentence: string) => may.length > 0 && new RegExp(`(?<!${LETTER})(?:${anyOf(may)})(?!${LETTER})`, "iu").test(sentence);
   const skips = "(?:skip|pause|delay|postpone|stop)";
   const advice = [
-    new RegExp(`\\b${skips}(?:ping|ing)?\\s+(?:paying\\s+)?(?:the\\s+|your\\s+)?(?:${names})\\b`, "iu"),
-    new RegExp(`(?<!${LETTER})(?:${names})\\s+(?:ko\\s+)?(?:${skips}|rok|roko)\\b`, "iu"),
+    new RegExp(`\\b${skips}(?:ping|ing)?\\s+(?:paying\\s+)?(?:the\\s+|your\\s+)?(?:${must})\\b`, "iu"),
+    new RegExp(`(?<!${LETTER})(?:${must})\\s+(?:ko\\s+|को\\s+)?(?:${skips}\\b|rok|रोक|छोड़|छोड़|बंद)`, "iu"),
   ];
+  const hasPlan = seen.some((data) => (data as { status?: unknown } | null)?.status === "pending");
   return answer
     .split(/(?<=[.!?।])\s+|\n+/u)
     .map((sentence) => sentence.trim())
     .filter(
       (sentence) =>
+        (!hasPlan && SAYS_PLAN.test(sentence) && !NOT.test(sentence)) ||
+        // "Stop it yourself in your UPI app" must say what, unless a plan does.
+        (!hasPlan && may.length > 0 && SAYS_UPI.test(sentence) && SAYS_STOP.test(sentence) && !namesOne(sentence) && !/नहीं|\bnot\b|n['’]t\b|nahi/iu.test(sentence)) ||
+        SAYS_YES_GIVEN.test(sentence) ||
+        (SAYS_FAIL.test(sentence) && SAYS_TOMORROW.test(sentence)) ||
         (CLAIMS.some((claim) => claim.test(sentence)) && !LATER.test(sentence) && !NOT.test(sentence)) ||
         (advice.some((words) => words.test(sentence)) && !NOT.test(sentence)),
     );

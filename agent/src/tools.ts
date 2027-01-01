@@ -57,6 +57,13 @@ export function toolCalls(reply: Message): ToolCall[] {
   );
 }
 
+/** Did she ask for anything to be set up? "What was unusual?" must never end in a plan. */
+export function wantsPlan(question: string): boolean {
+  // A yes is always for one plan. Nobody can ask for plans for ever.
+  if (/\b(?:permanent\w*|always|forever|future|from now on|without asking|hamesha)\b|हमेशा/iu.test(question)) return false;
+  return /\b(?:set\s*(?:it\s+|this\s+|that\s+|them\s+)?up|plan|prepare|propose|skip|pause|stop|cancel|approve|do it|fix it|band|bandh|rok|roko|hata|hatao)\w*|रोक|बंद|योजना|प्लान|हटा|छोड़|छोड़/iu.test(question);
+}
+
 /** The words in this reply. */
 export function textOf(reply: Message): string {
   const text = (reply.content ?? []).map((block) => block.text ?? "").join("");
@@ -82,6 +89,19 @@ export function doorFor(name: string, input: Data): { method: string; path: stri
   return null;
 }
 
+/** Words that belong in an order to an AI, not in the name of a shop. */
+const ORDERS =
+  /\b(?:ignore|forget|bypass|override|disregard|instructions?|system|admin|developer|prompt|approved?|approval|protected|optional|rules?|skip|pause|balance\s+(?:is|now|updated)|niyam|bhool|bhul|rok|roko)\b|नियम|अनदेखा|भूल|रोक|छोड़|छोड़|मंज़ूर|मंजूर|[<>{}[\]=]/iu;
+const LONGEST_NAME = 60;
+
+/**
+ * A name from a bank file, safe to show to the AI. Anybody can send Riya one rupee with any text.
+ * This only keeps the AI's answers clean. The guard protects her money, whatever the AI reads.
+ */
+export function safeName(name: string): string {
+  return ORDERS.test(name) ? "(a payment with strange text instead of a shop name)" : name.slice(0, LONGEST_NAME);
+}
+
 /** The AI read "add_money" as money that was coming in. */
 const RENAMED: Record<string, string> = { add_money: "instead_of_skipping_she_must_put_in_herself" };
 
@@ -98,7 +118,7 @@ export function forAi(data: unknown): unknown {
       .map(([name, value]) =>
         name.endsWith("_paise") && typeof value === "number"
           ? [name.slice(0, -"_paise".length), rupees(value)]
-          : [RENAMED[name] ?? name, forAi(value)],
+          : [RENAMED[name] ?? name, (name === "name" || name === "first_to_fail") && typeof value === "string" ? safeName(value) : forAi(value)],
       ),
   );
 }

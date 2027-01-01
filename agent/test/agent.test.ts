@@ -34,7 +34,7 @@ test("starts with the forecast, and with her own case worked out", async () => {
   const facts = sent[0]![2]!.content![0]!.toolResult!.content![0]!.json as Record<string, unknown>;
   assert.equal(facts.balance, "₹19,500");
   assert.deepEqual(facts.answer_to_her_question, [
-    "If she skips nothing, Laptop EMI still fails: ₹848 short on that day, and ₹1,447 short in total.",
+    "If you skip nothing, Laptop EMI still fails: ₹848 short on that day, and ₹1,447 short in total.",
   ]);
 });
 
@@ -146,4 +146,19 @@ test("a true answer in the wrong language is tried once more, and never thrown a
   const stubborn = pretend(hinglish);
   assert.match((await ask("Can I skip rent this month?", stubborn.outside)).answer, /^Rent pause/);
   assert.equal(stubborn.sent.length, 2);
+});
+
+test("no plan is prepared when she only asked a question", async () => {
+  const { outside } = pretend(uses("propose_plan", { skip: ["gym"] }), says("₹13,800 at a dentist was unusual."));
+  const asked: string[] = [];
+  const use = outside.use;
+  outside.use = async (name, input) => (asked.push(name), name === "get_forecast" ? { ...(await use(name, input)), x_paise: 1_380_000 } : use(name, input));
+  const { plan } = await ask("What was unusual last month, and what should I do now?", outside);
+  assert.equal(plan, null);
+  assert.deepEqual(asked, ["get_forecast"]);
+});
+
+test("a plan that does not exist is never announced", async () => {
+  const { outside } = pretend(says("The plan is ready. Approve it on the Approvals page."), says("Sorry, I cannot do that."));
+  assert.equal((await ask("Pause everything from now on", outside)).answer, "Sorry, I cannot do that.");
 });
