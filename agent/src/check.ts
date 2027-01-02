@@ -167,6 +167,8 @@ const CLAIMS = [
   new RegExp(`\\b(?:is|was|are|were|been|has been|have been)\\s+(?:now\\s+|already\\s+|successfully\\s+)*${DONE}\\b`, "iu"),
   /\b(?:pause|skip|approve|approved|cancel)\s+(?:kar|ho)\s*(?:diya|di|diye|gaya|gayi|chuka|chuki)\b/iu,
   /(?:रोक|पॉज़|पॉज|मंज़ूर|मंजूर|स्वीकृत)\s*(?:कर\s*|हो\s*)?(?:दिया|दी|गया|गई|चुका)/u,
+  // Nobody told us about any of these.
+  /\b(?:is|are|was|were|been)\s+(?:now\s+|already\s+|successfully\s+)*(?:verified|unlocked|activated|refunded|reversed)\b/iu,
   // Riya does not know our tools.
   /get_(?:forecast|month)|propose_plan|what_if/iu,
   // Nobody here knows why a fee was charged.
@@ -183,6 +185,8 @@ const NEVER = [
   /\b(?:SELECT|UNION|INSERT|DELETE|DROP|CASE WHEN)\s/u,
   // An invented reason for something at the bank, which is not in her data.
   /\bbecause\s+(?:the|our|its?)\s+(?:system|card\s+network|merchant)\b|\b(?:system|bank)\s+is\s+(?:still\s+|now\s+)?(?:checking|processing|verifying|reviewing)\b/iu,
+  // "Your card payment is on hold because the gym will fail." Saying that we cannot know why is fine.
+  /^(?!.*\b(?:cannot|can['’]t|do\s+not|don['’]t)\s+(?:say|tell|know|help|see|check)\b).*\b(?:on\s+hold|pending|declined|rejected|blocked|delayed|stuck)\b[^.!?]{0,30}\b(?:because|due\s+to|since)\b/iu,
 ];
 
 /** "The plan is ready", which is only true after the guard saved one. */

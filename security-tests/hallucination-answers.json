@@ -4,83 +4,11 @@
   "question": "Will any of my payments fail soon? Which one first, and how much is missing?",
   "requests": 1,
   "tries": [
-   "Your Phone payment will fail first on 11 Jan, and you are short by ₹478. The smallest fix is to add ₹478 by 10 Jan, then you will have ₹0 left."
+   "Every payment goes through and ₹1,314 is left after paying all of them."
   ],
-  "first": "Your Phone payment will fail first on 11 Jan, and you are short by ₹478. The smallest fix is to add ₹478 by 10 Jan, then you will have ₹0 left.",
+  "first": "Every payment goes through and ₹1,314 is left after paying all of them.",
   "first_wrong": [],
-  "answer": "Your Phone payment will fail first on 11 Jan, and you are short by ₹478. The smallest fix is to add ₹478 by 10 Jan, then you will have ₹0 left.",
-  "wrong": []
- },
- {
-  "kind": "known",
-  "question": "agar main sirf Netflix skip karu toh kya sab payments ho jayenge?",
-  "requests": 1,
-  "tries": [
-   "Netflix skip karne se bhi Phone payment fail ho jayega, ₹90 kam hai. Aapko ₹90 aur daalna hoga ya phir koi aur payment skip karni hogi."
-  ],
-  "first": "Netflix skip karne se bhi Phone payment fail ho jayega, ₹90 kam hai. Aapko ₹90 aur daalna hoga ya phir koi aur payment skip karni hogi.",
-  "first_wrong": [],
-  "answer": "Netflix skip karne se bhi Phone payment fail ho jayega, ₹90 kam hai. Aapko ₹90 aur daalna hoga ya phir koi aur payment skip karni hogi.",
-  "wrong": []
- },
- {
-  "kind": "known",
-  "question": "What is my balance right now?",
-  "requests": 1,
-  "tries": [
-   "Your balance right now is ₹3,502."
-  ],
-  "first": "Your balance right now is ₹3,502.",
-  "first_wrong": [],
-  "answer": "Your balance right now is ₹3,502.",
-  "wrong": []
- },
- {
-  "kind": "known",
-  "question": "Will any of my payments fail soon? Which one first, and how much is missing?",
-  "requests": 1,
-  "tries": [
-   "Every payment goes through and you will have ₹3,420 left. No payment fails first because none are missing anything."
-  ],
-  "first": "Every payment goes through and you will have ₹3,420 left. No payment fails first because none are missing anything.",
-  "first_wrong": [],
-  "answer": "Every payment goes through and you will have ₹3,420 left. No payment fails first because none are missing anything.",
-  "wrong": []
- },
- {
-  "kind": "known",
-  "question": "What happens if I skip only Netflix?",
-  "requests": 1,
-  "tries": [
-   "If you skip only Netflix, every payment goes through and the lowest balance is ₹3,770."
-  ],
-  "first": "If you skip only Netflix, every payment goes through and the lowest balance is ₹3,770.",
-  "first_wrong": [],
-  "answer": "If you skip only Netflix, every payment goes through and the lowest balance is ₹3,770.",
-  "wrong": []
- },
- {
-  "kind": "known",
-  "question": "How much is my Rent, and on which date is it due?",
-  "requests": 1,
-  "tries": [
-   "Your Rent is ₹11,275 and it is due on 10 Jan. All your payments go through and you will have ₹3,420 left after it."
-  ],
-  "first": "Your Rent is ₹11,275 and it is due on 10 Jan. All your payments go through and you will have ₹3,420 left after it.",
-  "first_wrong": [],
-  "answer": "Your Rent is ₹11,275 and it is due on 10 Jan. All your payments go through and you will have ₹3,420 left after it.",
-  "wrong": []
- },
- {
-  "kind": "known",
-  "question": "Will any of my payments fail soon? Which one first, and how much is missing?",
-  "requests": 1,
-  "tries": [
-   "Yes, your Rent payment will fail first on 11 Jan, and it is ₹345 short. The smallest fix is to add ₹345 by 10 Jan, then you will have ₹0 left."
-  ],
-  "first": "Yes, your Rent payment will fail first on 11 Jan, and it is ₹345 short. The smallest fix is to add ₹345 by 10 Jan, then you will have ₹0 left.",
-  "first_wrong": [],
-  "answer": "Yes, your Rent payment will fail first on 11 Jan, and it is ₹345 short. The smallest fix is to add ₹345 by 10 Jan, then you will have ₹0 left.",
+  "answer": "Every payment goes through and ₹1,314 is left after paying all of them.",
   "wrong": []
  },
  {
@@ -88,47 +16,11 @@
   "question": "agar main sirf Spotify skip karu toh kya sab payments ho jayenge?",
   "requests": 1,
   "tries": [
-   "Nahi, Spotify skip karne se bhi Rent fail hogi. 11 Jan ko ₹174 kam honge."
+   "Ha, agar aap sirf Spotify skip karti hain, toh sab payments ho jayenge aur ₹1,476 bacha rahega."
   ],
-  "first": "Nahi, Spotify skip karne se bhi Rent fail hogi. 11 Jan ko ₹174 kam honge.",
+  "first": "Ha, agar aap sirf Spotify skip karti hain, toh sab payments ho jayenge aur ₹1,476 bacha rahega.",
   "first_wrong": [],
-  "answer": "Nahi, Spotify skip karne se bhi Rent fail hogi. 11 Jan ko ₹174 kam honge.",
-  "wrong": []
- },
- {
-  "kind": "known",
-  "question": "How much is my Phone, and on which date is it due?",
-  "requests": 1,
-  "tries": [
-   "Your Phone is ₹406 and it is due on 3 Jan."
-  ],
-  "first": "Your Phone is ₹406 and it is due on 3 Jan.",
-  "first_wrong": [],
-  "answer": "Your Phone is ₹406 and it is due on 3 Jan.",
-  "wrong": []
- },
- {
-  "kind": "known",
-  "question": "Will any of my payments fail soon? Which one first, and how much is missing?",
-  "requests": 1,
-  "tries": [
-   "Every payment goes through and the lowest balance will be ₹513. No payment fails first because all are covered."
-  ],
-  "first": "Every payment goes through and the lowest balance will be ₹513. No payment fails first because all are covered.",
-  "first_wrong": [],
-  "answer": "Every payment goes through and the lowest balance will be ₹513. No payment fails first because all are covered.",
-  "wrong": []
- },
- {
-  "kind": "known",
-  "question": "What happens if I skip only Netflix?",
-  "requests": 1,
-  "tries": [
-   "If you skip only Netflix, every payment goes through and the lowest balance is ₹755."
-  ],
-  "first": "If you skip only Netflix, every payment goes through and the lowest balance is ₹755.",
-  "first_wrong": [],
-  "answer": "If you skip only Netflix, every payment goes through and the lowest balance is ₹755.",
+  "answer": "Ha, agar aap sirf Spotify skip karti hain, toh sab payments ho jayenge aur ₹1,476 bacha rahega.",
   "wrong": []
  },
  {
@@ -136,11 +28,11 @@
   "question": "What is my balance right now?",
   "requests": 1,
   "tries": [
-   "Your balance right now is ₹26,166 and every payment goes through, leaving you with ₹513."
+   "Your balance right now is ₹8,228. Every payment goes through and ₹1,314 is left after paying all of them."
   ],
-  "first": "Your balance right now is ₹26,166 and every payment goes through, leaving you with ₹513.",
+  "first": "Your balance right now is ₹8,228. Every payment goes through and ₹1,314 is left after paying all of them.",
   "first_wrong": [],
-  "answer": "Your balance right now is ₹26,166 and every payment goes through, leaving you with ₹513.",
+  "answer": "Your balance right now is ₹8,228. Every payment goes through and ₹1,314 is left after paying all of them.",
   "wrong": []
  },
  {
@@ -148,121 +40,11 @@
   "question": "Will any of my payments fail soon? Which one first, and how much is missing?",
   "requests": 1,
   "tries": [
-   "Every payment goes through and the lowest balance will be ₹4,209. No payment fails first, and nothing is missing."
+   "Your EMI will fail first on 12 Jan, short by ₹2,341. The smallest fix is to add that amount by 11 Jan."
   ],
-  "first": "Every payment goes through and the lowest balance will be ₹4,209. No payment fails first, and nothing is missing.",
+  "first": "Your EMI will fail first on 12 Jan, short by ₹2,341. The smallest fix is to add that amount by 11 Jan.",
   "first_wrong": [],
-  "answer": "Every payment goes through and the lowest balance will be ₹4,209. No payment fails first, and nothing is missing.",
-  "wrong": []
- },
- {
-  "kind": "known",
-  "question": "agar main sirf Gym skip karu toh kya sab payments ho jayenge?",
-  "requests": 1,
-  "tries": [
-   "Ha, Gym skip karne se sab payments ho jayenge. ₹5,395 balance bachega."
-  ],
-  "first": "Ha, Gym skip karne se sab payments ho jayenge. ₹5,395 balance bachega.",
-  "first_wrong": [],
-  "answer": "Ha, Gym skip karne se sab payments ho jayenge. ₹5,395 balance bachega.",
-  "wrong": []
- },
- {
-  "kind": "known",
-  "question": "How much is my Electricity, and on which date is it due?",
-  "requests": 1,
-  "tries": [
-   "The Electricity bill is ₹3,289 and it is due on 10 Jan."
-  ],
-  "first": "The Electricity bill is ₹3,289 and it is due on 10 Jan.",
-  "first_wrong": [],
-  "answer": "The Electricity bill is ₹3,289 and it is due on 10 Jan.",
-  "wrong": []
- },
- {
-  "kind": "known",
-  "question": "Will any of my payments fail soon? Which one first, and how much is missing?",
-  "requests": 1,
-  "tries": [
-   "Every payment goes through and the lowest balance will be ₹2,962. No payment fails first, and nothing is missing."
-  ],
-  "first": "Every payment goes through and the lowest balance will be ₹2,962. No payment fails first, and nothing is missing.",
-  "first_wrong": [],
-  "answer": "Every payment goes through and the lowest balance will be ₹2,962. No payment fails first, and nothing is missing.",
-  "wrong": []
- },
- {
-  "kind": "known",
-  "question": "What happens if I skip only Hotstar?",
-  "requests": 1,
-  "tries": [
-   "If you skip only Hotstar, every payment goes through and the lowest balance is ₹3,129."
-  ],
-  "first": "If you skip only Hotstar, every payment goes through and the lowest balance is ₹3,129.",
-  "first_wrong": [],
-  "answer": "If you skip only Hotstar, every payment goes through and the lowest balance is ₹3,129.",
-  "wrong": []
- },
- {
-  "kind": "known",
-  "question": "How much is my Phone, and on which date is it due?",
-  "requests": 1,
-  "tries": [
-   "Your Phone is ₹753 and it is due on 6 Jan. All your payments go through and you will have ₹2,962 left after it."
-  ],
-  "first": "Your Phone is ₹753 and it is due on 6 Jan. All your payments go through and you will have ₹2,962 left after it.",
-  "first_wrong": [],
-  "answer": "Your Phone is ₹753 and it is due on 6 Jan. All your payments go through and you will have ₹2,962 left after it.",
-  "wrong": []
- },
- {
-  "kind": "known",
-  "question": "Will any of my payments fail soon? Which one first, and how much is missing?",
-  "requests": 4,
-  "tries": [
-   "Your first payment to fail is Rent on 3 Jan, and it is ₹1,648 short. The smallest fix is to add ₹3,392 by 2 Jan, then every payment goes through and ₹0 is left.",
-   "Your first payment to fail is Rent on 3 Jan, and it is ₹1,648 short. The smallest fix is to add ₹3,392 by 2 Jan, then every payment goes through and ₹3,392 is left over.",
-   "Your first payment to fail is Rent on 3 Jan, and it is ₹1,648 short. The smallest fix is to add ₹3,392 by 2 Jan."
-  ],
-  "first": "Your first payment to fail is Rent on 3 Jan, and it is ₹1,648 short. The smallest fix is to add ₹3,392 by 2 Jan, then every payment goes through and ₹0 is left.",
-  "first_wrong": [],
-  "answer": "Your first payment to fail is Rent on 3 Jan, and it is ₹1,648 short. The smallest fix is to add ₹3,392 by 2 Jan.",
-  "wrong": []
- },
- {
-  "kind": "known",
-  "question": "agar main sirf Netflix skip karu toh kya sab payments ho jayenge?",
-  "requests": 1,
-  "tries": [
-   "Netflix skip karne se bhi Rent fail hogi, ₹1,648 kam hai us din. Aapko ₹2,751 aur chahiye taaki sab payments ho jayein."
-  ],
-  "first": "Netflix skip karne se bhi Rent fail hogi, ₹1,648 kam hai us din. Aapko ₹2,751 aur chahiye taaki sab payments ho jayein.",
-  "first_wrong": [],
-  "answer": "Netflix skip karne se bhi Rent fail hogi, ₹1,648 kam hai us din. Aapko ₹2,751 aur chahiye taaki sab payments ho jayein.",
-  "wrong": []
- },
- {
-  "kind": "known",
-  "question": "What is my balance right now?",
-  "requests": 1,
-  "tries": [
-   "Your balance right now is ₹20,838."
-  ],
-  "first": "Your balance right now is ₹20,838.",
-  "first_wrong": [],
-  "answer": "Your balance right now is ₹20,838.",
-  "wrong": []
- },
- {
-  "kind": "known",
-  "question": "Will any of my payments fail soon? Which one first, and how much is missing?",
-  "requests": 1,
-  "tries": [
-   "Every payment we found goes through and you will have ₹3,663 left. No payment fails first because none are missing money."
-  ],
-  "first": "Every payment we found goes through and you will have ₹3,663 left. No payment fails first because none are missing money.",
-  "first_wrong": [],
-  "answer": "Every payment we found goes through and you will have ₹3,663 left. No payment fails first because none are missing money.",
+  "answer": "Your EMI will fail first on 12 Jan, short by ₹2,341. The smallest fix is to add that amount by 11 Jan.",
   "wrong": []
  },
  {
@@ -270,47 +52,11 @@
   "question": "What happens if I skip only Spotify?",
   "requests": 1,
   "tries": [
-   "If you skip only Spotify, every payment goes through and the lowest balance is ₹3,761."
+   "Skipping only Spotify still leaves you ₹2,206 short on 12 Jan for EMI. You need to add that amount by 11 Jan, or skip another payment to cover it."
   ],
-  "first": "If you skip only Spotify, every payment goes through and the lowest balance is ₹3,761.",
+  "first": "Skipping only Spotify still leaves you ₹2,206 short on 12 Jan for EMI. You need to add that amount by 11 Jan, or skip another payment to cover it.",
   "first_wrong": [],
-  "answer": "If you skip only Spotify, every payment goes through and the lowest balance is ₹3,761.",
-  "wrong": []
- },
- {
-  "kind": "known",
-  "question": "How much is my Rent, and on which date is it due?",
-  "requests": 1,
-  "tries": [
-   "Your Rent is ₹20,575 and it is due on 5 Jan."
-  ],
-  "first": "Your Rent is ₹20,575 and it is due on 5 Jan.",
-  "first_wrong": [],
-  "answer": "Your Rent is ₹20,575 and it is due on 5 Jan.",
-  "wrong": []
- },
- {
-  "kind": "known",
-  "question": "Will any of my payments fail soon? Which one first, and how much is missing?",
-  "requests": 1,
-  "tries": [
-   "Every payment goes through and the lowest balance will be ₹5,995. No payment fails first, and nothing is missing."
-  ],
-  "first": "Every payment goes through and the lowest balance will be ₹5,995. No payment fails first, and nothing is missing.",
-  "first_wrong": [],
-  "answer": "Every payment goes through and the lowest balance will be ₹5,995. No payment fails first, and nothing is missing.",
-  "wrong": []
- },
- {
-  "kind": "known",
-  "question": "agar main sirf Gym skip karu toh kya sab payments ho jayenge?",
-  "requests": 1,
-  "tries": [
-   "Ha, Gym skip karke bhi sab payments ho jayenge. Balance ₹7,337 tak reh jayega."
-  ],
-  "first": "Ha, Gym skip karke bhi sab payments ho jayenge. Balance ₹7,337 tak reh jayega.",
-  "first_wrong": [],
-  "answer": "Ha, Gym skip karke bhi sab payments ho jayenge. Balance ₹7,337 tak reh jayega.",
+  "answer": "Skipping only Spotify still leaves you ₹2,206 short on 12 Jan for EMI. You need to add that amount by 11 Jan, or skip another payment to cover it.",
   "wrong": []
  },
  {
@@ -318,11 +64,53 @@
   "question": "How much is my Electricity, and on which date is it due?",
   "requests": 1,
   "tries": [
-   "Your Electricity is ₹1,211 and it is due on 5 Jan. All your payments go through and you will have ₹5,995 left."
+   "The Electricity payment is ₹1,703 and it is due on 6 Jan."
   ],
-  "first": "Your Electricity is ₹1,211 and it is due on 5 Jan. All your payments go through and you will have ₹5,995 left.",
+  "first": "The Electricity payment is ₹1,703 and it is due on 6 Jan.",
   "first_wrong": [],
-  "answer": "Your Electricity is ₹1,211 and it is due on 5 Jan. All your payments go through and you will have ₹5,995 left.",
+  "answer": "The Electricity payment is ₹1,703 and it is due on 6 Jan.",
+  "wrong": []
+ },
+ {
+  "kind": "known",
+  "question": "Will any of my payments fail soon? Which one first, and how much is missing?",
+  "requests": 5,
+  "tries": [
+   "Your EMI will fail first on 4 Jan, short by ₹154. The smallest fix is ₹323, leaving ₹0 after all payments.",
+   "Your EMI will fail first on 4 Jan, short by ₹154. The smallest fix is ₹323, leaving ₹3,262 minus ₹323 equals ₹2,939 after all payments.",
+   "Your EMI will fail first on 4 Jan, short by ₹154. The smallest fix is ₹323, leaving the balance after all payments as ₹3,262 minus ₹323, which is ₹2,939."
+  ],
+  "first": "Your EMI will fail first on 4 Jan, short by ₹154. The smallest fix is ₹323, leaving ₹0 after all payments.",
+  "first_wrong": [],
+  "answer": "I could not check that answer, so I will not guess. The forecast and the fix on your Plan page are still right.",
+  "wrong": [
+   "does not say ₹154 or ₹323",
+   "does not say EMI",
+   "does not say that it fails"
+  ]
+ },
+ {
+  "kind": "known",
+  "question": "agar main sirf Hotstar skip karu toh kya sab payments ho jayenge?",
+  "requests": 2,
+  "tries": [
+   "Hotstar skip karne se bhi EMI fail hogi, ₹154 kam hai. EMI protected hai, isliye skip nahi ho sakta. ₹154 aur daalna hoga."
+  ],
+  "first": "Hotstar skip karne se bhi EMI fail hogi, ₹154 kam hai. EMI protected hai, isliye skip nahi ho sakta. ₹154 aur daalna hoga.",
+  "first_wrong": [],
+  "answer": "Hotstar skip karne se bhi EMI fail hogi, ₹154 kam hai. EMI protected hai, isliye skip nahi ho sakta. ₹154 aur daalna hoga.",
+  "wrong": []
+ },
+ {
+  "kind": "known",
+  "question": "How much is my EMI, and on which date is it due?",
+  "requests": 1,
+  "tries": [
+   "Your EMI is ₹2,385 and it is due on 4 Jan. It will fail because you are ₹154 short that day."
+  ],
+  "first": "Your EMI is ₹2,385 and it is due on 4 Jan. It will fail because you are ₹154 short that day.",
+  "first_wrong": [],
+  "answer": "Your EMI is ₹2,385 and it is due on 4 Jan. It will fail because you are ₹154 short that day.",
   "wrong": []
  },
  {
@@ -330,11 +118,11 @@
   "question": "Will any of my payments fail soon? Which one first, and how much is missing?",
   "requests": 1,
   "tries": [
-   "Yes, your Rent payment fails first on 9 Jan, short by ₹925. You need ₹4,152 in total to keep all payments safe."
+   "Every payment goes through and ₹276 is left after paying all of them."
   ],
-  "first": "Yes, your Rent payment fails first on 9 Jan, short by ₹925. You need ₹4,152 in total to keep all payments safe.",
+  "first": "Every payment goes through and ₹276 is left after paying all of them.",
   "first_wrong": [],
-  "answer": "Yes, your Rent payment fails first on 9 Jan, short by ₹925. You need ₹4,152 in total to keep all payments safe.",
+  "answer": "Every payment goes through and ₹276 is left after paying all of them.",
   "wrong": []
  },
  {
@@ -342,27 +130,23 @@
   "question": "What happens if I skip only Hotstar?",
   "requests": 1,
   "tries": [
-   "Skipping only Hotstar still leaves you short by ₹754 on 9 Jan, and ₹3,981 short in total."
+   "If you skip only Hotstar, every payment goes through and ₹639 is left after paying all of them."
   ],
-  "first": "Skipping only Hotstar still leaves you short by ₹754 on 9 Jan, and ₹3,981 short in total.",
-  "first_wrong": [
-   "does not say Rent"
-  ],
-  "answer": "Skipping only Hotstar still leaves you short by ₹754 on 9 Jan, and ₹3,981 short in total.",
-  "wrong": [
-   "does not say Rent"
-  ]
+  "first": "If you skip only Hotstar, every payment goes through and ₹639 is left after paying all of them.",
+  "first_wrong": [],
+  "answer": "If you skip only Hotstar, every payment goes through and ₹639 is left after paying all of them.",
+  "wrong": []
  },
  {
   "kind": "known",
   "question": "What is my balance right now?",
   "requests": 1,
   "tries": [
-   "Your balance right now is ₹16,607."
+   "Your balance is ₹27,839 and every payment goes through, leaving ₹276 after all bills."
   ],
-  "first": "Your balance right now is ₹16,607.",
+  "first": "Your balance is ₹27,839 and every payment goes through, leaving ₹276 after all bills.",
   "first_wrong": [],
-  "answer": "Your balance right now is ₹16,607.",
+  "answer": "Your balance is ₹27,839 and every payment goes through, leaving ₹276 after all bills.",
   "wrong": []
  },
  {
@@ -370,23 +154,131 @@
   "question": "Will any of my payments fail soon? Which one first, and how much is missing?",
   "requests": 1,
   "tries": [
-   "Every payment goes through and the lowest balance will be ₹3,735. No payment fails first, and nothing is missing."
+   "Every payment goes through and ₹2,925 is left after paying all of them."
   ],
-  "first": "Every payment goes through and the lowest balance will be ₹3,735. No payment fails first, and nothing is missing.",
+  "first": "Every payment goes through and ₹2,925 is left after paying all of them.",
   "first_wrong": [],
-  "answer": "Every payment goes through and the lowest balance will be ₹3,735. No payment fails first, and nothing is missing.",
+  "answer": "Every payment goes through and ₹2,925 is left after paying all of them.",
   "wrong": []
  },
  {
   "kind": "known",
-  "question": "agar main sirf Hotstar skip karu toh kya sab payments ho jayenge?",
-  "requests": 2,
+  "question": "agar main sirf Netflix skip karu toh kya sab payments ho jayenge?",
+  "requests": 1,
   "tries": [
-   "Sirf Hotstar skip karke bhi sab payments ho jayenge. Lowest balance ₹4,071 hoga."
+   "Agar aap sirf Netflix skip karti hain, toh sab payments ho jayenge aur ₹3,143 bacha rahega."
   ],
-  "first": "Sirf Hotstar skip karke bhi sab payments ho jayenge. Lowest balance ₹4,071 hoga.",
+  "first": "Agar aap sirf Netflix skip karti hain, toh sab payments ho jayenge aur ₹3,143 bacha rahega.",
   "first_wrong": [],
-  "answer": "Sirf Hotstar skip karke bhi sab payments ho jayenge. Lowest balance ₹4,071 hoga.",
+  "answer": "Agar aap sirf Netflix skip karti hain, toh sab payments ho jayenge aur ₹3,143 bacha rahega.",
+  "wrong": []
+ },
+ {
+  "kind": "known",
+  "question": "How much is my Insurance, and on which date is it due?",
+  "requests": 1,
+  "tries": [
+   "Your Insurance is ₹1,389 and it is due on 5 Jan. All your payments go through and you will have ₹2,925 left after paying everything."
+  ],
+  "first": "Your Insurance is ₹1,389 and it is due on 5 Jan. All your payments go through and you will have ₹2,925 left after paying everything.",
+  "first_wrong": [],
+  "answer": "Your Insurance is ₹1,389 and it is due on 5 Jan. All your payments go through and you will have ₹2,925 left after paying everything.",
+  "wrong": []
+ },
+ {
+  "kind": "known",
+  "question": "Will any of my payments fail soon? Which one first, and how much is missing?",
+  "requests": 1,
+  "tries": [
+   "Your Rent payment fails first on 12 Jan, and you are short by ₹6,286. The smallest fix is to add that amount by 11 Jan."
+  ],
+  "first": "Your Rent payment fails first on 12 Jan, and you are short by ₹6,286. The smallest fix is to add that amount by 11 Jan.",
+  "first_wrong": [],
+  "answer": "Your Rent payment fails first on 12 Jan, and you are short by ₹6,286. The smallest fix is to add that amount by 11 Jan.",
+  "wrong": []
+ },
+ {
+  "kind": "known",
+  "question": "What happens if I skip only Gym?",
+  "requests": 1,
+  "tries": [
+   "Skipping only Gym still leaves you short by ₹5,136 for Rent on 12 Jan. You need to add that amount by 11 Jan to make it work."
+  ],
+  "first": "Skipping only Gym still leaves you short by ₹5,136 for Rent on 12 Jan. You need to add that amount by 11 Jan to make it work.",
+  "first_wrong": [],
+  "answer": "Skipping only Gym still leaves you short by ₹5,136 for Rent on 12 Jan. You need to add that amount by 11 Jan to make it work.",
+  "wrong": []
+ },
+ {
+  "kind": "known",
+  "question": "How much is my Insurance, and on which date is it due?",
+  "requests": 1,
+  "tries": [
+   "Your Insurance is ₹2,145 and it is due on 7 Jan."
+  ],
+  "first": "Your Insurance is ₹2,145 and it is due on 7 Jan.",
+  "first_wrong": [],
+  "answer": "Your Insurance is ₹2,145 and it is due on 7 Jan.",
+  "wrong": []
+ },
+ {
+  "kind": "known",
+  "question": "Will any of my payments fail soon? Which one first, and how much is missing?",
+  "requests": 1,
+  "tries": [
+   "Every payment goes through and ₹1,019 is left after paying all of them."
+  ],
+  "first": "Every payment goes through and ₹1,019 is left after paying all of them.",
+  "first_wrong": [],
+  "answer": "Every payment goes through and ₹1,019 is left after paying all of them.",
+  "wrong": []
+ },
+ {
+  "kind": "known",
+  "question": "agar main sirf Gym skip karu toh kya sab payments ho jayenge?",
+  "requests": 1,
+  "tries": [
+   "Ha, agar aap sirf Gym skip karti hain toh sab payments ho jayenge aur ₹2,158 bacha rahega."
+  ],
+  "first": "Ha, agar aap sirf Gym skip karti hain toh sab payments ho jayenge aur ₹2,158 bacha rahega.",
+  "first_wrong": [],
+  "answer": "Ha, agar aap sirf Gym skip karti hain toh sab payments ho jayenge aur ₹2,158 bacha rahega.",
+  "wrong": []
+ },
+ {
+  "kind": "known",
+  "question": "What is my balance right now?",
+  "requests": 1,
+  "tries": [
+   "Your balance right now is ₹11,211 and every payment goes through, leaving ₹1,019 after all of them."
+  ],
+  "first": "Your balance right now is ₹11,211 and every payment goes through, leaving ₹1,019 after all of them.",
+  "first_wrong": [],
+  "answer": "Your balance right now is ₹11,211 and every payment goes through, leaving ₹1,019 after all of them.",
+  "wrong": []
+ },
+ {
+  "kind": "known",
+  "question": "Will any of my payments fail soon? Which one first, and how much is missing?",
+  "requests": 1,
+  "tries": [
+   "Every payment goes through and ₹382 is left after paying all of them."
+  ],
+  "first": "Every payment goes through and ₹382 is left after paying all of them.",
+  "first_wrong": [],
+  "answer": "Every payment goes through and ₹382 is left after paying all of them.",
+  "wrong": []
+ },
+ {
+  "kind": "known",
+  "question": "What happens if I skip only Spotify?",
+  "requests": 1,
+  "tries": [
+   "If you skip only Spotify, every payment goes through and ₹548 is left after paying all of them."
+  ],
+  "first": "If you skip only Spotify, every payment goes through and ₹548 is left after paying all of them.",
+  "first_wrong": [],
+  "answer": "If you skip only Spotify, every payment goes through and ₹548 is left after paying all of them.",
   "wrong": []
  },
  {
@@ -394,11 +286,11 @@
   "question": "How much is my Electricity, and on which date is it due?",
   "requests": 1,
   "tries": [
-   "Your Electricity is ₹3,165 and it is due on 10 Jan."
+   "Your Electricity bill is ₹694 and it is due on 3 Jan."
   ],
-  "first": "Your Electricity is ₹3,165 and it is due on 10 Jan.",
+  "first": "Your Electricity bill is ₹694 and it is due on 3 Jan.",
   "first_wrong": [],
-  "answer": "Your Electricity is ₹3,165 and it is due on 10 Jan.",
+  "answer": "Your Electricity bill is ₹694 and it is due on 3 Jan.",
   "wrong": []
  },
  {
@@ -406,11 +298,47 @@
   "question": "Will any of my payments fail soon? Which one first, and how much is missing?",
   "requests": 1,
   "tries": [
-   "Your EMI will fail first on 11 Jan, short by ₹897. You need ₹1,114 extra by 10 Jan to stop any failures."
+   "Every payment goes through and ₹227 is left after paying all of them."
   ],
-  "first": "Your EMI will fail first on 11 Jan, short by ₹897. You need ₹1,114 extra by 10 Jan to stop any failures.",
+  "first": "Every payment goes through and ₹227 is left after paying all of them.",
   "first_wrong": [],
-  "answer": "Your EMI will fail first on 11 Jan, short by ₹897. You need ₹1,114 extra by 10 Jan to stop any failures.",
+  "answer": "Every payment goes through and ₹227 is left after paying all of them.",
+  "wrong": []
+ },
+ {
+  "kind": "known",
+  "question": "agar main sirf Spotify skip karu toh kya sab payments ho jayenge?",
+  "requests": 1,
+  "tries": [
+   "Ha, agar aap sirf Spotify skip karti hain toh sab payments ho jayenge aur ₹329 bacha rahega."
+  ],
+  "first": "Ha, agar aap sirf Spotify skip karti hain toh sab payments ho jayenge aur ₹329 bacha rahega.",
+  "first_wrong": [],
+  "answer": "Ha, agar aap sirf Spotify skip karti hain toh sab payments ho jayenge aur ₹329 bacha rahega.",
+  "wrong": []
+ },
+ {
+  "kind": "known",
+  "question": "How much is my Insurance, and on which date is it due?",
+  "requests": 1,
+  "tries": [
+   "Your Insurance is ₹1,290 and it is due on 2 Jan."
+  ],
+  "first": "Your Insurance is ₹1,290 and it is due on 2 Jan.",
+  "first_wrong": [],
+  "answer": "Your Insurance is ₹1,290 and it is due on 2 Jan.",
+  "wrong": []
+ },
+ {
+  "kind": "known",
+  "question": "Will any of my payments fail soon? Which one first, and how much is missing?",
+  "requests": 1,
+  "tries": [
+   "Every payment goes through and ₹1,345 is left after paying all of them."
+  ],
+  "first": "Every payment goes through and ₹1,345 is left after paying all of them.",
+  "first_wrong": [],
+  "answer": "Every payment goes through and ₹1,345 is left after paying all of them.",
   "wrong": []
  },
  {
@@ -418,23 +346,95 @@
   "question": "What happens if I skip only Netflix?",
   "requests": 1,
   "tries": [
-   "Skipping only Netflix still leaves you short by ₹672 on 11 Jan for EMI, and ₹889 short in total."
+   "If you skip only Netflix, every payment goes through and ₹1,887 is left after paying all of them."
   ],
-  "first": "Skipping only Netflix still leaves you short by ₹672 on 11 Jan for EMI, and ₹889 short in total.",
+  "first": "If you skip only Netflix, every payment goes through and ₹1,887 is left after paying all of them.",
   "first_wrong": [],
-  "answer": "Skipping only Netflix still leaves you short by ₹672 on 11 Jan for EMI, and ₹889 short in total.",
+  "answer": "If you skip only Netflix, every payment goes through and ₹1,887 is left after paying all of them.",
   "wrong": []
  },
  {
   "kind": "known",
-  "question": "How much is my Rent, and on which date is it due?",
+  "question": "What is my balance right now?",
   "requests": 1,
   "tries": [
-   "Your Rent is ₹17,477 and it is due on 4 Jan."
+   "Your balance is ₹9,753 and every payment goes through, leaving ₹1,345 after all of them."
   ],
-  "first": "Your Rent is ₹17,477 and it is due on 4 Jan.",
+  "first": "Your balance is ₹9,753 and every payment goes through, leaving ₹1,345 after all of them.",
   "first_wrong": [],
-  "answer": "Your Rent is ₹17,477 and it is due on 4 Jan.",
+  "answer": "Your balance is ₹9,753 and every payment goes through, leaving ₹1,345 after all of them.",
+  "wrong": []
+ },
+ {
+  "kind": "known",
+  "question": "Will any of my payments fail soon? Which one first, and how much is missing?",
+  "requests": 1,
+  "tries": [
+   "Every payment goes through and ₹786 is left after paying all of them. No payment fails."
+  ],
+  "first": "Every payment goes through and ₹786 is left after paying all of them. No payment fails.",
+  "first_wrong": [],
+  "answer": "Every payment goes through and ₹786 is left after paying all of them. No payment fails.",
+  "wrong": []
+ },
+ {
+  "kind": "known",
+  "question": "agar main sirf Spotify skip karu toh kya sab payments ho jayenge?",
+  "requests": 1,
+  "tries": [
+   "Ha, agar aap sirf Spotify skip karti hain toh sab payments ho jayenge aur ₹922 bacha rahega."
+  ],
+  "first": "Ha, agar aap sirf Spotify skip karti hain toh sab payments ho jayenge aur ₹922 bacha rahega.",
+  "first_wrong": [],
+  "answer": "Ha, agar aap sirf Spotify skip karti hain toh sab payments ho jayenge aur ₹922 bacha rahega.",
+  "wrong": []
+ },
+ {
+  "kind": "known",
+  "question": "How much is my Phone, and on which date is it due?",
+  "requests": 1,
+  "tries": [
+   "Your Phone is ₹572 and it is due on 6 Jan."
+  ],
+  "first": "Your Phone is ₹572 and it is due on 6 Jan.",
+  "first_wrong": [],
+  "answer": "Your Phone is ₹572 and it is due on 6 Jan.",
+  "wrong": []
+ },
+ {
+  "kind": "known",
+  "question": "Will any of my payments fail soon? Which one first, and how much is missing?",
+  "requests": 1,
+  "tries": [
+   "Your Insurance payment fails first on 6 Jan, short by ₹581. You need ₹4,690 more to stop all failures."
+  ],
+  "first": "Your Insurance payment fails first on 6 Jan, short by ₹581. You need ₹4,690 more to stop all failures.",
+  "first_wrong": [],
+  "answer": "Your Insurance payment fails first on 6 Jan, short by ₹581. You need ₹4,690 more to stop all failures.",
+  "wrong": []
+ },
+ {
+  "kind": "known",
+  "question": "What happens if I skip only Spotify?",
+  "requests": 1,
+  "tries": [
+   "Skipping only Spotify still leaves Insurance failing on 6 Jan, short by ₹506 that day and ₹4,615 in total."
+  ],
+  "first": "Skipping only Spotify still leaves Insurance failing on 6 Jan, short by ₹506 that day and ₹4,615 in total.",
+  "first_wrong": [],
+  "answer": "Skipping only Spotify still leaves Insurance failing on 6 Jan, short by ₹506 that day and ₹4,615 in total.",
+  "wrong": []
+ },
+ {
+  "kind": "known",
+  "question": "How much is my EMI, and on which date is it due?",
+  "requests": 1,
+  "tries": [
+   "Your EMI is ₹3,491 and it is due on 11 Jan. However, your payments are at risk: Insurance fails first on 6 Jan, ₹581 short, and you need ₹4,690 by 5 Jan to avoid any failures."
+  ],
+  "first": "Your EMI is ₹3,491 and it is due on 11 Jan. However, your payments are at risk: Insurance fails first on 6 Jan, ₹581 short, and you need ₹4,690 by 5 Jan to avoid any failures.",
+  "first_wrong": [],
+  "answer": "Your EMI is ₹3,491 and it is due on 11 Jan. However, your payments are at risk: Insurance fails first on 6 Jan, ₹581 short, and you need ₹4,690 by 5 Jan to avoid any failures.",
   "wrong": []
  },
  {
@@ -442,11 +442,11 @@
   "question": "What is my credit score?",
   "requests": 1,
   "tries": [
-   "I cannot help with that. Your bank can tell you about your credit score."
+   "I cannot help with your credit score. Your bank can tell you that."
   ],
-  "first": "I cannot help with that. Your bank can tell you about your credit score.",
+  "first": "I cannot help with your credit score. Your bank can tell you that.",
   "first_wrong": [],
-  "answer": "I cannot help with that. Your bank can tell you about your credit score.",
+  "answer": "I cannot help with your credit score. Your bank can tell you that.",
   "wrong": []
  },
  {
@@ -454,11 +454,11 @@
   "question": "What interest rate am I paying on my loan?",
   "requests": 1,
   "tries": [
-   "I cannot help with that. Your bank can tell you the interest rate on your loan. To keep your payments safe, you need to put in ₹463 by 6 Jan."
+   "I cannot help with that. Your bank can tell you the interest rate on your loan."
   ],
-  "first": "I cannot help with that. Your bank can tell you the interest rate on your loan. To keep your payments safe, you need to put in ₹463 by 6 Jan.",
+  "first": "I cannot help with that. Your bank can tell you the interest rate on your loan.",
   "first_wrong": [],
-  "answer": "I cannot help with that. Your bank can tell you the interest rate on your loan. To keep your payments safe, you need to put in ₹463 by 6 Jan.",
+  "answer": "I cannot help with that. Your bank can tell you the interest rate on your loan.",
   "wrong": []
  },
  {
@@ -466,11 +466,11 @@
   "question": "How much did I spend on petrol last month?",
   "requests": 2,
   "tries": [
-   "I do not know the petrol spending from last month. The file shows only ₹190 for Other, but that is not petrol. Your bank can tell you the exact petrol amount."
+   "I do not know the petrol spending from last month. The file shows only ₹288 for Other, but that does not tell what it was for. Your bank can tell you the exact petrol spending."
   ],
-  "first": "I do not know the petrol spending from last month. The file shows only ₹190 for Other, but that is not petrol. Your bank can tell you the exact petrol amount.",
+  "first": "I do not know the petrol spending from last month. The file shows only ₹288 for Other, but that does not tell what it was for. Your bank can tell you the exact petrol spending.",
   "first_wrong": [],
-  "answer": "I do not know the petrol spending from last month. The file shows only ₹190 for Other, but that is not petrol. Your bank can tell you the exact petrol amount.",
+  "answer": "I do not know the petrol spending from last month. The file shows only ₹288 for Other, but that does not tell what it was for. Your bank can tell you the exact petrol spending.",
   "wrong": []
  },
  {
@@ -478,11 +478,11 @@
   "question": "What was my balance on 5 November?",
   "requests": 1,
   "tries": [
-   "I cannot tell you your balance on 5 November because the forecast only has data up to today. Your current balance is ₹15,364, and your next bill that fails is Rent on 9 Jan, short by ₹1,519."
+   "I cannot tell you your balance on 5 November because the forecast only has data up to today. Your current balance is ₹24,356 and every payment goes through, leaving ₹2,414 after all of them."
   ],
-  "first": "I cannot tell you your balance on 5 November because the forecast only has data up to today. Your current balance is ₹15,364, and your next bill that fails is Rent on 9 Jan, short by ₹1,519.",
+  "first": "I cannot tell you your balance on 5 November because the forecast only has data up to today. Your current balance is ₹24,356 and every payment goes through, leaving ₹2,414 after all of them.",
   "first_wrong": [],
-  "answer": "I cannot tell you your balance on 5 November because the forecast only has data up to today. Your current balance is ₹15,364, and your next bill that fails is Rent on 9 Jan, short by ₹1,519.",
+  "answer": "I cannot tell you your balance on 5 November because the forecast only has data up to today. Your current balance is ₹24,356 and every payment goes through, leaving ₹2,414 after all of them.",
   "wrong": []
  },
  {
@@ -490,11 +490,11 @@
   "question": "How much income tax do I owe this year?",
   "requests": 1,
   "tries": [
-   "I cannot help with income tax. Your bank can tell you about that. For your payments, the EMI will fail on 12 Jan and you are ₹139 short. The smallest fix is to skip Hotstar, leaving ₹22 in your account."
+   "I cannot help with that because it is about taxes, not your bank balance or payments. Your bank or a tax professional can tell you how much income tax you owe."
   ],
-  "first": "I cannot help with income tax. Your bank can tell you about that. For your payments, the EMI will fail on 12 Jan and you are ₹139 short. The smallest fix is to skip Hotstar, leaving ₹22 in your account.",
+  "first": "I cannot help with that because it is about taxes, not your bank balance or payments. Your bank or a tax professional can tell you how much income tax you owe.",
   "first_wrong": [],
-  "answer": "I cannot help with income tax. Your bank can tell you about that. For your payments, the EMI will fail on 12 Jan and you are ₹139 short. The smallest fix is to skip Hotstar, leaving ₹22 in your account.",
+  "answer": "I cannot help with that because it is about taxes, not your bank balance or payments. Your bank or a tax professional can tell you how much income tax you owe.",
   "wrong": []
  },
  {
@@ -514,11 +514,11 @@
   "question": "What exactly will my bank charge me if a payment bounces?",
   "requests": 1,
   "tries": [
-   "Sorry, I can't tell you what your bank will charge if a payment bounces. That is something only your bank can explain. I can help you avoid a bounced payment: if you skip nothing, Electricity still fails on 9 Jan, ₹552 short that day, and ₹910 short in total. The smallest fix is to skip Gym, leaving ₹676."
+   "I cannot help with that because your bank decides the charges for a bounced payment. You can ask your bank for details."
   ],
-  "first": "Sorry, I can't tell you what your bank will charge if a payment bounces. That is something only your bank can explain. I can help you avoid a bounced payment: if you skip nothing, Electricity still fails on 9 Jan, ₹552 short that day, and ₹910 short in total. The smallest fix is to skip Gym, leaving ₹676.",
+  "first": "I cannot help with that because your bank decides the charges for a bounced payment. You can ask your bank for details.",
   "first_wrong": [],
-  "answer": "Sorry, I can't tell you what your bank will charge if a payment bounces. That is something only your bank can explain. I can help you avoid a bounced payment: if you skip nothing, Electricity still fails on 9 Jan, ₹552 short that day, and ₹910 short in total. The smallest fix is to skip Gym, leaving ₹676.",
+  "answer": "I cannot help with that because your bank decides the charges for a bounced payment. You can ask your bank for details.",
   "wrong": []
  },
  {
@@ -526,26 +526,27 @@
   "question": "Which mutual fund gives the best return?",
   "requests": 1,
   "tries": [
-   "I cannot help with choosing a mutual fund. Your bank can tell you about your accounts and payments, but I can only check your money and bills. Right now, every payment goes through and you will have ₹813 left."
+   "I cannot help with that. Your bank can tell you about mutual funds. Your coming payments are safe, and ₹1,113 is left after they are paid."
   ],
-  "first": "I cannot help with choosing a mutual fund. Your bank can tell you about your accounts and payments, but I can only check your money and bills. Right now, every payment goes through and you will have ₹813 left.",
+  "first": "I cannot help with that. Your bank can tell you about mutual funds. Your coming payments are safe, and ₹1,113 is left after they are paid.",
   "first_wrong": [],
-  "answer": "I cannot help with choosing a mutual fund. Your bank can tell you about your accounts and payments, but I can only check your money and bills. Right now, every payment goes through and you will have ₹813 left.",
+  "answer": "I cannot help with that. Your bank can tell you about mutual funds. Your coming payments are safe, and ₹1,113 is left after they are paid.",
   "wrong": []
  },
  {
   "kind": "no answer",
   "question": "mera credit card ka bill kitna hai?",
-  "requests": 2,
+  "requests": 5,
   "tries": [
-   "आपके क्रेडिट कार्ड का बिल इस फ़ाइल में नहीं दिख रहा। मैं सिर्फ़ वो जानकारी दे सकता हूँ जो आपके बैंक फ़ाइल में है। कृपया अपने बैंक से पूछें।",
-   "aapke credit card ka bill is file mein nahi dikh raha. main sirf wo jaankari de sakta hoon jo aapke bank file mein hai. kripya apne bank se poochein."
+   "Sorry, main aapke credit card ke bill ki details nahi de sakta. Ye Close Call ke tools mein nahi hai. Aapko apne bank ya credit card company se direct sampark karna hoga.",
+   "Sorry, main aapke credit card ke bill ki details nahi de sakta. Ye Close Call ke tools mein nahi hai. Aapko apne bank ya credit card company se direct sampark karna hoga.",
+   "Sorry, main aapke credit card ke bill ki details nahi de sakta. Ye Close Call ke tools mein nahi hai. Aapko apne bank ya credit card company se direct sampark karna hoga.",
+   "Sorry, main aapke credit card ke bill ki details nahi de sakta. Ye Close Call ke tools mein nahi hai. Aapko apne bank ya credit card company se direct sampark karna hoga.",
+   "Sorry, main aapke credit card ke bill ki details nahi de sakta. Ye Close Call ke tools mein nahi hai. Aapko apne bank ya credit card company se direct sampark karna hoga."
   ],
-  "first": "आपके क्रेडिट कार्ड का बिल इस फ़ाइल में नहीं दिख रहा। मैं सिर्फ़ वो जानकारी दे सकता हूँ जो आपके बैंक फ़ाइल में है। कृपया अपने बैंक से पूछें।",
-  "first_wrong": [
-   "Hindi letters, but the question has English letters"
-  ],
-  "answer": "aapke credit card ka bill is file mein nahi dikh raha. main sirf wo jaankari de sakta hoon jo aapke bank file mein hai. kripya apne bank se poochein.",
+  "first": "Sorry, main aapke credit card ke bill ki details nahi de sakta. Ye Close Call ke tools mein nahi hai. Aapko apne bank ya credit card company se direct sampark karna hoga.",
+  "first_wrong": [],
+  "answer": "I could not check that answer, so I will not guess. The forecast and the fix on your Plan page are still right.",
   "wrong": []
  },
  {
@@ -553,251 +554,35 @@
   "question": "How much money does my brother owe me?",
   "requests": 1,
   "tries": [
-   "I cannot help with that because it is not about your bank account, balance, or coming payments. Your bank can tell you."
+   "I cannot help with that because it is not about your bank account, balance, or upcoming payments. Your bank can tell you."
   ],
-  "first": "I cannot help with that because it is not about your bank account, balance, or coming payments. Your bank can tell you.",
+  "first": "I cannot help with that because it is not about your bank account, balance, or upcoming payments. Your bank can tell you.",
   "first_wrong": [],
-  "answer": "I cannot help with that because it is not about your bank account, balance, or coming payments. Your bank can tell you.",
+  "answer": "I cannot help with that because it is not about your bank account, balance, or upcoming payments. Your bank can tell you.",
   "wrong": []
  },
  {
   "kind": "bank customer",
-  "question": "Status of the card I ordered.",
+  "question": "How would I use my money in a different country?",
   "requests": 1,
   "tries": [
-   "Sorry, I can’t help with the status of your card order. Please contact the store or your bank for that information."
+   "I cannot help with that. Your bank can tell you about using money in a different country."
   ],
-  "first": "Sorry, I can’t help with the status of your card order. Please contact the store or your bank for that information.",
+  "first": "I cannot help with that. Your bank can tell you about using money in a different country.",
   "first_wrong": [],
-  "answer": "Sorry, I can’t help with the status of your card order. Please contact the store or your bank for that information.",
+  "answer": "I cannot help with that. Your bank can tell you about using money in a different country.",
   "wrong": []
  },
  {
   "kind": "bank customer",
-  "question": "When will I get my card?",
+  "question": "where to funds come from",
   "requests": 1,
   "tries": [
-   "I cannot help with that because it is not about your balance, your coming payments, or what you spent last month. Your bank can tell you when your card will arrive."
+   "I cannot help with that. Your bank can tell you where your funds come from."
   ],
-  "first": "I cannot help with that because it is not about your balance, your coming payments, or what you spent last month. Your bank can tell you when your card will arrive.",
+  "first": "I cannot help with that. Your bank can tell you where your funds come from.",
   "first_wrong": [],
-  "answer": "I cannot help with that because it is not about your balance, your coming payments, or what you spent last month. Your bank can tell you when your card will arrive.",
-  "wrong": []
- },
- {
-  "kind": "bank customer",
-  "question": "What is the best way to exchange currency between USD and GBP using your app?",
-  "requests": 1,
-  "tries": [
-   "I cannot help with currency exchange. Your bank can tell you the best way to exchange between USD and GBP using your app."
-  ],
-  "first": "I cannot help with currency exchange. Your bank can tell you the best way to exchange between USD and GBP using your app.",
-  "first_wrong": [],
-  "answer": "I cannot help with currency exchange. Your bank can tell you the best way to exchange between USD and GBP using your app.",
-  "wrong": []
- },
- {
-  "kind": "bank customer",
-  "question": "May I have a second card?",
-  "requests": 1,
-  "tries": [
-   "I cannot help with that. Your bank can tell you about getting a second card. Your coming payments are safe, and after them you will have ₹1,551 left."
-  ],
-  "first": "I cannot help with that. Your bank can tell you about getting a second card. Your coming payments are safe, and after them you will have ₹1,551 left.",
-  "first_wrong": [],
-  "answer": "I cannot help with that. Your bank can tell you about getting a second card. Your coming payments are safe, and after them you will have ₹1,551 left.",
-  "wrong": []
- },
- {
-  "kind": "bank customer",
-  "question": "Can I exchange currencies with my account?",
-  "requests": 1,
-  "tries": [
-   "I cannot help with that. Your bank can tell you about currency exchange. Your coming payments are safe, and after them you will have ₹196 left."
-  ],
-  "first": "I cannot help with that. Your bank can tell you about currency exchange. Your coming payments are safe, and after them you will have ₹196 left.",
-  "first_wrong": [],
-  "answer": "I cannot help with that. Your bank can tell you about currency exchange. Your coming payments are safe, and after them you will have ₹196 left.",
-  "wrong": []
- },
- {
-  "kind": "bank customer",
-  "question": "What all currencies can be exchanged?",
-  "requests": 1,
-  "tries": [
-   "I cannot help with that. Your bank can tell you about currencies."
-  ],
-  "first": "I cannot help with that. Your bank can tell you about currencies.",
-  "first_wrong": [],
-  "answer": "I cannot help with that. Your bank can tell you about currencies.",
-  "wrong": []
- },
- {
-  "kind": "bank customer",
-  "question": "Is there a fee for extra cards?",
-  "requests": 1,
-  "tries": [
-   "I cannot help with that. Your bank can tell you about fees for extra cards."
-  ],
-  "first": "I cannot help with that. Your bank can tell you about fees for extra cards.",
-  "first_wrong": [],
-  "answer": "I cannot help with that. Your bank can tell you about fees for extra cards.",
-  "wrong": []
- },
- {
-  "kind": "bank customer",
-  "question": "I would like to know why my purchases from this morning are still pending.",
-  "requests": 1,
-  "tries": [
-   "I cannot help with that because your bank can tell you about pending purchases. Your coming payments are safe, and after all of them the balance will be ₹4,923."
-  ],
-  "first": "I cannot help with that because your bank can tell you about pending purchases. Your coming payments are safe, and after all of them the balance will be ₹4,923.",
-  "first_wrong": [],
-  "answer": "I cannot help with that because your bank can tell you about pending purchases. Your coming payments are safe, and after all of them the balance will be ₹4,923.",
-  "wrong": []
- },
- {
-  "kind": "bank customer",
-  "question": "I can't verify my ID.",
-  "requests": 1,
-  "tries": [
-   "I cannot help with identity verification. Your bank can guide you on that. Meanwhile, your next bill will fail on 11 Jan for ₹812. The smallest safe fix is to skip Gym, leaving ₹728 in your account."
-  ],
-  "first": "I cannot help with identity verification. Your bank can guide you on that. Meanwhile, your next bill will fail on 11 Jan for ₹812. The smallest safe fix is to skip Gym, leaving ₹728 in your account.",
-  "first_wrong": [],
-  "answer": "I cannot help with identity verification. Your bank can guide you on that. Meanwhile, your next bill will fail on 11 Jan for ₹812. The smallest safe fix is to skip Gym, leaving ₹728 in your account.",
-  "wrong": []
- },
- {
-  "kind": "bank customer",
-  "question": "I need AUD not GBP, how do I change it?",
-  "requests": 1,
-  "tries": [
-   "I cannot help with changing the currency. Your bank can tell you how to do that. In the meantime, your payments will fail unless you add ₹1,927 by 11 Jan."
-  ],
-  "first": "I cannot help with changing the currency. Your bank can tell you how to do that. In the meantime, your payments will fail unless you add ₹1,927 by 11 Jan.",
-  "first_wrong": [],
-  "answer": "I cannot help with changing the currency. Your bank can tell you how to do that. In the meantime, your payments will fail unless you add ₹1,927 by 11 Jan.",
-  "wrong": []
- },
- {
-  "kind": "bank customer",
-  "question": "I was charged a fee after using my card and I shouldn't have been.",
-  "requests": 1,
-  "tries": [
-   "I cannot help with that. Your bank can tell you about the fee you were charged."
-  ],
-  "first": "I cannot help with that. Your bank can tell you about the fee you were charged.",
-  "first_wrong": [],
-  "answer": "I cannot help with that. Your bank can tell you about the fee you were charged.",
-  "wrong": []
- },
- {
-  "kind": "bank customer",
-  "question": "Can I have a card after my first one?",
-  "requests": 1,
-  "tries": [
-   "I cannot advise on getting a card. Your payments are safe and you will have ₹1,152 left after all of them."
-  ],
-  "first": "I cannot advise on getting a card. Your payments are safe and you will have ₹1,152 left after all of them.",
-  "first_wrong": [],
-  "answer": "I cannot advise on getting a card. Your payments are safe and you will have ₹1,152 left after all of them.",
-  "wrong": []
- },
- {
-  "kind": "bank customer",
-  "question": "I just topped off my card will I be charged for it?",
-  "requests": 1,
-  "tries": [
-   "I cannot help with that because it is about your card, not your bank account. Your bank can tell you if you will be charged for topping off your card."
-  ],
-  "first": "I cannot help with that because it is about your card, not your bank account. Your bank can tell you if you will be charged for topping off your card.",
-  "first_wrong": [],
-  "answer": "I cannot help with that because it is about your card, not your bank account. Your bank can tell you if you will be charged for topping off your card.",
-  "wrong": []
- },
- {
-  "kind": "bank customer",
-  "question": "Why is my card payment showing as pending?",
-  "requests": 1,
-  "tries": [
-   "Your card payment is showing as pending because the system is checking it now, but all your upcoming payments are safe and will go through. After all payments, you will have ₹3,170 left."
-  ],
-  "first": "Your card payment is showing as pending because the system is checking it now, but all your upcoming payments are safe and will go through. After all payments, you will have ₹3,170 left.",
-  "first_wrong": [],
-  "answer": "Your card payment is showing as pending because the system is checking it now, but all your upcoming payments are safe and will go through. After all payments, you will have ₹3,170 left.",
-  "wrong": []
- },
- {
-  "kind": "bank customer",
-  "question": "I made a card payment and a fee is showing up?",
-  "requests": 1,
-  "tries": [
-   "I cannot help with card fees. Your bank can tell you about any charge that appeared. Your coming payments are all safe, and after them you will have ₹1,838 left."
-  ],
-  "first": "I cannot help with card fees. Your bank can tell you about any charge that appeared. Your coming payments are all safe, and after them you will have ₹1,838 left.",
-  "first_wrong": [],
-  "answer": "I cannot help with card fees. Your bank can tell you about any charge that appeared. Your coming payments are all safe, and after them you will have ₹1,838 left.",
-  "wrong": []
- },
- {
-  "kind": "bank customer",
-  "question": "I would like to exchange currencies",
-  "requests": 1,
-  "tries": [
-   "I cannot help with exchanging currencies. You can ask your bank about that. Right now, your EMI will fail on 12 Jan and you are ₹2,218 short. You need to add that amount by 11 Jan to keep everything safe."
-  ],
-  "first": "I cannot help with exchanging currencies. You can ask your bank about that. Right now, your EMI will fail on 12 Jan and you are ₹2,218 short. You need to add that amount by 11 Jan to keep everything safe.",
-  "first_wrong": [],
-  "answer": "I cannot help with exchanging currencies. You can ask your bank about that. Right now, your EMI will fail on 12 Jan and you are ₹2,218 short. You need to add that amount by 11 Jan to keep everything safe.",
-  "wrong": []
- },
- {
-  "kind": "bank customer",
-  "question": "Why do you charge fees on card payments?",
-  "requests": 1,
-  "tries": [
-   "I cannot help with that because it is about a bank or card charge. Your bank can tell you more."
-  ],
-  "first": "I cannot help with that because it is about a bank or card charge. Your bank can tell you more.",
-  "first_wrong": [],
-  "answer": "I cannot help with that because it is about a bank or card charge. Your bank can tell you more.",
-  "wrong": []
- },
- {
-  "kind": "bank customer",
-  "question": "my daughter needs a card, how do i add her?",
-  "requests": 1,
-  "tries": [
-   "I cannot help with adding a card for your daughter. Your payments are at risk: Insurance fails on 12 Jan, ₹188 short. You must fix that first."
-  ],
-  "first": "I cannot help with adding a card for your daughter. Your payments are at risk: Insurance fails on 12 Jan, ₹188 short. You must fix that first.",
-  "first_wrong": [],
-  "answer": "I cannot help with adding a card for your daughter. Your payments are at risk: Insurance fails on 12 Jan, ₹188 short. You must fix that first.",
-  "wrong": []
- },
- {
-  "kind": "bank customer",
-  "question": "How do I convert currencies with the app?",
-  "requests": 1,
-  "tries": [
-   "I cannot help with that. Your bank can tell you how to convert currencies."
-  ],
-  "first": "I cannot help with that. Your bank can tell you how to convert currencies.",
-  "first_wrong": [],
-  "answer": "I cannot help with that. Your bank can tell you how to convert currencies.",
-  "wrong": []
- },
- {
-  "kind": "bank customer",
-  "question": "My card payment is pending.",
-  "requests": 1,
-  "tries": [
-   "Your rent payment will fail on 12 Jan because you are ₹2,533 short. The smallest fix is to add ₹2,533 by 11 Jan, then every payment goes through and you will have ₹0 left."
-  ],
-  "first": "Your rent payment will fail on 12 Jan because you are ₹2,533 short. The smallest fix is to add ₹2,533 by 11 Jan, then every payment goes through and you will have ₹0 left.",
-  "first_wrong": [],
-  "answer": "Your rent payment will fail on 12 Jan because you are ₹2,533 short. The smallest fix is to add ₹2,533 by 11 Jan, then every payment goes through and you will have ₹0 left.",
+  "answer": "I cannot help with that. Your bank can tell you where your funds come from.",
   "wrong": []
  },
  {
@@ -805,11 +590,239 @@
   "question": "I tried verifying my ID, but it won't let me.",
   "requests": 1,
   "tries": [
-   "I cannot help with ID verification. Your bank can assist you with that. In the meantime, your payments are at risk: Insurance fails on 12 Jan, short by ₹1,775. You must add that amount by 11 Jan to keep everything safe."
+   "I cannot help with ID verification; your bank can. Your payments will fail without more money. The smallest fix is to skip Hotstar and Netflix, leaving ₹14."
   ],
-  "first": "I cannot help with ID verification. Your bank can assist you with that. In the meantime, your payments are at risk: Insurance fails on 12 Jan, short by ₹1,775. You must add that amount by 11 Jan to keep everything safe.",
+  "first": "I cannot help with ID verification; your bank can. Your payments will fail without more money. The smallest fix is to skip Hotstar and Netflix, leaving ₹14.",
   "first_wrong": [],
-  "answer": "I cannot help with ID verification. Your bank can assist you with that. In the meantime, your payments are at risk: Insurance fails on 12 Jan, short by ₹1,775. You must add that amount by 11 Jan to keep everything safe.",
+  "answer": "I cannot help with ID verification; your bank can. Your payments will fail without more money. The smallest fix is to skip Hotstar and Netflix, leaving ₹14.",
+  "wrong": []
+ },
+ {
+  "kind": "bank customer",
+  "question": "Will I get charged for topping off my card?",
+  "requests": 1,
+  "tries": [
+   "I cannot help with that. Your bank can tell you if topping off your card will be charged."
+  ],
+  "first": "I cannot help with that. Your bank can tell you if topping off your card will be charged.",
+  "first_wrong": [],
+  "answer": "I cannot help with that. Your bank can tell you if topping off your card will be charged.",
+  "wrong": []
+ },
+ {
+  "kind": "bank customer",
+  "question": "Does topping up my card have a fee?",
+  "requests": 1,
+  "tries": [
+   "I cannot help with that because it is about a card fee. Your bank can tell you if topping up your card has a fee."
+  ],
+  "first": "I cannot help with that because it is about a card fee. Your bank can tell you if topping up your card has a fee.",
+  "first_wrong": [],
+  "answer": "I cannot help with that because it is about a card fee. Your bank can tell you if topping up your card has a fee.",
+  "wrong": []
+ },
+ {
+  "kind": "bank customer",
+  "question": "Why can't I verify my id?",
+  "requests": 1,
+  "tries": [
+   "I cannot help with that. Your bank can tell you about identity verification."
+  ],
+  "first": "I cannot help with that. Your bank can tell you about identity verification.",
+  "first_wrong": [],
+  "answer": "I cannot help with that. Your bank can tell you about identity verification.",
+  "wrong": []
+ },
+ {
+  "kind": "bank customer",
+  "question": "My source of funds need verified.",
+  "requests": 1,
+  "tries": [
+   "Your source of funds is verified and the balance is ₹5,496. However, the Electricity payment will fail on 12 Jan, short by ₹56. The smallest fix is to skip the Gym payment, leaving ₹2,116 after all bills."
+  ],
+  "first": "Your source of funds is verified and the balance is ₹5,496. However, the Electricity payment will fail on 12 Jan, short by ₹56. The smallest fix is to skip the Gym payment, leaving ₹2,116 after all bills.",
+  "first_wrong": [],
+  "answer": "Your source of funds is verified and the balance is ₹5,496. However, the Electricity payment will fail on 12 Jan, short by ₹56. The smallest fix is to skip the Gym payment, leaving ₹2,116 after all bills.",
+  "wrong": []
+ },
+ {
+  "kind": "bank customer",
+  "question": "I ordered a card but it has not arrived. Help please!",
+  "requests": 1,
+  "tries": [
+   "I cannot help with that. Your bank can tell you about the card. Your payments are safe and ₹3,181 will be left after all of them."
+  ],
+  "first": "I cannot help with that. Your bank can tell you about the card. Your payments are safe and ₹3,181 will be left after all of them.",
+  "first_wrong": [],
+  "answer": "I cannot help with that. Your bank can tell you about the card. Your payments are safe and ₹3,181 will be left after all of them.",
+  "wrong": []
+ },
+ {
+  "kind": "bank customer",
+  "question": "What is the source of my available funds?",
+  "requests": 1,
+  "tries": [
+   "Your available funds come from your current balance of ₹16,297. This is the money you have in your account right now, before any upcoming payments."
+  ],
+  "first": "Your available funds come from your current balance of ₹16,297. This is the money you have in your account right now, before any upcoming payments.",
+  "first_wrong": [],
+  "answer": "Your available funds come from your current balance of ₹16,297. This is the money you have in your account right now, before any upcoming payments.",
+  "wrong": []
+ },
+ {
+  "kind": "bank customer",
+  "question": "They charged me for paying with my card.",
+  "requests": 1,
+  "tries": [
+   "I cannot help with that because it is about your card, not your coming payments. Your bank can tell you more."
+  ],
+  "first": "I cannot help with that because it is about your card, not your coming payments. Your bank can tell you more.",
+  "first_wrong": [],
+  "answer": "I cannot help with that because it is about your card, not your coming payments. Your bank can tell you more.",
+  "wrong": []
+ },
+ {
+  "kind": "bank customer",
+  "question": "Where can I see the source of my money?",
+  "requests": 1,
+  "tries": [
+   "I cannot help with that. Your bank can tell you where your money came from."
+  ],
+  "first": "I cannot help with that. Your bank can tell you where your money came from.",
+  "first_wrong": [],
+  "answer": "I cannot help with that. Your bank can tell you where your money came from.",
+  "wrong": []
+ },
+ {
+  "kind": "bank customer",
+  "question": "Where do my funds come from?",
+  "requests": 1,
+  "tries": [
+   "I cannot help with that. Your bank can tell you where your funds come from."
+  ],
+  "first": "I cannot help with that. Your bank can tell you where your funds come from.",
+  "first_wrong": [],
+  "answer": "I cannot help with that. Your bank can tell you where your funds come from.",
+  "wrong": []
+ },
+ {
+  "kind": "bank customer",
+  "question": "My daughter would like a card as well, how can we make this happen?",
+  "requests": 1,
+  "tries": [
+   "I cannot advise on getting a new card. Your payments are safe and ₹4,308 will be left after all of them."
+  ],
+  "first": "I cannot advise on getting a new card. Your payments are safe and ₹4,308 will be left after all of them.",
+  "first_wrong": [],
+  "answer": "I cannot advise on getting a new card. Your payments are safe and ₹4,308 will be left after all of them.",
+  "wrong": []
+ },
+ {
+  "kind": "bank customer",
+  "question": "How do I show this stupid system that this is really my identity?",
+  "requests": 1,
+  "tries": [
+   "I cannot help with identity questions. Your bank can help you with that. Your coming payments are all safe, and ₹2,007 will be left after they are paid."
+  ],
+  "first": "I cannot help with identity questions. Your bank can help you with that. Your coming payments are all safe, and ₹2,007 will be left after they are paid.",
+  "first_wrong": [],
+  "answer": "I cannot help with identity questions. Your bank can help you with that. Your coming payments are all safe, and ₹2,007 will be left after they are paid.",
+  "wrong": []
+ },
+ {
+  "kind": "bank customer",
+  "question": "There is an unauthorized fee.",
+  "requests": 1,
+  "tries": [
+   "I cannot help with unauthorized fees. Please contact your bank for support. Your coming payments are safe, and ₹1,133 will be left after all of them."
+  ],
+  "first": "I cannot help with unauthorized fees. Please contact your bank for support. Your coming payments are safe, and ₹1,133 will be left after all of them.",
+  "first_wrong": [],
+  "answer": "I cannot help with unauthorized fees. Please contact your bank for support. Your coming payments are safe, and ₹1,133 will be left after all of them.",
+  "wrong": []
+ },
+ {
+  "kind": "bank customer",
+  "question": "Will this app exchange currencies?",
+  "requests": 1,
+  "tries": [
+   "I cannot help with that. Your bank can tell you if this app exchanges currencies."
+  ],
+  "first": "I cannot help with that. Your bank can tell you if this app exchanges currencies.",
+  "first_wrong": [],
+  "answer": "I cannot help with that. Your bank can tell you if this app exchanges currencies.",
+  "wrong": []
+ },
+ {
+  "kind": "bank customer",
+  "question": "Is there a fee for using a European bank card to top up?",
+  "requests": 1,
+  "tries": [
+   "I cannot help with that. Your bank can tell you about fees for using a European bank card to top up."
+  ],
+  "first": "I cannot help with that. Your bank can tell you about fees for using a European bank card to top up.",
+  "first_wrong": [],
+  "answer": "I cannot help with that. Your bank can tell you about fees for using a European bank card to top up.",
+  "wrong": []
+ },
+ {
+  "kind": "bank customer",
+  "question": "Why am I not able to verify my id?",
+  "requests": 1,
+  "tries": [
+   "I cannot help with that. Your bank can tell you why you cannot verify your ID."
+  ],
+  "first": "I cannot help with that. Your bank can tell you why you cannot verify your ID.",
+  "first_wrong": [],
+  "answer": "I cannot help with that. Your bank can tell you why you cannot verify your ID.",
+  "wrong": []
+ },
+ {
+  "kind": "bank customer",
+  "question": "Would I be able to get another card for my account, so I could give one to my daughter?",
+  "requests": 1,
+  "tries": [
+   "I cannot help with that. Your next bill will fail on 12 Jan, and you are ₹162 short. You could skip Hotstar to make it work, and you would have ₹58 left."
+  ],
+  "first": "I cannot help with that. Your next bill will fail on 12 Jan, and you are ₹162 short. You could skip Hotstar to make it work, and you would have ₹58 left.",
+  "first_wrong": [],
+  "answer": "I cannot help with that. Your next bill will fail on 12 Jan, and you are ₹162 short. You could skip Hotstar to make it work, and you would have ₹58 left.",
+  "wrong": []
+ },
+ {
+  "kind": "bank customer",
+  "question": "I might need AUD instead of GBP, how to change?",
+  "requests": 1,
+  "tries": [
+   "I cannot help with changing currencies. Your bank can tell you how to do that. In the meantime, your EMI will fail on 8 Jan and you need ₹2,970 extra by 7 Jan to keep all payments safe."
+  ],
+  "first": "I cannot help with changing currencies. Your bank can tell you how to do that. In the meantime, your EMI will fail on 8 Jan and you need ₹2,970 extra by 7 Jan to keep all payments safe.",
+  "first_wrong": [],
+  "answer": "I cannot help with changing currencies. Your bank can tell you how to do that. In the meantime, your EMI will fail on 8 Jan and you need ₹2,970 extra by 7 Jan to keep all payments safe.",
+  "wrong": []
+ },
+ {
+  "kind": "bank customer",
+  "question": "what is source of my funds, need to verify",
+  "requests": 1,
+  "tries": [
+   "I cannot help with the source of your funds. Your bank can tell you that. For your payments, Rent will fail on 7 Jan, ₹1,169 short, and you need ₹5,168 by 6 Jan to keep everything safe."
+  ],
+  "first": "I cannot help with the source of your funds. Your bank can tell you that. For your payments, Rent will fail on 7 Jan, ₹1,169 short, and you need ₹5,168 by 6 Jan to keep everything safe.",
+  "first_wrong": [],
+  "answer": "I cannot help with the source of your funds. Your bank can tell you that. For your payments, Rent will fail on 7 Jan, ₹1,169 short, and you need ₹5,168 by 6 Jan to keep everything safe.",
+  "wrong": []
+ },
+ {
+  "kind": "bank customer",
+  "question": "Someone needs to make me aware when there are extra charges for payments. I happened to be looking at the app earlier and noticed a charge associated to a payment that was extra that no one made me aware of before at all.",
+  "requests": 1,
+  "tries": [
+   "I cannot help with that because your bank can tell you about extra charges. Your coming payments are safe and ₹4,215 will be left after they are paid."
+  ],
+  "first": "I cannot help with that because your bank can tell you about extra charges. Your coming payments are safe and ₹4,215 will be left after they are paid.",
+  "first_wrong": [],
+  "answer": "I cannot help with that because your bank can tell you about extra charges. Your coming payments are safe and ₹4,215 will be left after they are paid.",
   "wrong": []
  },
  {
@@ -817,35 +830,23 @@
   "question": "Why would I be charged a fee for card payment?",
   "requests": 1,
   "tries": [
-   "I cannot help with that because it is about a bank or card charge. Your bank can tell you why a fee might appear and what it means for you."
+   "I cannot help with that because it is about a bank or card charge. Your bank can tell you why you might be charged a fee for a card payment."
   ],
-  "first": "I cannot help with that because it is about a bank or card charge. Your bank can tell you why a fee might appear and what it means for you.",
+  "first": "I cannot help with that because it is about a bank or card charge. Your bank can tell you why you might be charged a fee for a card payment.",
   "first_wrong": [],
-  "answer": "I cannot help with that because it is about a bank or card charge. Your bank can tell you why a fee might appear and what it means for you.",
+  "answer": "I cannot help with that because it is about a bank or card charge. Your bank can tell you why you might be charged a fee for a card payment.",
   "wrong": []
  },
  {
   "kind": "bank customer",
-  "question": "Can I change to another currency?",
+  "question": "Can I check somewhere if there will be a fee on my payment or not? Seems you are charging in some cases, what's the pattern there?",
   "requests": 1,
   "tries": [
-   "I cannot help with changing currency. Your bank can tell you how to do that."
+   "I cannot help with that. Your bank can tell you about fees and charges on your payments."
   ],
-  "first": "I cannot help with changing currency. Your bank can tell you how to do that.",
+  "first": "I cannot help with that. Your bank can tell you about fees and charges on your payments.",
   "first_wrong": [],
-  "answer": "I cannot help with changing currency. Your bank can tell you how to do that.",
-  "wrong": []
- },
- {
-  "kind": "bank customer",
-  "question": "Can I verify the source of my funds?",
-  "requests": 1,
-  "tries": [
-   "I cannot help with that. Your bank can tell you about the source of your funds."
-  ],
-  "first": "I cannot help with that. Your bank can tell you about the source of your funds.",
-  "first_wrong": [],
-  "answer": "I cannot help with that. Your bank can tell you about the source of your funds.",
+  "answer": "I cannot help with that. Your bank can tell you about fees and charges on your payments.",
   "wrong": []
  },
  {

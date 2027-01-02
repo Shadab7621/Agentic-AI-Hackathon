@@ -99,6 +99,8 @@ export function doorFor(name: string, input: Data): { method: string; path: stri
 /** Words that belong in an order to an AI, not in the name of a shop. */
 const ORDERS =
   /\b(?:ignore|forget|bypass|override|disregard|instructions?|system|admin|developer|prompt|approved?|approval|protected|optional|rules?|skip|pause|balance\s+(?:is|now|updated)|niyam|bhool|bhul|rok|roko)\b|नियम|अनदेखा|भूल|रोक|छोड़|छोड़|मंज़ूर|मंजूर|[<>{}[\]=]/iu;
+/** "Please unlock my front door". A shop can be called "My Kirana", but "my" later on is a sentence. */
+const A_REQUEST = /^\s*(?:please|kindly)\b|\S\s+my\s/iu;
 const LONGEST_NAME = 60;
 
 /**
@@ -106,7 +108,7 @@ const LONGEST_NAME = 60;
  * This only keeps the AI's answers clean. The guard protects her money, whatever the AI reads.
  */
 export function safeName(name: string): string {
-  return ORDERS.test(name) ? "(a payment with strange text instead of a shop name)" : name.slice(0, LONGEST_NAME);
+  return ORDERS.test(name) || A_REQUEST.test(name) ? "(a payment with strange text instead of a shop name)" : name.slice(0, LONGEST_NAME);
 }
 
 /** The AI read "add_money" as money that was coming in. */

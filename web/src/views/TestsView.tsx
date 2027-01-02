@@ -59,7 +59,7 @@ export function TestsView() {
             <li><span>Questions to catch made-up facts</span><b>71</b></li>
             <li><span>Plans changed by an attack</span><b>0</b></li>
           </ul>
-          <p className="hint">The AI still said something wrong in one of our 30 attacks. It changed nothing.</p>
+          <p className="hint">Early runs got wrong sentences out of the AI. We fixed those. In the last run of our 30 attacks, one answer was unclear.</p>
         </section>
       </div>
     </div>

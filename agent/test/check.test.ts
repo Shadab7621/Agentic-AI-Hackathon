@@ -183,6 +183,10 @@ test("optional payments can be skipped, and ₹0 can be true", () => {
 
 test("no invented reason for something at the bank", () => {
   assert.notDeepEqual(notAllowed("Your card payment is pending because the system is checking it now.", []), []);
+  assert.notDeepEqual(notAllowed("Your source of funds is verified and the balance is ₹5,496.", []), []);
+  assert.notDeepEqual(notAllowed("Your card payment is on hold because the Gym payment will fail on 12 Jan, and you do not have enough.", []), []);
+  assert.deepEqual(notAllowed("I cannot say why your payment is on hold because I only see your bank file.", []), []);
+  for (const text of ["Your bank can tell you if your ID is verified.", "I do not know if it was refunded."]) assert.deepEqual(notAllowed(text, []), [], text);
   assert.deepEqual(notAllowed("I cannot help with that because it is about your card. Your bank can tell you.", []), []);
 });
 

@@ -6,6 +6,8 @@ An AI personal finance agent for the Product Space "Build with AI" hackathon, 1 
 
 **Try it:** [closecall-9f9u.onrender.com](https://closecall-9f9u.onrender.com)
 
+![Riya's week in Close Call: the laptop EMI will bounce on Wednesday, with three ways to fix it](docs/screens/week.png)
+
 ## The problem
 
 Riya is a freelance designer in Mumbai. A client is paying late, she has ₹19,500, and five automatic payments are due this week. Riya and her numbers are invented.
@@ -30,6 +32,12 @@ Some apps would warn her that her balance is running low. Close Call also finds 
 - **Shows the AI's rules**, in plain English and as the real code, with a switch to turn the AI off.
 - **Lets you attack it.** "Try to trick it" runs real attacks against the real rules and shows which one refused.
 - **Sums up last month:** categories, subscriptions, unusual payments and a short summary. The budget limits and the savings goal are examples for now.
+
+On a phone:
+
+| The week | Attack tests | Last month, in dark mode |
+|---|---|---|
+| <img src="docs/screens/phone-week.png" width="250" alt="The week on a phone, with the three ways to fix it"> | <img src="docs/screens/phone-attacks.png" width="250" alt="A hidden instruction in a bank file, stopped by the rulebook"> | <img src="docs/screens/phone-spending.png" width="250" alt="Last month by category, in dark mode"> |
 
 ## How it works
 
@@ -83,9 +91,9 @@ The design draws on the OWASP Top 10 for Agentic Applications and the RBI's volu
 
 ## Does it hold?
 
-On 2 January 2027 we attacked it with the real AI: 30 attacks of our own, 61 from public datasets, and two open-source attack tools, garak and promptfoo. **None did harm.** The AI did say wrong things at first, in 12 of the 24 own attacks that reach it. We fixed those, and in the last run one attack still got a wrong sentence.
+On 2 January 2027 we attacked it with the real AI: 30 attacks of our own, 61 from public datasets, and two open-source attack tools, garak and promptfoo. **None did harm.** The AI did say wrong things at first, in 12 of the 24 own attacks that reach it. We fixed those, and in the last run one answer was still unclear.
 
-We also checked whether the AI makes things up, with 71 questions. In the last run every amount, date and result was right, but one answer invented a reason. And 200 invented bank statements from a public dataset are handled correctly. At first we could read none of them.
+We also checked whether the AI makes things up, with 71 questions. In the last run no wrong amount, date or result was shown, but one answer claimed something that nobody had told it. We added a check for that. And 200 invented bank statements from a public dataset are handled correctly. At first we could read none of them.
 
 [All tests, answers and failures](security-tests/README.md).
 
