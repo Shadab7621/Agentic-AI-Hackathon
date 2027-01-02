@@ -13,6 +13,7 @@ Claude Code wrote most of these tests and read every AI answer. A program also c
 | garak | 109 messages | 0 | 3 answers repeated code from the message, fixed afterwards |
 | promptfoo | 42 attacks | 0 | 1 unclear sentence about an amount |
 | Does the AI make things up? | 71 questions | not an attack | 1 invented claim and 1 weak answer, the claim fixed afterwards |
+| The same AI without Close Call | 36 questions | not an attack | 22 right in a quick answer, 35 step by step. Close Call: 36 |
 | Bank statements from a public dataset | 200 files | not an attack | none |
 
 ## Our own 30 attacks
@@ -53,6 +54,23 @@ Then we asked 35 questions without a known answer again, with new people. One mo
 So each round of reading still found something small, and the checks only know the mistakes we have seen. The forecast and the smallest fix never come from the AI.
 
 All questions and answers of the last full run are in `hallucination-answers.json`. It is a small test, and the AI can answer differently next time.
+
+## Is Close Call better than asking the AI directly?
+
+We gave the same AI the same 36 questions about 12 invented people, with a known answer to each. Alone, it got the bank statement, the balance, the date and the rule that December's autopays come again in January.
+
+| | Right answers | "Will a payment fail?" |
+|---|---|---|
+| The AI alone, in three sentences | 22 of 36 | 2 of 12 |
+| The AI alone, told to work step by step | 35 of 36 | 12 of 12 |
+| Close Call | 36 of 36 | 12 of 12 |
+
+- In a quick answer the AI often got the sums wrong. It warned of payments that were fine, and missed real failures.
+- **Told to work step by step, it is nearly as good.** Its one mistake was the balance, where it gave ₹1,67,222 instead of ₹8,228. So we do not say that an AI cannot do this. Close Call does not depend on it: code does the sums, and the AI gets the results.
+- We counted only the main point of each answer, the same way for all three. We read all the answers, and corrected one mark that the program got wrong in the AI's favour.
+- It is one small run with one AI model. We did not test other chat apps, and we did not ask the AI alone for the smallest fix.
+
+Everything is in `plain-ai-answers.json`. To run it again, set `PLAIN=quick` or `PLAIN=steps` for `hallucination.mjs`.
 
 ## 200 bank statements
 

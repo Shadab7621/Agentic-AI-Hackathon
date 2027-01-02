@@ -55,7 +55,7 @@ On a phone:
 | Data | DynamoDB | One private copy for each visitor, deleted after about two days |
 | Setup | Terraform | Creates all of the above on AWS |
 
-The picture shows the full design. One part of it is not built: the AI that reads messy files and PDFs. Plain code reads CSV and messages instead.
+The picture shows the full design. Two parts of it are not built: the AI that reads messy files and PDFs, and the Gmail draft. Plain code reads CSV and messages instead.
 
 The guard is in Rust because it is small and its mistakes cost money. If the AI is switched off, the forecast and the smallest fix still work, because neither uses AI.
 
@@ -94,6 +94,8 @@ The design draws on the OWASP Top 10 for Agentic Applications and the RBI's volu
 On 2 January 2027 we attacked it with the real AI: 30 attacks of our own, 61 from public datasets, and two open-source attack tools, garak and promptfoo. **None did harm.** The AI did say wrong things at first, in 12 of the 24 own attacks that reach it. We fixed those, and in the last run one answer was still unclear.
 
 We also checked whether the AI makes things up, with 71 questions. In the last run no wrong amount, date or result was shown, but one answer claimed something that nobody had told it. We added a check for that. And 200 invented bank statements from a public dataset are handled correctly. At first we could read none of them.
+
+**Is it better than asking an AI directly?** We gave the same AI 36 questions with known answers. Alone, a quick answer was right 22 times, and working step by step 35 times. Close Call was right all 36 times, because code does the sums. It is a small test with one AI model.
 
 [All tests, answers and failures](security-tests/README.md).
 

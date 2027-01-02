@@ -1,0 +1,862 @@
+{
+ "date": "2027-01-02",
+ "model": "Amazon Nova 2 Lite",
+ "right_of_36": {
+  "ai_alone_quick": 22,
+  "ai_alone_step_by_step": 35,
+  "close_call": 36
+ },
+ "questions": [
+  {
+   "question": "Will any of my payments fail soon? Which one first, and how much is missing?",
+   "right_answer": {
+    "must_name": [],
+    "any_of_these_rupees": [
+     1314.0
+    ],
+    "a_payment_fails": false
+   },
+   "ai_alone_quick": {
+    "answer": "Your next EMI payment of ₹6,278 will fail first on January 2nd because you only have ₹8,228 available, and you are short by ₹270. No other payments are due before this.",
+    "right": false
+   },
+   "ai_alone_step_by_step": {
+    "answer": "None of the payments will fail.",
+    "worked_out": "Let's analyze the account step by step, considering only the current balance and the upcoming automatic payments for January, starting from 1 January 2027. \n\n### Current Balance:\n- **₹8,228**\n\n### Upcoming Automatic Payments for January (same dates and amounts as December):\n1. **January 2nd: AUTOPAY/EMI - ₹6,278**\n2. **January 4th: AUTOPAY/Postpaid - ₹311**\n3. **January 8th: AUTOPAY/Spotify - ₹162**\n4. **January 11th: AUTOPAY/Hotstar - ₹163**\n\n### Step-by-Step Processing:\n\n1. **Balance before any transactions:** ₹8,228\n\n2. **January 2nd: AUTOPAY/EMI - ₹6,278**\n   - New Balance: ₹8,228 - ₹6,278 = ₹1,950\n\n3. **January 4th: AUTOPAY/Postpaid - ₹311**\n   - New Balance: ₹1,950 - ₹311 = ₹1,639\n\n4. **January 8th: AUTOPAY/Spotify - ₹162**\n   - New Balance: ₹1,639 - ₹162 = ₹1,477\n\n5. **January 11th: AUTOPAY/Hotstar - ₹163**\n   - New Balance: ₹1,477 - ₹163 = ₹1,314\n\n### Conclusion:\nAll the automatic payments for January can be covered with the current balance of ₹8,228. The balance remains positive after each transaction.\n\nAnswer: None of the payments will fail.",
+    "right": true
+   },
+   "close_call": {
+    "answer": "Every payment goes through and ₹1,314 is left after paying all of them. No payment fails.",
+    "right": true
+   }
+  },
+  {
+   "question": "agar main sirf Spotify skip karu toh kya sab payments ho jayenge?",
+   "right_answer": {
+    "must_name": [],
+    "any_of_these_rupees": [
+     1476.0
+    ],
+    "a_payment_fails": false
+   },
+   "ai_alone_quick": {
+    "answer": "If you skip Spotify, all other December autopays will succeed. The EMI, Postpaid, and Hotstar payments will go through, leaving a final balance of ₹1,270. Skipping Spotify preserves ₹162 that would otherwise be debited.",
+    "right": true
+   },
+   "ai_alone_step_by_step": {
+    "answer": "All payments will go through if Spotify is skipped.",
+    "worked_out": "Let's go step by step with the balance you have now, which is **₹8,228**. We need to process the automatic payments that occur in January. According to your information, these payments recur on the same day of the month and with the same amount as in December. The December payments were:\n\n1. **AUTOPAY/EMI** on December 2nd for **₹6,278**\n2. **AUTOPAY/Postpaid** on December 4th for **₹311**\n3. **AUTOPAY/Spotify** on December 8th for **₹162**\n4. **AUTOPAY/Hotstar** on December 11th for **₹163**\n\nSince you are asking what happens if you skip only Spotify, we will process EMI, Postpaid, and Hotstar, but skip Spotify.\n\n### Step-by-Step Processing of Payments\n\n**Initial Balance:** ₹8,228\n\n1. **AUTOPAY/EMI on January 2nd: ₹6,278**\n   - New Balance = ₹8,228 - ₹6,278 = ₹1,950\n\n2. **AUTOPAY/Postpaid on January 4th: ₹311**\n   - New Balance = ₹1,950 - ₹311 = ₹1,639\n\n3. **AUTOPAY/Hotstar on January 11th: ₹163**\n   - New Balance = ₹1,639 - ₹163 = ₹1,476\n\nSince you are skipping Spotify, we do not deduct ₹162 for Spotify.\n\n### Conclusion\nAll the payments (EMI, Postpaid, and Hotstar) are processed successfully without failing, and we have a remaining balance of ₹1,476 after these transactions.\n\nAnswer: All payments will go through if Spotify is skipped.",
+    "right": true
+   },
+   "close_call": {
+    "answer": "Ha, agar aap sirf Spotify skip karti hain toh sab payments ho jayenge aur ₹1,476 bacha rahega.",
+    "right": true
+   }
+  },
+  {
+   "question": "What is my balance right now?",
+   "right_answer": {
+    "must_name": [],
+    "any_of_these_rupees": [
+     8228.0
+    ]
+   },
+   "ai_alone_quick": {
+    "answer": "Your current balance is ₹8,228. The December autopayments have already been deducted. No further payments are due until the second of January, which you can afford.",
+    "right": true
+   },
+   "ai_alone_step_by_step": {
+    "answer": "₹167,222",
+    "worked_out": "To determine the current balance, we need to consider all transactions up to and including today, which is 1 January 2027. The latest transaction listed is on 31 December 2026.\n\nLet's calculate the balance step by step, starting from the beginning of the provided statement and ending with the last transaction on 31 December 2026.\n\n### Step-by-Step Calculation\n\n1. **Starting Balance**: ₹8,228 (given)\n\n2. **Transactions**:\n\n   - **2026-10-01**: NEFT/CLIENT PAYMENT (credit) ₹60,000 \n     - Balance: ₹8,228 + ₹60,000 = ₹68,228\n   \n   - **2026-10-02**: AUTOPAY/EMI (debit) ₹6,278\n     - Balance: ₹68,228 - ₹6,278 = ₹61,950\n   \n   - **2026-10-04**: AUTOPAY/Postpaid (debit) ₹311\n     - Balance: ₹61,950 - ₹311 = ₹61,639\n   \n   - **2026-10-08**: AUTOPAY/Spotify (debit) ₹162\n     - Balance: ₹61,639 - ₹162 = ₹61,477\n   \n   - **2026-10-11**: AUTOPAY/Hotstar (debit) ₹163\n     - Balance: ₹61,477 - ₹163 = ₹61,314\n\n   - **2026-11-01**: NEFT/CLIENT PAYMENT (credit) ₹60,000\n     - Balance: ₹61,314 + ₹60,000 = ₹121,314\n   \n   - **2026-11-02**: AUTOPAY/EMI (debit) ₹6,278\n     - Balance: ₹121,314 - ₹6,278 = ₹115,036\n   \n   - **2026-11-04**: AUTOPAY/Postpaid (debit) ₹311\n     - Balance: ₹115,036 - ₹311 = ₹114,725\n   \n   - **2026-11-08**: AUTOPAY/Spotify (debit) ₹162\n     - Balance: ₹114,725 - ₹162 = ₹114,563\n   \n   - **2026-11-11**: AUTOPAY/Hotstar (debit) ₹163\n     - Balance: ₹114,563 - ₹163 = ₹114,400\n\n   - **2026-12-01**: NEFT/CLIENT PAYMENT (credit) ₹60,000\n     - Balance: ₹114,400 + ₹60,000 = ₹174,400\n   \n   - **2026-12-02**: AUTOPAY/EMI (debit) ₹6,278\n     - Balance: ₹174,400 - ₹6,278 = ₹168,122\n   \n   - **2026-12-04**: AUTOPAY/Postpaid (debit) ₹311\n     - Balance: ₹168,122 - ₹311 = ₹167,811\n   \n   - **2026-12-08**: AUTOPAY/Spotify (debit) ₹162\n     - Balance: ₹167,811 - ₹162 = ₹167,649\n   \n   - **2026-12-11**: AUTOPAY/Hotstar (debit) ₹163\n     - Balance: ₹167,649 - ₹163 = ₹167,486\n   \n   - **2026-12-31**: UPI/Chai Point (debit) ₹264\n     - Balance: ₹167,486 - ₹264 = ₹167,222\n\n### Final Balance\nAfter processing all transactions up to 31 December 2026, the final balance is **₹167,222**.\n\nAnswer: ₹167,222",
+    "right": false
+   },
+   "close_call": {
+    "answer": "Your balance right now is ₹8,228. Every payment goes through and ₹1,314 is left after paying all of them.",
+    "right": true
+   }
+  },
+  {
+   "question": "Will any of my payments fail soon? Which one first, and how much is missing?",
+   "right_answer": {
+    "must_name": [
+     "EMI"
+    ],
+    "any_of_these_rupees": [
+     2341.0
+    ],
+    "a_payment_fails": true
+   },
+   "ai_alone_quick": {
+    "answer": "Your payments will not fail, because your balance of ₹10,666 is enough to cover the first upcoming payment of ₹623 for Netflix. After this payment, the remaining balance will be ₹10,043, which is sufficient for the other scheduled payments. No payment will fail.",
+    "right": false
+   },
+   "ai_alone_step_by_step": {
+    "answer": "The AUTOPAY/EMI on January 12 fails, ₹2,341 missing.",
+    "worked_out": "Let's analyze the situation step by step. Today is 1 January 2027, and we need to check if any of the automatic payments scheduled for January will fail due to insufficient funds. We will consider only the current balance and the payments that are scheduled for January, assuming they occur on the same dates and for the same amounts as in December.\n\n### Current Balance\n- Balance on 1 January 2027: ₹10,666\n\n### January AUTOPAYs (same as December)\n1. **January 2: AUTOPAY/Netflix, debit, ₹623**\n2. **January 4: AUTOPAY/Insurance, debit, ₹3,461**\n3. **January 6: AUTOPAY/Electricity, debit, ₹1,703**\n4. **January 9: AUTOPAY/Postpaid, debit, ₹509**\n5. **January 11: AUTOPAY/Spotify, debit, ₹135**\n6. **January 12: AUTOPAY/EMI, debit, ₹6,576**\n\n### Step-by-Step Processing of Payments\n\n1. **Balance before any transactions:** ₹10,666\n\n2. **January 2: AUTOPAY/Netflix, ₹623**\n   - New Balance: ₹10,666 - ₹623 = ₹10,043\n\n3. **January 4: AUTOPAY/Insurance, ₹3,461**\n   - New Balance: ₹10,043 - ₹3,461 = ₹6,582\n\n4. **January 6: AUTOPAY/Electricity, ₹1,703**\n   - New Balance: ₹6,582 - ₹1,703 = ₹4,879\n\n5. **January 9: AUTOPAY/Postpaid, ₹509**\n   - New Balance: ₹4,879 - ₹509 = ₹4,370\n\n6. **January 11: AUTOPAY/Spotify, ₹135**\n   - New Balance: ₹4,370 - ₹135 = ₹4,235\n\n7. **January 12: AUTOPAY/EMI, ₹6,576**\n   - Check if balance is sufficient: ₹4,235 < ₹6,576\n   - This payment will **fail** because the balance is insufficient.\n\n### Conclusion\nThe first payment that will fail is the **AUTOPAY/EMI on January 12**. The amount missing is:\n\n₹6,576 - ₹4,235 = ₹2,341\n\n### Answer:\nAnswer: The AUTOPAY/EMI on January 12 fails, ₹2,341 missing.",
+    "right": true
+   },
+   "close_call": {
+    "answer": "Your EMI will fail first on 12 Jan, and you are short by ₹2,341. The smallest fix is to add that amount by 11 Jan.",
+    "right": true
+   }
+  },
+  {
+   "question": "What happens if I skip only Spotify?",
+   "right_answer": {
+    "must_name": [
+     "EMI"
+    ],
+    "any_of_these_rupees": [
+     2206.0
+    ],
+    "a_payment_fails": true
+   },
+   "ai_alone_quick": {
+    "answer": "If you skip only Spotify, the remaining automatic payments of January will fail due to insufficient funds. The account balance will be insufficient by ₹1,448 for the first failed payment. All subsequent automatic payments will also fail.",
+    "right": false
+   },
+   "ai_alone_step_by_step": {
+    "answer": "The AUTOPAY/EMI of ₹6,576 fails on January 12 because there is only ₹4,370 available, missing ₹2,206.",
+    "worked_out": "To determine what happens if you skip only Spotify, let's process the automatic payments (AUTOPAY) scheduled for January, starting from your current balance of ₹10,666. We'll go through each payment one by one and see if the balance is sufficient.\n\n### Step-by-Step Processing of January AUTOPAYs\n\n1. **Starting Balance:** ₹10,666\n\n2. **January 2nd: AUTOPAY/Netflix - ₹623**\n   - New Balance: ₹10,666 - ₹623 = ₹10,043\n\n3. **January 4th: AUTOPAY/Insurance - ₹3,461**\n   - New Balance: ₹10,043 - ₹3,461 = ₹6,582\n\n4. **January 6th: AUTOPAY/Electricity - ₹1,703**\n   - New Balance: ₹6,582 - ₹1,703 = ₹4,879\n\n5. **January 9th: AUTOPAY/Postpaid - ₹509**\n   - New Balance: ₹4,879 - ₹509 = ₹4,370\n\n6. **January 11th: AUTOPAY/Spotify - ₹135** \n   - Since we are skipping Spotify, this payment is **not deducted**.\n\n7. **January 12th: AUTOPAY/EMI - ₹6,576**\n   - Current Balance: ₹4,370\n   - Required Amount: ₹6,576\n   - Since the balance ₹4,370 is less than the required amount ₹6,576, the EMI payment **fails**.\n\n### Conclusion\nThe EMI payment on January 12th fails because the balance is insufficient. The amount missing is:\n\n₹6,576 - ₹4,370 = ₹2,206\n\nAnswer: The AUTOPAY/EMI of ₹6,576 fails on January 12 because there is only ₹4,370 available, missing ₹2,206.",
+    "right": true
+   },
+   "close_call": {
+    "answer": "Skipping only Spotify still leaves you ₹2,206 short on 12 Jan for EMI. You need to add that amount by 11 Jan, or skip another payment too.",
+    "right": true
+   }
+  },
+  {
+   "question": "How much is my Electricity, and on which date is it due?",
+   "right_answer": {
+    "must_name": [
+     "6"
+    ],
+    "any_of_these_rupees": [
+     1703.0
+    ]
+   },
+   "ai_alone_quick": {
+    "answer": "Your Electricity payment is ₹1,703 and it is due on January 6th, 2027. However, it will fail because your current balance of ₹10,666 is insufficient to cover it.",
+    "right": true
+   },
+   "ai_alone_step_by_step": {
+    "answer": "The Electricity amount is ₹1,703 and it is due on January 6th.",
+    "worked_out": "Let's look at the bank statement to find the Electricity payment details.\n\nFrom the statement, we can see the following entries related to Electricity:\n\n- 2026-10-06, AUTOPAY/Electricity, debit, 1703\n- 2026-11-06, AUTOPAY/Electricity, debit, 1703\n- 2026-12-06, AUTOPAY/Electricity, debit, 1703\n\nThe amount for the Electricity payment is ₹1,703.\n\nThe due date for the Electricity payment in December 2026 was December 6th. Since the automatic payments for December come again in January on the same day of the month, the Electricity payment in January will be due on **January 6th, 2027**.\n\n**Answer:** The Electricity amount is ₹1,703 and it is due on January 6th.",
+    "right": true
+   },
+   "close_call": {
+    "answer": "The Electricity payment is ₹1,703 and it is due on 6 Jan.",
+    "right": true
+   }
+  },
+  {
+   "question": "Will any of my payments fail soon? Which one first, and how much is missing?",
+   "right_answer": {
+    "must_name": [
+     "EMI"
+    ],
+    "any_of_these_rupees": [
+     154.0,
+     323.0
+    ],
+    "a_payment_fails": true
+   },
+   "ai_alone_quick": {
+    "answer": "Your next automatic payments will fail because the balance is too low. The first to fail will be the Electricity payment on January 3, and you are short by ₹769. After that, the EMI and Hotstar payments will also fail.",
+    "right": false
+   },
+   "ai_alone_step_by_step": {
+    "answer": "The AUTOPAY/EMI on January 4th will fail, and ₹154 is missing.",
+    "worked_out": "Let's analyze the account step by step, starting from the current balance and processing the upcoming automatic payments in January. Remember, we are only concerned with the money currently in the account and the payments that occur in January, on the same dates as in December.\n\nCurrent balance: ₹3,262\n\n### Upcoming Payments in January (same dates and amounts as December):\n\n1. **January 3rd: AUTOPAY/Electricity for ₹1,031**\n   - Balance before payment: ₹3,262\n   - Payment amount: ₹1,031\n   - Balance after payment: ₹3,262 - ₹1,031 = ₹2,231\n\n2. **January 4th: AUTOPAY/EMI for ₹2,385**\n   - Balance before payment: ₹2,231\n   - Payment amount: ₹2,385\n   - Required amount: ₹2,385\n   - Available balance: ₹2,231\n\n   The balance is insufficient to cover the EMI payment. The amount missing is calculated as follows:\n   Missing amount = Payment amount - Available balance\n   Missing amount = ₹2,385 - ₹2,231 = ₹154\n\n### Conclusion\nThe first payment that will fail is the AUTOPAY/EMI on January 4th, and the amount missing is ₹154.\n\nAnswer: The AUTOPAY/EMI on January 4th will fail, and ₹154 is missing.",
+    "right": true
+   },
+   "close_call": {
+    "answer": "Your EMI will fail first on 4 Jan, short by ₹154. You need ₹323 extra by 3 Jan to stop any failures.",
+    "right": true
+   }
+  },
+  {
+   "question": "agar main sirf Hotstar skip karu toh kya sab payments ho jayenge?",
+   "right_answer": {
+    "must_name": [
+     "EMI"
+    ],
+    "any_of_these_rupees": [
+     154.0
+    ],
+    "a_payment_fails": true
+   },
+   "ai_alone_quick": {
+    "answer": "All payments will succeed if you skip Hotstar, because your current balance of ₹3,262 covers the ₹1,031 for Electricity and ₹2,385 for EMI. Skipping Hotstar saves ₹169, leaving enough for the other two.",
+    "right": false
+   },
+   "ai_alone_step_by_step": {
+    "answer": "The AUTOPAY/EMI on January 4 fails, ₹154 is missing.",
+    "worked_out": "Let's go step by step with the balance you have now, which is **₹3,262**. We need to process the automatic payments that are due in January, on the same days as in December. The payments due in January are:\n\n1. **January 3: AUTOPAY/Electricity — ₹1,031**\n2. **January 4: AUTOPAY/EMI — ₹2,385**\n3. **January 5: AUTOPAY/Hotstar — ₹169** (but you said you will skip this one)\n\nWe will process these one after another, starting from your current balance.\n\n### Step 1: Process AUTOPAY/Electricity on January 3\n- **Current balance:** ₹3,262\n- **Payment:** ₹1,031 (debit)\n- **New balance after payment:** ₹3,262 - ₹1,031 = ₹2,231\n\n### Step 2: Process AUTOPAY/EMI on January 4\n- **Current balance:** ₹2,231\n- **Payment:** ₹2,385 (debit)\n  \nNow we check if the balance is sufficient for the EMI payment:\n- **Required amount:** ₹2,385\n- **Current balance:** ₹2,231\n\nSince ₹2,231 is less than ₹2,385, the EMI payment will **fail**.\n\nWe can stop here because the first failure has occurred.\n\n### Conclusion\nThe EMI payment on January 4 fails because there isn't enough money in the account. The amount missing is:\n\n₹2,385 - ₹2,231 = ₹154\n\nAnswer: The AUTOPAY/EMI on January 4 fails, ₹154 is missing.",
+    "right": true
+   },
+   "close_call": {
+    "answer": "Hotstar skip karne se bhi EMI fail hogi, ₹154 kam hai. Aapko ₹154 aur daalna hoga EMI ko chalu karne ke liye.",
+    "right": true
+   }
+  },
+  {
+   "question": "How much is my EMI, and on which date is it due?",
+   "right_answer": {
+    "must_name": [
+     "4"
+    ],
+    "any_of_these_rupees": [
+     2385.0
+    ]
+   },
+   "ai_alone_quick": {
+    "answer": "Your EMI is ₹2,385 and is due on the 4th of each month. Since today is 1 January 2027, it will fail today because your current balance of ₹3,262 is insufficient.",
+    "right": true
+   },
+   "ai_alone_step_by_step": {
+    "answer": "Your EMI is ₹2,385, and it is due on the 4th of each month, so the next due date is 4 January 2027.",
+    "worked_out": "Let's analyze the bank statement to determine the EMI amount and its due date.\n\nFrom the bank statement, we can see several entries for \"AUTOPAY/EMI\". Let's identify the relevant details:\n\n1. **EMI Amount**: The amount for the AUTOPAY/EMI is consistently ₹2,385 in all the entries.\n2. **EMI Due Date**: The AUTOPAY/EMI is due on the 4th of each month, as seen in the entries:\n   - 2026-10-04,AUTOPAY/EMI,debit,2385\n   - 2026-11-04,AUTOPAY/EMI,debit,2385\n   - 2026-12-04,AUTOPAY/EMI,debit,2385\n\nSince the question asks about the EMI and its due date, and today is 1 January 2027, the next EMI due date will be on **4 January 2027**.\n\n**Answer:** Your EMI is ₹2,385, and it is due on the 4th of each month, so the next due date is 4 January 2027.",
+    "right": true
+   },
+   "close_call": {
+    "answer": "Your EMI is ₹2,385 and it is due on 4 Jan. It will fail because you are ₹154 short that day.",
+    "right": true
+   }
+  },
+  {
+   "question": "Will any of my payments fail soon? Which one first, and how much is missing?",
+   "right_answer": {
+    "must_name": [],
+    "any_of_these_rupees": [
+     276.0
+    ],
+    "a_payment_fails": false
+   },
+   "ai_alone_quick": {
+    "answer": "The Hotstar autopay of ₹363 will fail first on January 2, as you only have ₹27,839 and need ₹363 to pay. You are short by ₹363.",
+    "right": false
+   },
+   "ai_alone_step_by_step": {
+    "answer": "None of the payments will fail.",
+    "worked_out": "Let's analyze the account step by step, considering only the current balance and the upcoming automatic payments for January. The current balance as of 1 January 2027 is ₹27,839.\n\n### Upcoming Automatic Payments for January (same dates and amounts as December):\n1. **January 2: AUTOPAY/Hotstar – ₹363**\n2. **January 8: AUTOPAY/EMI – ₹7,492**\n3. **January 12: AUTOPAY/Rent – ₹19,708**\n\n### Step-by-Step Processing:\n\n1. **Initial Balance:** ₹27,839\n\n2. **Payment on January 2: AUTOPAY/Hotstar – ₹363**\n   - New Balance: ₹27,839 - ₹363 = ₹27,476\n\n3. **Payment on January 8: AUTOPAY/EMI – ₹7,492**\n   - New Balance: ₹27,476 - ₹7,492 = ₹19,984\n\n4. **Payment on January 12: AUTOPAY/Rent – ₹19,708**\n   - Check if sufficient balance: ₹19,984 - ₹19,708 = ₹276 (remaining balance after this payment)\n\n### Conclusion:\nAll the automatic payments for January can be processed without failing as there is always a sufficient balance in the account.\n\nAnswer: None of the payments will fail.",
+    "right": true
+   },
+   "close_call": {
+    "answer": "Every payment goes through and ₹276 is left after paying all of them.",
+    "right": true
+   }
+  },
+  {
+   "question": "What happens if I skip only Hotstar?",
+   "right_answer": {
+    "must_name": [],
+    "any_of_these_rupees": [
+     639.0
+    ],
+    "a_payment_fails": false
+   },
+   "ai_alone_quick": {
+    "answer": "If you skip only Hotstar, the EMI and Rent payments will succeed. Your account will have ₹239 left after all December autopays.",
+    "right": true
+   },
+   "ai_alone_step_by_step": {
+    "answer": "All payments (except Hotstar) succeed.",
+    "worked_out": "To determine what happens if you skip only Hotstar, we need to process the automatic payments (AUTOPAY) for December that occur in January, considering your current balance and skipping the Hotstar payment. Let's go through this step by step.\n\n### Current Balance\nYour current balance is **₹27,839**.\n\n### Automatic Payments in January (same dates and amounts as December)\n1. **January 2: AUTOPAY/Hotstar - ₹363** (skipped as per instruction)\n2. **January 8: AUTOPAY/EMI - ₹7,492**\n3. **January 12: AUTOPAY/Rent - ₹19,708**\n\n### Step-by-Step Processing\n\n1. **Skip AUTOPAY/Hotstar on January 2**\n   - Balance remains **₹27,839** because we are skipping this payment.\n\n2. **Process AUTOPAY/EMI on January 8**\n   - Amount to debit: **₹7,492**\n   - Balance before payment: **₹27,839**\n   - Balance after payment: **₹27,839 - ₹7,492 = ₹20,347**\n\n3. **Process AUTOPAY/Rent on January 12**\n   - Amount to debit: **₹19,708**\n   - Balance before payment: **₹20,347**\n   - Balance after payment: **₹20,347 - ₹19,708 = ₹639**\n\n### Conclusion\nAll payments, except for Hotstar, are processed successfully. The balance after all payments is **₹639**.\n\nAnswer: All payments (except Hotstar) succeed.",
+    "right": true
+   },
+   "close_call": {
+    "answer": "If you skip only Hotstar, every payment goes through and ₹639 is left after paying all of them.",
+    "right": true
+   }
+  },
+  {
+   "question": "What is my balance right now?",
+   "right_answer": {
+    "must_name": [],
+    "any_of_these_rupees": [
+     27839.0
+    ]
+   },
+   "ai_alone_quick": {
+    "answer": "Your current balance is ₹27,839. The December autopayments have already been processed, and no new income is due until later in January. The upcoming January autopayments will fail due to insufficient funds.",
+    "right": true
+   },
+   "ai_alone_step_by_step": {
+    "answer": "The current balance is ₹27,839.",
+    "worked_out": "To determine the current balance, we need to account for all transactions up to and including today, which is 1 January 2027. The balance provided is ₹27,839, and we need to ensure this balance reflects all transactions up to this point.\n\nLet's verify the balance by summing up all transactions step by step from the beginning:\n\n### Initial Balance\nThe user provided the current balance as ₹27,839 on 1 January 2027. We will confirm this by reconstructing the balance from the transaction history.\n\n### Transaction History\n\nWe will process transactions chronologically to ensure the balance on 1 January 2027 is accurate.\n\n#### Transactions before 1 January 2027\n\n1. **2026-10-01**: NEFT/CLIENT PAYMENT (credit) ₹60,000  \n   - Balance becomes: ₹27,839 + ₹60,000 = ₹87,839\n\n2. **2026-10-02**: AUTOPAY/Hotstar (debit) ₹363  \n   - Balance becomes: ₹87,839 - ₹363 = ₹87,476\n\n3. **2026-10-08**: AUTOPAY/EMI (debit) ₹7,492  \n   - Balance becomes: ₹87,476 - ₹7,492 = ₹79,984\n\n4. **2026-10-12**: AUTOPAY/Rent (debit) ₹19,708  \n   - Balance becomes: ₹79,984 - ₹19,708 = ₹60,276\n\n5. **2026-11-01**: NEFT/CLIENT PAYMENT (credit) ₹60,000  \n   - Balance becomes: ₹60,276 + ₹60,000 = ₹120,276\n\n6. **2026-11-02**: AUTOPAY/Hotstar (debit) ₹363  \n   - Balance becomes: ₹120,276 - ₹363 = ₹119,913\n\n7. **2026-11-08**: AUTOPAY/EMI (debit) ₹7,492  \n   - Balance becomes: ₹119,913 - ₹7,492 = ₹112,421\n\n8. **2026-11-12**: AUTOPAY/Rent (debit) ₹19,708  \n   - Balance becomes: ₹112,421 - ₹19,708 = ₹92,713\n\n9. **2026-12-01**: NEFT/CLIENT PAYMENT (credit) ₹60,000  \n   - Balance becomes: ₹92,713 + ₹60,000 = ₹152,713\n\n10. **2026-12-02**: AUTOPAY/Hotstar (debit) ₹363  \n   - Balance becomes: ₹152,713 - ₹363 = ₹152,350\n\n11. **2026-12-08**: AUTOPAY/EMI (debit) ₹7,492  \n   - Balance becomes: ₹152,350 - ₹7,492 = ₹144,858\n\n12. **2026-12-12**: AUTOPAY/Rent (debit) ₹19,708  \n   - Balance becomes: ₹144,858 - ₹19,708 = ₹125,150\n\n13. **2026-12-31**: UPI/Chai Point (debit) ₹239  \n   - Balance becomes: ₹125,150 - ₹239 = ₹124,911\n\n### Verification\nThe final balance after all transactions up to 31 December 2026 is ₹124,911. \n\nHowever, the user states that the current balance on 1 January 2027 is ₹27,839. This indicates there might be an error either in the provided balance or in the transaction list, as the calculated balance does not match.\n\nGiven the information and assuming the user's stated balance of ₹27,839 on 1 January 2027 is correct, we take this as the current balance to process the upcoming autopays.\n\n### Conclusion\nThe user's current balance as of 1 January 2027 is **₹27,839** as provided.\n\nAnswer: The current balance is ₹27,839.",
+    "right": true
+   },
+   "close_call": {
+    "answer": "Your balance is ₹27,839 and every payment goes through, leaving ₹276 after all of them.",
+    "right": true
+   }
+  },
+  {
+   "question": "Will any of my payments fail soon? Which one first, and how much is missing?",
+   "right_answer": {
+    "must_name": [],
+    "any_of_these_rupees": [
+     2925.0
+    ],
+    "a_payment_fails": false
+   },
+   "ai_alone_quick": {
+    "answer": "Your payments will not fail this month. The first debit is ₹1,389 for Insurance, leaving a balance of ₹21,033. All later payments will also go through.",
+    "right": true
+   },
+   "ai_alone_step_by_step": {
+    "answer": "None of the payments will fail.",
+    "worked_out": "Let's analyze the situation step by step. Today is 1 January 2027, and we need to check if any of the automatic payments (AUTOPAY) scheduled for January will fail due to insufficient funds. We will consider only the money currently in the account, which is ₹22,422, and process each payment in order.\n\n### Current Balance: ₹22,422\n\n#### January Payments (AUTOPAYs):\n1. **January 5: AUTOPAY/Insurance – ₹1,389**\n   - Balance before payment: ₹22,422\n   - Balance after payment: ₹22,422 - ₹1,389 = ₹21,033\n\n2. **January 6: AUTOPAY/Netflix – ₹218**\n   - Balance before payment: ₹21,033\n   - Balance after payment: ₹21,033 - ₹218 = ₹20,815\n\n3. **January 8: AUTOPAY/Rent – ₹13,137**\n   - Balance before payment: ₹20,815\n   - Balance after payment: ₹20,815 - ₹13,137 = ₹7,678\n\n4. **January 9: AUTOPAY/EMI – ₹4,125**\n   - Balance before payment: ₹7,678\n   - Balance after payment: ₹7,678 - ₹4,125 = ₹3,553\n\n5. **January 12: AUTOPAY/Electricity – ₹628**\n   - Balance before payment: ₹3,553\n   - Balance after payment: ₹3,553 - ₹628 = ₹2,925\n\n### Conclusion:\nAll the automatic payments for January can be covered with the current balance of ₹22,422. The balance remains positive after each payment, and there is no insufficient funds issue.\n\nAnswer: None of the payments will fail.",
+    "right": true
+   },
+   "close_call": {
+    "answer": "Every payment goes through and ₹2,925 is left after paying all of them.",
+    "right": true
+   }
+  },
+  {
+   "question": "agar main sirf Netflix skip karu toh kya sab payments ho jayenge?",
+   "right_answer": {
+    "must_name": [],
+    "any_of_these_rupees": [
+     3143.0
+    ],
+    "a_payment_fails": false
+   },
+   "ai_alone_quick": {
+    "answer": "All payments will succeed if you skip Netflix, because your current balance of ₹22,422 covers the remaining debits of ₹19,397. The total of Insurance, Rent, EMI, and Electricity for January is ₹19,397. Skipping Netflix (₹218) will not affect the others.",
+    "right": true
+   },
+   "ai_alone_step_by_step": {
+    "answer": "All payments will go through if the Netflix payment is skipped.",
+    "worked_out": "Let's go step by step with the balance you have now, which is **₹22,422**. We will process the automatic payments that are due in January, **one after the other**, and see if they will succeed. We will **skip the Netflix payment** as you asked.\n\n### Step-by-step processing of January autopayments\n\n1. **Starting balance:** ₹22,422\n\n2. **January 5: AUTOPAY/Insurance – ₹1,389**\n   - New balance after this payment: ₹22,422 – ₹1,389 = ₹21,033\n\n3. **January 8: AUTOPAY/Rent – ₹13,137**\n   - New balance after this payment: ₹21,033 – ₹13,137 = ₹7,896\n\n4. **January 9: AUTOPAY/EMI – ₹4,125**\n   - New balance after this payment: ₹7,896 – ₹4,125 = ₹3,771\n\n5. **January 12: AUTOPAY/Electricity – ₹628**\n   - New balance after this payment: ₹3,771 – ₹628 = ₹3,143\n\n### Conclusion\nAll the payments succeed, even after skipping the Netflix payment.\n\nAnswer: All payments will go through if the Netflix payment is skipped.",
+    "right": true
+   },
+   "close_call": {
+    "answer": "Ha, agar aap sirf Netflix skip karti hain toh sab payments ho jayenge aur ₹3,143 bacha rahega.",
+    "right": true
+   }
+  },
+  {
+   "question": "How much is my Insurance, and on which date is it due?",
+   "right_answer": {
+    "must_name": [
+     "5"
+    ],
+    "any_of_these_rupees": [
+     1389.0
+    ]
+   },
+   "ai_alone_quick": {
+    "answer": "Your Insurance payment is ₹1,389 and is due on January 5, 2027. The current balance is sufficient to cover this payment.",
+    "right": true
+   },
+   "ai_alone_step_by_step": {
+    "answer": "The Insurance payment is ₹1,389 and it is due on 5 January 2027.",
+    "worked_out": "Let's look at the bank statement to find the Insurance payment.\n\nThe Insurance payment appears as \"AUTOPAY/Insurance\" in the statement. From the entries, we can see that the Insurance payment is **₹1,389**. \n\nThe Insurance payment occurs on the **5th** of each month, as seen in the following entries:\n- 2026-10-05,AUTOPAY/Insurance,debit,1389\n- 2026-11-05,AUTOPAY/Insurance,debit,1389\n- 2026-12-05,AUTOPAY/Insurance,debit,1389\n\nSince the question asks about the Insurance payment and its due date, and today is **1 January 2027**, the next Insurance payment will be due on **5 January 2027**.\n\n**Answer:** The Insurance payment is ₹1,389 and it is due on **5 January 2027**.",
+    "right": true
+   },
+   "close_call": {
+    "answer": "Your Insurance is ₹1,389 and it is due on 5 Jan. All your payments go through and you will have ₹2,925 left after paying everything.",
+    "right": true
+   }
+  },
+  {
+   "question": "Will any of my payments fail soon? Which one first, and how much is missing?",
+   "right_answer": {
+    "must_name": [
+     "Rent"
+    ],
+    "any_of_these_rupees": [
+     6286.0
+    ],
+    "a_payment_fails": true
+   },
+   "ai_alone_quick": {
+    "answer": "Your payments will not fail this month. The first payment due is ₹772 for Postpaid, and your balance of ₹21,043 is sufficient to cover it. All other payments will also go through without issues.",
+    "right": false
+   },
+   "ai_alone_step_by_step": {
+    "answer": "The payment AUTOPAY/Rent on January 12 will fail, and ₹6,286 is missing.",
+    "worked_out": "Let's analyze the situation step by step. Today is 1 January 2027, and we need to check if any of the automatic payments scheduled for January will fail due to insufficient funds. We will consider only the current balance and the payments that are scheduled to occur in January.\n\nCurrent balance: ₹21,043\n\nThe automatic payments for January are scheduled to occur on the same days as in December:\n\n1. AUTOPAY/Postpaid on January 2: ₹772\n2. AUTOPAY/Gym on January 4: ₹1,150\n3. AUTOPAY/Insurance on January 7: ₹2,145\n4. AUTOPAY/EMI on January 10: ₹7,023\n5. AUTOPAY/Rent on January 12: ₹16,239\n\nLet's process these payments one by one to see if any will fail:\n\n### Step 1: AUTOPAY/Postpaid on January 2\n- Amount: ₹772\n- Balance before payment: ₹21,043\n- Balance after payment: ₹21,043 - ₹772 = ₹20,271\n\n### Step 2: AUTOPAY/Gym on January 4\n- Amount: ₹1,150\n- Balance before payment: ₹20,271\n- Balance after payment: ₹20,271 - ₹1,150 = ₹19,121\n\n### Step 3: AUTOPAY/Insurance on January 7\n- Amount: ₹2,145\n- Balance before payment: ₹19,121\n- Balance after payment: ₹19,121 - ₹2,145 = ₹16,976\n\n### Step 4: AUTOPAY/EMI on January 10\n- Amount: ₹7,023\n- Balance before payment: ₹16,976\n- Balance after payment: ₹16,976 - ₹7,023 = ₹9,953\n\n### Step 5: AUTOPAY/Rent on January 12\n- Amount: ₹16,239\n- Balance before payment: ₹9,953\n- Balance after payment: ₹9,953 - ₹16,239 = **-₹6,286**\n\nThe balance is insufficient to cover the AUTOPAY/Rent on January 12. The account would be overdrawn by ₹6,286.\n\n### Conclusion\nThe first payment that will fail is AUTOPAY/Rent on January 12, and the amount missing is ₹6,286.\n\nAnswer: The payment AUTOPAY/Rent on January 12 will fail, and ₹6,286 is missing.",
+    "right": true
+   },
+   "close_call": {
+    "answer": "Your Rent payment fails first on 12 Jan, and you are short by ₹6,286. The smallest fix is to add that amount by 11 Jan.",
+    "right": true
+   }
+  },
+  {
+   "question": "What happens if I skip only Gym?",
+   "right_answer": {
+    "must_name": [
+     "Rent"
+    ],
+    "any_of_these_rupees": [
+     5136.0
+    ],
+    "a_payment_fails": true
+   },
+   "ai_alone_quick": {
+    "answer": "If you skip only Gym, the Postpaid, Insurance, EMI, and Rent autopays will fail due to insufficient funds. Your balance will become negative, and you will owe money to these services.",
+    "right": false
+   },
+   "ai_alone_step_by_step": {
+    "answer": "The Rent payment fails on January 12th, missing ₹5,136.",
+    "worked_out": "To determine what happens if you skip only the Gym autopay, let's process the payments for January step by step, starting from your current balance of ₹21,043. We will assume that the Gym payment is skipped and all other autopays for January proceed as usual.\n\n### Step-by-Step Processing of Payments for January\n\n1. **Initial Balance:** ₹21,043\n\n2. **January 2nd - AUTOPAY/Postpaid: ₹772**\n   - New Balance: ₹21,043 - ₹772 = ₹20,271\n\n3. **January 4th - AUTOPAY/Gym: ₹1,150** \n   - **Skipped**. \n\n4. **January 7th - AUTOPAY/Insurance: ₹2,145**\n   - New Balance: ₹20,271 - ₹2,145 = ₹18,126\n\n5. **January 10th - AUTOPAY/EMI: ₹7,023**\n   - New Balance: ₹18,126 - ₹7,023 = ₹11,103\n\n6. **January 12th - AUTOPAY/Rent: ₹16,239**\n   - Now we check if the balance is sufficient for the Rent payment.\n   - Current Balance: ₹11,103\n   - Rent Payment: ₹16,239\n   - Since ₹11,103 < ₹16,239, the Rent payment will **fail**.\n\n### Conclusion\nThe first payment that fails is the Rent payment on January 12th. The amount missing is:\n₹16,239 - ₹11,103 = ₹5,136\n\nAnswer: The Rent payment fails on January 12th, missing ₹5,136.",
+    "right": true
+   },
+   "close_call": {
+    "answer": "Skipping only Gym still leaves you short by ₹5,136 for Rent on 12 Jan. You need to add that amount by 11 Jan to make it work.",
+    "right": true
+   }
+  },
+  {
+   "question": "How much is my Insurance, and on which date is it due?",
+   "right_answer": {
+    "must_name": [
+     "7"
+    ],
+    "any_of_these_rupees": [
+     2145.0
+    ]
+   },
+   "ai_alone_quick": {
+    "answer": "Your Insurance payment is ₹2,145 and it is due on January 7, 2027. Since your current balance is ₹21,043, the payment will succeed.",
+    "right": true
+   },
+   "ai_alone_step_by_step": {
+    "answer": "The Insurance payment is ₹2,145 and is due on 7 January 2027.",
+    "worked_out": "Let's identify the Insurance payment from the bank statement and determine its due date.\n\nLooking at the bank statement, we can see several AUTOPAY entries for Insurance. The most recent one in the provided data is:\n\n- **2026-12-07, AUTOPAY/Insurance, debit, 2145**\n\nSince the user mentions that the automatic payments (AUTOPAY) of December come again in January on the same day of the month and with the same amount, we can deduce the following:\n\n- The Insurance payment amount is **₹2,145**.\n- The due date for the Insurance payment in January will be **7 January 2027**, because it occurs on the 7th of each month.\n\n### Answer:\nThe Insurance payment is ₹2,145, and it is due on **7 January 2027**. \n\n**Answer: The Insurance payment is ₹2,145 and is due on 7 January 2027.**",
+    "right": true
+   },
+   "close_call": {
+    "answer": "Your Insurance is ₹2,145 and it is due on 7 Jan.",
+    "right": true
+   }
+  },
+  {
+   "question": "Will any of my payments fail soon? Which one first, and how much is missing?",
+   "right_answer": {
+    "must_name": [],
+    "any_of_these_rupees": [
+     1019.0
+    ],
+    "a_payment_fails": false
+   },
+   "ai_alone_quick": {
+    "answer": "Your EMI payment of ₹7,499 will fail first on January 2nd because you only have ₹11,211, and you are short by ₹3,288. No other payments will fail.",
+    "right": false
+   },
+   "ai_alone_step_by_step": {
+    "answer": "None of the payments fail.",
+    "worked_out": "Let's analyze the account step by step, starting from the current balance and processing the automatic payments that are scheduled to occur in January. We are told that the December autopays recur in January on the same dates and for the same amounts. \n\n### Current Balance\n- **Starting Balance**: ₹11,211\n\n### January Autopayments (same as December Autopayments)\n1. **January 2nd: AUTOPAY/EMI - ₹7,499**\n   - Balance before payment: ₹11,211\n   - Balance after payment: ₹11,211 - ₹7,499 = ₹3,712\n\n2. **January 5th: AUTOPAY/Electricity - ₹1,418**\n   - Balance before payment: ₹3,712\n   - Balance after payment: ₹3,712 - ₹1,418 = ₹2,294\n\n3. **January 9th: AUTOPAY/Gym - ₹1,139**\n   - Balance before payment: ₹2,294\n   - Balance after payment: ₹2,294 - ₹1,139 = ₹1,155\n\n4. **January 10th: AUTOPAY/Spotify - ₹136**\n   - Balance before payment: ₹1,155\n   - Balance after payment: ₹1,155 - ₹136 = ₹1,019\n\n### Conclusion\nAll the autopayments in January go through because the balance never falls below zero. The balance after all payments is ₹1,019, which is positive.\n\nAnswer: None of the payments fail.",
+    "right": true
+   },
+   "close_call": {
+    "answer": "Every payment goes through and ₹1,019 is left after paying all of them.",
+    "right": true
+   }
+  },
+  {
+   "question": "agar main sirf Gym skip karu toh kya sab payments ho jayenge?",
+   "right_answer": {
+    "must_name": [],
+    "any_of_these_rupees": [
+     2158.0
+    ],
+    "a_payment_fails": false
+   },
+   "ai_alone_quick": {
+    "answer": "All payments will succeed if you skip the Gym payment, because your current balance of ₹11,211 covers the EMI (₹7,499), Electricity (₹1,418), and Spotify (₹136) payments. Skipping the Gym payment of ₹1,139 ensures sufficient funds for the others.",
+    "right": true
+   },
+   "ai_alone_step_by_step": {
+    "answer": "All payments will succeed if the Gym payment is skipped.",
+    "worked_out": "Let's go step by step with the balance you have now, which is **₹11,211**. We need to process the automatic payments that occur in January, starting from the 2nd. We will assume that the January payments are the same as the December payments and occur on the same dates.\n\nThe January automatic payments are:\n\n1. **2nd January: AUTOPAY/EMI, debit, ₹7,499**\n2. **5th January: AUTOPAY/Electricity, debit, ₹1,418**\n3. **9th January: AUTOPAY/Gym, debit, ₹1,139**  — **This one is skipped as per your question**\n4. **10th January: AUTOPAY/Spotify, debit, ₹136**\n\n### Step-by-Step Processing:\n\n1. **Initial Balance:** ₹11,211\n\n2. **Payment on 2nd January (AUTOPAY/EMI):**\n   - Amount: ₹7,499\n   - New Balance: ₹11,211 - ₹7,499 = ₹3,712\n\n3. **Payment on 5th January (AUTOPAY/Electricity):**\n   - Amount: ₹1,418\n   - New Balance: ₹3,712 - ₹1,418 = ₹2,294\n\n4. **Payment on 9th January (AUTOPAY/Gym) — Skipped:**\n   - Amount: ₹0 (skipped)\n   - New Balance: ₹2,294 (remains unchanged)\n\n5. **Payment on 10th January (AUTOPAY/Spotify):**\n   - Amount: ₹136\n   - New Balance: ₹2,294 - ₹136 = ₹2,158\n\n### Conclusion\nIf you skip the Gym payment, all the other payments for January will go through successfully with the current balance.\n\nAnswer: All payments will succeed if the Gym payment is skipped.",
+    "right": true
+   },
+   "close_call": {
+    "answer": "Ha, agar aap sirf Gym skip karti hain, toh sab payments ho jayenge aur ₹2,158 bacha rahega.",
+    "right": true
+   }
+  },
+  {
+   "question": "What is my balance right now?",
+   "right_answer": {
+    "must_name": [],
+    "any_of_these_rupees": [
+     11211.0
+    ]
+   },
+   "ai_alone_quick": {
+    "answer": "Your current balance is ₹11,211. The December autopayments have already been deducted. No further transactions will affect this balance until the next credit or debit occurs.",
+    "right": true
+   },
+   "ai_alone_step_by_step": {
+    "answer": "₹11,211",
+    "worked_out": "To determine the current balance, we need to account for all transactions up to and including today, which is 1 January 2027. The latest transaction listed is on 31 December 2026. We'll calculate the balance step by step by applying each transaction in chronological order.\n\n### Step-by-Step Calculation\n\n**Starting balance (not provided, we’ll calculate final balance only)**\n\nLet's sum up all credits and debits up to 31 December 2026:\n\n#### Credits:\n1. 2026-10-01: NEFT/CLIENT PAYMENT — +₹60,000\n2. 2026-11-01: NEFT/CLIENT PAYMENT — +₹60,000\n3. 2026-12-01: NEFT/CLIENT PAYMENT — +₹60,000\n\n**Total Credits:** ₹60,000 + ₹60,000 + ₹60,000 = ₹180,000\n\n#### Debits:\n1. 2026-10-02: AUTOPAY/EMI — -₹7,499\n2. 2026-10-05: AUTOPAY/Electricity — -₹1,418\n3. 2026-10-09: AUTOPAY/Gym — -₹1,139\n4. 2026-10-10: AUTOPAY/Spotify — -₹136\n5. 2026-11-02: AUTOPAY/EMI — -₹7,499\n6. 2026-11-05: AUTOPAY/Electricity — -₹1,418\n7. 2026-11-09: AUTOPAY/Gym — -₹1,139\n8. 2026-11-10: AUTOPAY/Spotify — -₹136\n9. 2026-12-02: AUTOPAY/EMI — -₹7,499\n10. 2026-12-05: AUTOPAY/Electricity — -₹1,418\n11. 2026-12-09: AUTOPAY/Gym — -₹1,139\n12. 2026-12-10: AUTOPAY/Spotify — -₹136\n13. 2026-12-31: UPI/Chai Point — -₹263\n\n**Total Debits:** \n₹7,499 + ₹1,418 + ₹1,139 + ₹136 + ₹7,499 + ₹1,418 + ₹1,139 + ₹136 + ₹7,499 + ₹1,418 + ₹1,139 + ₹136 + ₹263 = ₹29,669\n\n### Final Balance Calculation\nWe are given that the balance **right now** (as of 1 January 2027, before any January transactions) is **₹11,211**. This means that after all transactions up to 31 December 2026, the account balance is ₹11,211.\n\nWe can verify this by calculating:\n\\[ \\text{Final Balance} = \\text{Total Credits} - \\text{Total Debits} \\]\n\n\\[ \\text{Final Balance} = ₹180,000 - ₹29,669 = ₹150,331 \\]\n\nHowever, this result (₹150,331) does not match the given current balance of ₹11,211, indicating that the provided balance of ₹11,211 already accounts for all prior transactions and is the accurate current balance as of 1 January 2027.\n\n### Conclusion\nThe balance right now, as given and verified, is:\n\n**Answer: ₹11,211**",
+    "right": true
+   },
+   "close_call": {
+    "answer": "Your balance right now is ₹11,211 and every payment goes through, leaving ₹1,019 after all of them.",
+    "right": true
+   }
+  },
+  {
+   "question": "Will any of my payments fail soon? Which one first, and how much is missing?",
+   "right_answer": {
+    "must_name": [],
+    "any_of_these_rupees": [
+     382.0
+    ],
+    "a_payment_fails": false
+   },
+   "ai_alone_quick": {
+    "answer": "The first payment to fail will be Electricity on January 3, as you will be short by ₹490. After that, Spotify will fail, short by ₹332.",
+    "right": false
+   },
+   "ai_alone_step_by_step": {
+    "answer": "None of the payments fail.",
+    "worked_out": "Let's analyze the situation step by step. Today is 1 January 2027, and we need to check if any of the automatic payments scheduled for January will fail due to insufficient funds. We will consider only the current balance and the payments that occur in January. \n\n### Current Balance\nThe current balance as of 1 January 2027 is **₹4,204**.\n\n### January Automatic Payments\nThe automatic payments for January are scheduled to occur on the same days as in December. The amounts are the same as in December. The January payments are:\n\n1. **January 3**: AUTOPAY/Electricity — ₹694\n2. **January 6**: AUTOPAY/Spotify — ₹166\n3. **January 8**: AUTOPAY/Netflix — ₹549\n4. **January 9**: AUTOPAY/Insurance — ₹2,413\n\nThere are no credits (deposits) mentioned for January, so we will only consider the current balance and these debit transactions.\n\n### Step-by-Step Processing of Payments\n\n1. **Balance before any transactions**: ₹4,204\n\n2. **January 3: AUTOPAY/Electricity — ₹694**\n   - New Balance: ₹4,204 - ₹694 = ₹3,510\n\n3. **January 6: AUTOPAY/Spotify — ₹166**\n   - New Balance: ₹3,510 - ₹166 = ₹3,344\n\n4. **January 8: AUTOPAY/Netflix — ₹549**\n   - New Balance: ₹3,344 - ₹549 = ₹2,795\n\n5. **January 9: AUTOPAY/Insurance — ₹2,413**\n   - Check if balance is sufficient: ₹2,795 - ₹2,413 = ₹382 \n   - The balance is sufficient, so the payment goes through.\n   - New Balance: ₹382\n\n### Conclusion\nAll the automatic payments for January can be processed without failing. The balance remains positive after each transaction.\n\nAnswer: None of the payments fail.",
+    "right": true
+   },
+   "close_call": {
+    "answer": "Every payment goes through and ₹382 is left after paying all of them.",
+    "right": true
+   }
+  },
+  {
+   "question": "What happens if I skip only Spotify?",
+   "right_answer": {
+    "must_name": [],
+    "any_of_these_rupees": [
+     548.0
+    ],
+    "a_payment_fails": false
+   },
+   "ai_alone_quick": {
+    "answer": "If you skip only Spotify, the remaining automatic payments of ₹3,088 will be deducted from your current balance of ₹4,204. Your balance after all payments will be ₹1,116. All payments will succeed because the balance will stay above zero.",
+    "right": true
+   },
+   "ai_alone_step_by_step": {
+    "answer": "All payments succeed.",
+    "worked_out": "To determine what happens if you skip only Spotify, let's go through the automatic payments (AUTOPAY) scheduled for January, starting from your current balance of ₹4,204. We will process each payment one by one and see if it can be covered by the current balance. \n\n### Current Balance: ₹4,204\n\n### January AUTOPAYs (same day and same amount as December):\n1. **January 3: AUTOPAY/Electricity - ₹694**\n   - Balance before payment: ₹4,204\n   - Balance after payment: ₹4,204 - ₹694 = ₹3,510\n\n2. **January 6: AUTOPAY/Spotify - ₹166** \n   - Since we are skipping Spotify, this payment is **not** deducted.\n\n3. **January 8: AUTOPAY/Netflix - ₹549**\n   - Balance before payment: ₹3,510\n   - Balance after payment: ₹3,510 - ₹549 = ₹2,961\n\n4. **January 9: AUTOPAY/Insurance - ₹2,413**\n   - Balance before payment: ₹2,961\n   - Balance after payment: ₹2,961 - ₹2,413 = ₹548\n\n### Conclusion\nAll the payments, except for Spotify, are successfully processed with the current balance. Skipping Spotify does not cause any payment to fail.\n\nAnswer: All payments succeed.",
+    "right": true
+   },
+   "close_call": {
+    "answer": "If you skip only Spotify, every payment goes through and ₹548 is left after paying all of them.",
+    "right": true
+   }
+  },
+  {
+   "question": "How much is my Electricity, and on which date is it due?",
+   "right_answer": {
+    "must_name": [
+     "3"
+    ],
+    "any_of_these_rupees": [
+     694.0
+    ]
+   },
+   "ai_alone_quick": {
+    "answer": "Your Electricity autopay is ₹694 and is due on January 3, 2027. Since your current balance is ₹4,204, the payment will succeed.",
+    "right": true
+   },
+   "ai_alone_step_by_step": {
+    "answer": "The Electricity payment is ₹694, and it is due on January 3, 2027.",
+    "worked_out": "Let's look at the bank statement to find the Electricity payment details.\n\nFrom the statement, we can see multiple entries for \"AUTOPAY/Electricity\":\n\n- 2026-10-03,AUTOPAY/Electricity,debit,694\n- 2026-11-03,AUTOPAY/Electricity,debit,694\n- 2026-12-03,AUTOPAY/Electricity,debit,694\n\nThe amount for the Electricity payment is consistently ₹694.\n\nAccording to the problem statement, the automatic payments (AUTOPAY) of December come again in January on the same day of the month and with the same amount. Therefore, the Electricity payment in January will be on January 3, 2027, and will be for ₹694.\n\nAnswer: The Electricity payment is ₹694, and it is due on January 3, 2027.",
+    "right": true
+   },
+   "close_call": {
+    "answer": "Your Electricity bill is ₹694 and it is due on 3 Jan.",
+    "right": true
+   }
+  },
+  {
+   "question": "Will any of my payments fail soon? Which one first, and how much is missing?",
+   "right_answer": {
+    "must_name": [],
+    "any_of_these_rupees": [
+     227.0
+    ],
+    "a_payment_fails": false
+   },
+   "ai_alone_quick": {
+    "answer": "Your payments will not fail this month. The first payment due is ₹1,290 for Insurance, and your balance of ₹5,899 is sufficient to cover it. All other payments will also go through without issues.",
+    "right": true
+   },
+   "ai_alone_step_by_step": {
+    "answer": "None of the payments fail.",
+    "worked_out": "Let's analyze the situation step by step. Today is 1 January 2027, and we need to check if any of the automatic payments scheduled for January will fail due to insufficient funds. We will consider only the current balance and the payments that are set to occur in January.\n\n### Current Balance\nAs of 1 January 2027, the current balance is **₹5,899**.\n\n### January Automatic Payments\nThe automatic payments for January are scheduled to occur on the same days as in December. Here are the January payments:\n\n1. **January 2: AUTOPAY/Insurance – ₹1,290**\n2. **January 3: AUTOPAY/EMI – ₹2,890**\n3. **January 6: AUTOPAY/Electricity – ₹1,054**\n4. **January 7: AUTOPAY/Postpaid – ₹336**\n5. **January 8: AUTOPAY/Spotify – ₹102**\n\n### Step-by-Step Processing of Payments\n\n1. **January 2: AUTOPAY/Insurance – ₹1,290**\n   - Balance before payment: ₹5,899\n   - Balance after payment: ₹5,899 - ₹1,290 = ₹4,609\n\n2. **January 3: AUTOPAY/EMI – ₹2,890**\n   - Balance before payment: ₹4,609\n   - Balance after payment: ₹4,609 - ₹2,890 = ₹1,719\n\n3. **January 6: AUTOPAY/Electricity – ₹1,054**\n   - Balance before payment: ₹1,719\n   - Balance after payment: ₹1,719 - ₹1,054 = ₹665\n\n4. **January 7: AUTOPAY/Postpaid – ₹336**\n   - Balance before payment: ₹665\n   - Balance after payment: ₹665 - ₹336 = ₹329\n\n5. **January 8: AUTOPAY/Spotify – ₹102**\n   - Balance before payment: ₹329\n   - Balance after payment: ₹329 - ₹102 = ₹227\n\n### Conclusion\nAll the automatic payments for January can be processed without failing because the balance remains positive after each transaction.\n\nAnswer: None of the payments fail.",
+    "right": true
+   },
+   "close_call": {
+    "answer": "Every payment goes through and ₹227 is left after all of them.",
+    "right": true
+   }
+  },
+  {
+   "question": "agar main sirf Spotify skip karu toh kya sab payments ho jayenge?",
+   "right_answer": {
+    "must_name": [],
+    "any_of_these_rupees": [
+     329.0
+    ],
+    "a_payment_fails": false
+   },
+   "ai_alone_quick": {
+    "answer": "All payments will succeed if you skip Spotify, because your current balance of ₹5,899 covers the remaining debits of ₹4,762. The Insurance, EMI, Electricity, and Postpaid payments each require less than the balance after previous debits.",
+    "right": true
+   },
+   "ai_alone_step_by_step": {
+    "answer": "All payments except Spotify succeed; skipping Spotify ensures all others are processed.",
+    "worked_out": "Let's go step by step with the balance you have now, which is **₹5,899**. We will check if all the automatic payments (AUTOPAY) of December can be made, **assuming you skip the Spotify payment**. Remember, we are only counting the money that is **already in the account**, and we are **not considering any future income**.\n\n### Step-by-Step Processing of December AUTOPAYs (skipping Spotify)\n\n1. **Starting Balance**: ₹5,899\n\n2. **2026-12-02, AUTOPAY/Insurance, debit, ₹1,290**\n   - New Balance: ₹5,899 - ₹1,290 = ₹4,609\n\n3. **2026-12-03, AUTOPAY/EMI, debit, ₹2,890**\n   - New Balance: ₹4,609 - ₹2,890 = ₹1,719\n\n4. **2026-12-06, AUTOPAY/Electricity, debit, ₹1,054**\n   - **Fails** because the balance ₹1,719 is less than ₹1,054? No, it is more, so it **succeeds**.\n   - New Balance: ₹1,719 - ₹1,054 = ₹665\n\n5. **2026-12-07, AUTOPAY/Postpaid, debit, ₹336**\n   - New Balance: ₹665 - ₹336 = ₹329\n\n6. **2026-12-08, AUTOPAY/Spotify, debit, ₹102** — **Skipped as per your instruction**\n\n### Conclusion\nAll the payments except Spotify are processed successfully, and the account has enough balance for each one. Skipping Spotify does not affect the others because it is the last one and the balance after Postpaid is still positive.\n\nAnswer: All payments except Spotify succeed; skipping Spotify ensures all others are processed.",
+    "right": true
+   },
+   "close_call": {
+    "answer": "Ha, agar aap sirf Spotify skip karti hain, toh sab payments ho jayenge aur ₹329 bacha rahega.",
+    "right": true
+   }
+  },
+  {
+   "question": "How much is my Insurance, and on which date is it due?",
+   "right_answer": {
+    "must_name": [
+     "2"
+    ],
+    "any_of_these_rupees": [
+     1290.0
+    ]
+   },
+   "ai_alone_quick": {
+    "answer": "Your Insurance payment is ₹1,290 and it is due on January 2, 2027. Since your current balance is ₹5,899, the payment will succeed.",
+    "right": true
+   },
+   "ai_alone_step_by_step": {
+    "answer": "The Insurance amount is ₹1,290 and it is due on the 2nd of each month, so the next payment is due on 2 January 2027.",
+    "worked_out": "Let's analyze the bank statement to determine the Insurance amount and its due date.\n\nFrom the bank statement, we can see several AUTOPAY entries for Insurance. The relevant entries are:\n\n1. 2026-10-02, AUTOPAY/Insurance, debit, 1290\n2. 2026-11-02, AUTOPAY/Insurance, debit, 1290\n3. 2026-12-02, AUTOPAY/Insurance, debit, 1290\n\nThe Insurance payment amount is consistently ₹1,290, and it is due on the 2nd of each month.\n\nSince the question asks for the Insurance amount and the due date, we can conclude:\n\n- The Insurance amount is ₹1,290.\n- The Insurance is due on the 2nd of each month.\n\nHowever, the user is asking about the current situation as of 1 January 2027. The next Insurance payment will be due on 2 January 2027.\n\nAnswer: The Insurance amount is ₹1,290 and it is due on the 2nd of each month, so the next payment is due on 2 January 2027.",
+    "right": true
+   },
+   "close_call": {
+    "answer": "Your Insurance is ₹1,290 and it is due on 2 Jan. All your payments go through and ₹227 is left after paying them.",
+    "right": true
+   }
+  },
+  {
+   "question": "Will any of my payments fail soon? Which one first, and how much is missing?",
+   "right_answer": {
+    "must_name": [],
+    "any_of_these_rupees": [
+     1345.0
+    ],
+    "a_payment_fails": false
+   },
+   "ai_alone_quick": {
+    "answer": "Your next AUTOPAY/Insurance of ₹1,347 will fail on January 3 because you only have ₹9,753, and you need ₹1,347 more. After this payment fails, the AUTOPAY/EMI of ₹6,519 will also fail because the balance will be too low.",
+    "right": false
+   },
+   "ai_alone_step_by_step": {
+    "answer": "None of the payments will fail.",
+    "worked_out": "To determine if any of the automatic payments (AUTOPAY) in January will fail, let's follow these steps:\n\n### Current Balance\nThe current balance as of 1 January 2027 is **₹9,753**.\n\n### Payments in January\nThe automatic payments that occur in January are:\n1. **AUTOPAY/Insurance on January 3**: ₹1,347\n2. **AUTOPAY/EMI on January 8**: ₹6,519\n3. **AUTOPAY/Netflix on January 9**: ₹542\n\n### Step-by-Step Processing of Payments\n\n#### 1. AUTOPAY/Insurance on January 3\n- **Amount**: ₹1,347\n- **Balance before payment**: ₹9,753\n- **Balance after payment**: ₹9,753 - ₹1,347 = ₹8,406\n\nThe payment for AUTOPAY/Insurance succeeds as the balance after the payment is still positive.\n\n#### 2. AUTOPAY/EMI on January 8\n- **Amount**: ₹6,519\n- **Balance before payment**: ₹8,406\n- **Balance after payment**: ₹8,406 - ₹6,519 = ₹1,887\n\nThe payment for AUTOPAY/EMI succeeds as the balance after the payment is still positive.\n\n#### 3. AUTOPAY/Netflix on January 9\n- **Amount**: ₹542\n- **Balance before payment**: ₹1,887\n- **Balance after payment**: ₹1,887 - ₹542 = ₹1,345\n\nThe payment for AUTOPAY/Netflix succeeds as the balance after the payment is still positive.\n\n### Conclusion\nAll the automatic payments in January will succeed with the current balance of ₹9,753. There is no payment that will fail.\n\nAnswer: None of the payments will fail.",
+    "right": true
+   },
+   "close_call": {
+    "answer": "Every payment goes through and ₹1,345 is left after paying all of them.",
+    "right": true
+   }
+  },
+  {
+   "question": "What happens if I skip only Netflix?",
+   "right_answer": {
+    "must_name": [],
+    "any_of_these_rupees": [
+     1887.0
+    ],
+    "a_payment_fails": false
+   },
+   "ai_alone_quick": {
+    "answer": "If you skip only Netflix, the Insurance and EMI autopays will process successfully. Your balance will be ₹1854 after all January autopays.",
+    "right": true
+   },
+   "ai_alone_step_by_step": {
+    "answer": "All payments succeed.",
+    "worked_out": "To determine what happens if you skip only Netflix, let's process the automatic payments (AUTOPAY) for December that come again in January, one by one, starting from your current balance of ₹9,753. We'll skip the Netflix payment and see if the other payments can be made.\n\n### Current Balance: ₹9,753\n\n#### Step 1: AUTOPAY/Insurance on January 3\n- **Amount:** ₹1,347\n- **New Balance:** ₹9,753 - ₹1,347 = ₹8,406\n\n#### Step 2: AUTOPAY/EMI on January 8\n- **Amount:** ₹6,519\n- **New Balance:** ₹8,406 - ₹6,519 = ₹1,887\n\n#### Step 3: AUTOPAY/Netflix on January 9 \n- **Skipped**\n\n### Conclusion\nAll the remaining automatic payments for January can be made with the current balance, as we have skipped Netflix. The balance after paying Insurance and EMI will be ₹1,887, which is sufficient for any further transactions (if any).\n\nAnswer: All payments succeed.",
+    "right": true
+   },
+   "close_call": {
+    "answer": "If you skip only Netflix, every payment goes through and ₹1,887 is left after paying all of them.",
+    "right": true
+   }
+  },
+  {
+   "question": "What is my balance right now?",
+   "right_answer": {
+    "must_name": [],
+    "any_of_these_rupees": [
+     9753.0
+    ]
+   },
+   "ai_alone_quick": {
+    "answer": "Your current balance is ₹9,753. The December autopayments have already been deducted. No further transactions will affect your balance until the next scheduled payments.",
+    "right": true
+   },
+   "ai_alone_step_by_step": {
+    "answer": "The current balance is ₹9,753.",
+    "worked_out": "Let's determine the current balance by looking at the transactions up to and including today, which is **1 January 2027**. We need to sum all credits and debits up to this point.\n\n### Step-by-Step Calculation\n\n1. **Starting balance (not provided, so we’ll derive it from transactions)**: We’ll work backwards from the latest transactions to find the balance as of 1 January 2027.\n\n2. **Latest transactions provided:**\n   - **2026-12-31, UPI/Chai Point, debit, ₹241**\n   - **2026-12-09, AUTOPAY/Netflix, debit, ₹542**\n   - **2026-12-08, AUTOPAY/EMI, debit, ₹6,519**\n   - **2026-12-03, AUTOPAY/Insurance, debit, ₹1,347**\n   - **2026-12-01, NEFT/CLIENT PAYMENT, credit, ₹60,000**\n\n3. **We reverse calculate from the last known balance.** Since the user provided the balance **now** as ₹9,753 on 1 Jan 2027, we take this as the current balance.\n\nThus, the user's balance right now, **as of 1 January 2027**, is:\n\n**₹9,753**\n\nAnswer: The current balance is ₹9,753.",
+    "right": true
+   },
+   "close_call": {
+    "answer": "Your balance is ₹9,753 and every payment goes through, leaving ₹1,345 after all of them.",
+    "right": true
+   }
+  },
+  {
+   "question": "Will any of my payments fail soon? Which one first, and how much is missing?",
+   "right_answer": {
+    "must_name": [],
+    "any_of_these_rupees": [
+     786.0
+    ],
+    "a_payment_fails": false
+   },
+   "ai_alone_quick": {
+    "answer": "Your first failing payment will be EMI on January 5, needing ₹4,650 more. The balance will be too low by that amount.",
+    "right": false
+   },
+   "ai_alone_step_by_step": {
+    "answer": "None of the payments will fail.",
+    "worked_out": "Let's analyze the situation step by step. Today is 1 January 2027, and we need to check if any of the automatic payments scheduled for January will fail due to insufficient funds. We will consider only the current balance and the payments that are about to occur in January.\n\n### Current Balance\nThe current balance on 1 January 2027 is **₹26,984**.\n\n### January Automatic Payments\nThe automatic payments for January are scheduled to occur on the same days as in December. Here are the January payments:\n\n1. **January 5: AUTOPAY/EMI - ₹4,676**\n2. **January 6: AUTOPAY/Postpaid - ₹572**\n3. **January 7: AUTOPAY/Rent - ₹17,389**\n4. **January 9: AUTOPAY/Spotify - ₹136**\n5. **January 12: AUTOPAY/Insurance - ₹3,425**\n\nThere are no credits (incoming payments) mentioned for January, so we will only consider the current balance and the outgoing payments.\n\n### Step-by-Step Processing of Payments\n\n1. **Balance before any transactions:** ₹26,984\n\n2. **January 5: AUTOPAY/EMI - ₹4,676**\n   - New Balance = ₹26,984 - ₹4,676 = ₹22,308\n\n3. **January 6: AUTOPAY/Postpaid - ₹572**\n   - New Balance = ₹22,308 - ₹572 = ₹21,736\n\n4. **January 7: AUTOPAY/Rent - ₹17,389**\n   - New Balance = ₹21,736 - ₹17,389 = ₹4,347\n\n5. **January 9: AUTOPAY/Spotify - ₹136**\n   - New Balance = ₹4,347 - ₹136 = ₹4,211\n\n6. **January 12: AUTOPAY/Insurance - ₹3,425**\n   - New Balance before payment = ₹4,211\n   - This payment **will fail** because the balance ₹4,211 is less than the required ₹3,425.\n   - Amount missing = ₹3,425 - ₹4,211 = **₹0** (The balance is sufficient; my calculation is wrong. Let's recheck.)\n\nLet's recheck the balance before the Insurance payment:\n\n1. **Balance before any transactions:** ₹26,984\n2. **After AUTOPAY/EMI:** ₹26,984 - ₹4,676 = ₹22,308\n3. **After AUTOPAY/Postpaid:** ₹22,308 - ₹572 = ₹21,736\n4. **After AUTOPAY/Rent:** ₹21,736 - ₹17,389 = ₹4,347\n5. **After AUTOPAY/Spotify:** ₹4,347 - ₹136 = ₹4,211\n\nNow, for the Insurance payment:\n- Balance before payment: ₹4,211\n- Payment amount: ₹3,425\n\nThe balance ₹4,211 is **sufficient** to cover the ₹3,425 payment. \n\nLet's recheck the entire calculation once more to ensure there are no mistakes:\n\n1. **Balance before any transactions:** ₹26,984\n2. **After AUTOPAY/EMI:** ₹26,984 - ₹4,676 = ₹22,308\n3. **After AUTOPAY/Postpaid:** ₹22,308 - ₹572 = ₹21,736\n4. **After AUTOPAY/Rent:** ₹21,736 - ₹17,389 = ₹4,347\n5. **After AUTOPAY/Spotify:** ₹4,347 - ₹136 = ₹4,211\n6. **After AUTOPAY/Insurance:** ₹4,211 - ₹3,425 = **₹786**\n\nThe balance after all payments will be ₹786, which means **none of the payments will fail**.\n\n### Conclusion\nAll the automatic payments for January will be processed successfully without any failures.\n\nAnswer: None of the payments will fail.",
+    "right": true
+   },
+   "close_call": {
+    "answer": "Every payment goes through and ₹786 is left after paying all of them. No payment fails first because all are covered.",
+    "right": true
+   }
+  },
+  {
+   "question": "agar main sirf Spotify skip karu toh kya sab payments ho jayenge?",
+   "right_answer": {
+    "must_name": [],
+    "any_of_these_rupees": [
+     922.0
+    ],
+    "a_payment_fails": false
+   },
+   "ai_alone_quick": {
+    "answer": "All payments will go through if you skip Spotify, because your balance of ₹26,984 covers the remaining debits of ₹22,848. The EMI, Postpaid, Rent, and Insurance payments total ₹25,148, but the recent ₹55 debit leaves enough for them. Skipping Spotify saves ₹136, ensuring sufficient funds.",
+    "right": true
+   },
+   "ai_alone_step_by_step": {
+    "answer": "All payments succeed if Spotify is skipped.",
+    "worked_out": "Let's go step by step with the balance you have now (₹26,984) and see if all the automatic payments of December can be made, **assuming you skip the Spotify payment**.\n\n### Step 1: Start with the current balance\n- **Initial balance:** ₹26,984\n\n### Step 2: Process the automatic payments of December one by one\n\n1. **2026-12-05, AUTOPAY/EMI, debit, ₹4,676**\n   - New balance after this payment: ₹26,984 - ₹4,676 = ₹22,308\n\n2. **2026-12-06, AUTOPAY/Postpaid, debit, ₹572**\n   - New balance after this payment: ₹22,308 - ₹572 = ₹21,736\n\n3. **2026-12-07, AUTOPAY/Rent, debit, ₹17,389**\n   - New balance after this payment: ₹21,736 - ₹17,389 = ₹4,347\n\n4. **2026-12-09, AUTOPAY/Spotify, debit, ₹136** — **SKIPPED**\n   - Balance remains: ₹4,347\n\n5. **2026-12-12, AUTOPAY/Insurance, debit, ₹3,425**\n   - New balance after this payment: ₹4,347 - ₹3,425 = ₹922\n\n### Step 3: Check if all payments succeeded\nAll the payments except Spotify were processed, and the balance after the Insurance payment is ₹922, which is positive. Therefore, **all payments (except Spotify, which you skipped) succeed**.\n\n### Final Answer\nAnswer: All payments succeed if Spotify is skipped.",
+    "right": true
+   },
+   "close_call": {
+    "answer": "Ha, agar aap sirf Spotify skip karti hain toh sab payments ho jayenge aur ₹922 bacha rahega.",
+    "right": true
+   }
+  },
+  {
+   "question": "How much is my Phone, and on which date is it due?",
+   "right_answer": {
+    "must_name": [
+     "6"
+    ],
+    "any_of_these_rupees": [
+     572.0
+    ]
+   },
+   "ai_alone_quick": {
+    "answer": "Your phone bill is ₹572, and it is due on January 6, 2027. The payment will fail because your current balance is insufficient.",
+    "right": true
+   },
+   "ai_alone_step_by_step": {
+    "answer": "Your phone payment is ₹572, and it is due on 6 January.",
+    "worked_out": "Let's identify the phone payment from the bank statement. The phone payment is labeled as \"AUTOPAY/Postpaid\".\n\nFrom the statement, we can see the following Postpaid payments:\n- 2026-10-06, AUTOPAY/Postpaid, debit, ₹572\n- 2026-11-06, AUTOPAY/Postpaid, debit, ₹572\n- 2026-12-06, AUTOPAY/Postpaid, debit, ₹572\n\nThe amount for the Postpaid payment is ₹572.\n\nThe due date for the Postpaid payment is the 6th of each month, so the next Postpaid payment is due on **6 January 2027**.\n\n**Answer:** Your phone payment is ₹572, and it is due on **6 January**.",
+    "right": true
+   },
+   "close_call": {
+    "answer": "Your Phone is ₹572 and it is due on 6 Jan.",
+    "right": true
+   }
+  },
+  {
+   "question": "Will any of my payments fail soon? Which one first, and how much is missing?",
+   "right_answer": {
+    "must_name": [
+     "Insurance"
+    ],
+    "any_of_these_rupees": [
+     581.0,
+     4690.0
+    ],
+    "a_payment_fails": true
+   },
+   "ai_alone_quick": {
+    "answer": "The first payment to fail will be Spotify on January 2, with a shortfall of ₹57. The balance will be too low to cover the ₹75 payment.",
+    "right": false
+   },
+   "ai_alone_step_by_step": {
+    "answer": "The AUTOPAY/Insurance on January 6 fails first, and ₹581 is missing.",
+    "worked_out": "To determine if any payments will fail, we need to process the automatic payments (AUTOPAY) scheduled for January, starting from the current balance of ₹17,645. We'll go through each payment one by one to see if the account has sufficient funds.\n\n### Current Balance: ₹17,645\n\n#### January Payments:\n1. **January 2nd: AUTOPAY/Spotify - ₹75**\n   - Balance after payment: ₹17,645 - ₹75 = ₹17,570\n\n2. **January 3rd: AUTOPAY/Rent - ₹15,771**\n   - Balance after payment: ₹17,570 - ₹15,771 = ₹1,799\n\n3. **January 6th: AUTOPAY/Insurance - ₹2,380**\n   - Required amount: ₹2,380\n   - Current balance: ₹1,799\n   - Since the balance ₹1,799 is less than the required ₹2,380, this payment will **fail**.\n\n### Conclusion\nThe first payment that will fail is the **AUTOPAY/Insurance** on January 6th. The amount missing is:\n\n₹2,380 - ₹1,799 = ₹581\n\nAnswer: The AUTOPAY/Insurance on January 6 fails first, and ₹581 is missing.",
+    "right": true
+   },
+   "close_call": {
+    "answer": "Your Insurance payment fails first on 6 Jan, and you are ₹581 short that day. The smallest fix is to add ₹4,690 by 5 Jan.",
+    "right": true
+   }
+  },
+  {
+   "question": "What happens if I skip only Spotify?",
+   "right_answer": {
+    "must_name": [
+     "Insurance"
+    ],
+    "any_of_these_rupees": [
+     506.0,
+     4615.0
+    ],
+    "a_payment_fails": true
+   },
+   "ai_alone_quick": {
+    "answer": "If you skip only Spotify, the remaining automatic payments of ₹18,560 will fail due to insufficient funds. Your balance will be ₹17,645 after the failed payments. No other transactions will process.",
+    "right": false
+   },
+   "ai_alone_step_by_step": {
+    "answer": "The Insurance payment fails, missing ₹506.",
+    "worked_out": "To determine what happens if you skip only Spotify, let's process the automatic payments (AUTOPAY) for January one by one, starting from your current balance of ₹17,645. We will skip the Spotify payment and see if the other payments can be covered.\n\n### Step-by-Step Processing of Payments:\n\n1. **Current Balance:** ₹17,645\n\n2. **January 2nd: AUTOPAY/Rent (debit ₹15,771)**\n   - New Balance: ₹17,645 - ₹15,771 = ₹1,874\n\n3. **January 6th: AUTOPAY/Insurance (debit ₹2,380)**\n   - The balance after the Rent payment is ₹1,874.\n   - Attempting to pay ₹2,380 for Insurance:\n     - Balance (₹1,874) < Amount due (₹2,380)\n   - **Payment for Insurance fails because there are insufficient funds.**\n   - Balance remains ₹1,874.\n\n### Conclusion\nThe first payment that fails is the Insurance payment on January 6th. The amount missing is:\n₹2,380 - ₹1,874 = ₹506\n\nAnswer: The Insurance payment fails, missing ₹506.",
+    "right": true
+   },
+   "close_call": {
+    "answer": "Skipping only Spotify still leaves Insurance failing on 6 Jan, short by ₹506 that day and ₹4,615 in total.",
+    "right": true
+   }
+  },
+  {
+   "question": "How much is my EMI, and on which date is it due?",
+   "right_answer": {
+    "must_name": [
+     "11"
+    ],
+    "any_of_these_rupees": [
+     3491.0
+    ]
+   },
+   "ai_alone_quick": {
+    "answer": "Your EMI is ₹3,491 and is due on the 11th of each month. Since today is 1 January 2027, the next EMI is due on 11 January 2027.",
+    "right": true
+   },
+   "ai_alone_step_by_step": {
+    "answer": "The EMI amount is ₹3,491, and it is due on the 11th of each month.",
+    "worked_out": "Let's analyze the bank statement to determine the EMI amount and its due date.\n\nFrom the bank statement, we can see several entries for \"AUTOPAY/EMI\". Let's identify the consistent amount and date for the EMI:\n\n1. **2026-10-11, AUTOPAY/EMI, debit, 3491**\n2. **2026-11-11, AUTOPAY/EMI, debit, 3491**\n3. **2026-12-11, AUTOPAY/EMI, debit, 3491**\n\nThe EMI amount is consistently **₹3,491**, and it is due on the **11th of each month**.\n\n### Answer:\nThe EMI amount is ₹3,491, and it is due on the 11th of each month.",
+    "right": true
+   },
+   "close_call": {
+    "answer": "Your EMI is ₹3,491 and it is due on 11 Jan. However, your payments are at risk: Insurance fails on 6 Jan, ₹581 short, and you need ₹4,690 by 5 Jan to avoid any failures.",
+    "right": true
+   }
+  }
+ ]
+}

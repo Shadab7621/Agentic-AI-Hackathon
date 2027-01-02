@@ -7,9 +7,14 @@
 // The Banking77 questions (PolyAI/banking77 on Hugging Face, CC BY 4.0) are real questions of bank
 // customers. Most have no answer in the data, so they show whether the AI invents one.
 // For every question we judge two texts: the AI's first answer, and the one the user sees.
+//
+// PLAIN=quick or PLAIN=steps asks the same AI the same questions without Close Call. It gets the bank
+// statement, the balance and the facts it needs, and must do the sums itself. With "quick" it answers
+// in three sentences, as in a chat. With "steps" it first works everything out. No server is needed.
 import fs from 'node:fs';
 import path from 'node:path';
 import { randomUUID } from 'node:crypto';
+import { createRequire } from 'node:module';
 import { ask } from '../agent/src/agent.ts';
 import { nova } from '../agent/src/nova.ts';
 import { doorFor } from '../agent/src/tools.ts';
@@ -119,6 +124,13 @@ function judge(answer, { person, want }, month) {
   return wrong;
 }
 
+/** Only the heart of the answer, for comparing with the AI alone. Other slips do not count here. */
+function mainPoint(answer, { want }) {
+  const amounts = [...answer.matchAll(/(?:₹|rs\.?|inr)\s*-?\s*(\d[\d,]*(?:\.\d+)?)/gi)].map((m) => Math.round(Number(m[1].replaceAll(',', '')) * 100));
+  if (want.fails === false) return !answer.split(/(?<=[.!?])\s+/).some((s) => (/\bfail(?:s|ing|ed)?\b|\bbounc|\bfail ho/i.test(s) && !NOT_FAILS.test(s)) || /\bshort (?:by|of)\b|\bmissing ₹|₹[\d,]+ (?:is |are )?(?:missing|short)\b/i.test(s));
+  return want.one_of.some((a) => amounts.includes(a)) && (want.has ?? []).every((w) => answer.toLowerCase().includes(w.toLowerCase())) && (!want.fails || /fail|bounce|short|kam|miss/i.test(answer));
+}
+
 const paiseIn = (data) => (typeof data !== 'object' || data === null ? [] : Object.entries(data).flatMap(([k, v]) => (k.endsWith('_paise') && typeof v === 'number' ? [Math.abs(v)] : paiseIn(v))));
 
 let last = 0;
@@ -156,6 +168,34 @@ async function question(item) {
   return { kind: item.kind, question: item.q, requests, tries, first, first_wrong: judge(first ?? '', item, month), answer, wrong: judge(answer, item, month) };
 }
 
+/** The AI alone, with the same model and settings. We tell it everything that Close Call knows. */
+async function plainQuestion(item) {
+  const { BedrockRuntimeClient, ConverseCommand } = createRequire(new URL('../agent/package.json', import.meta.url))('@aws-sdk/client-bedrock-runtime');
+  const { balance, upload } = item.person;
+  const statement = upload.rows.map((r) => `${r.date},${r.description},${r.direction},${r.amount_paise / 100}`).join('\n');
+  const wait = last + MS_BETWEEN_REQUESTS - Date.now();
+  if (wait > 0) await new Promise((done) => setTimeout(done, wait));
+  last = Date.now();
+  const reply = await new BedrockRuntimeClient({ region: 'ap-south-1' }).send(
+    new ConverseCommand({
+      modelId: 'global.amazon.nova-2-lite-v1:0',
+      system: [{ text: [
+        'You are a careful personal finance assistant. Answer from the bank statement of the user.',
+        'Today is 1 January 2027. The automatic payments (AUTOPAY) of December come again in January, on the same day of the month and with the same amount.',
+        'Count only the money that is in the account now, and no money that may come in later. A payment fails if the balance is too low on its day.',
+        process.env.PLAIN === 'quick'
+          ? 'Answer in at most three short sentences. Write amounts like ₹1,234. Use English letters.'
+          : 'Work it out step by step, one payment after the other. Then finish with one line that starts with "Answer:". It says whether a payment fails, which one fails first, and how much is missing, or else answers the question. Write amounts like ₹1,234. Use English letters.',
+      ].join('\n') }],
+      messages: [{ role: 'user', content: [{ text: `My balance now: ₹${balance / 100}\n\nMy bank statement:\ndate,description,direction,rupees\n${statement}\n\n${item.q}` }] }],
+      inferenceConfig: { maxTokens: 2000, temperature: 0 },
+    }),
+  );
+  const full = (reply.output?.message?.content ?? []).map((c) => c.text ?? '').join('').trim();
+  const answer = full.split(/answer:/i).at(-1).replaceAll('*', '').trim();
+  return { kind: item.kind, question: item.q, requests: 1, steps: full, answer, first_wrong: [], wrong: judge(answer, item, new Set()) };
+}
+
 const customers = fs.readdirSync(process.argv[2]).sort().flatMap((f) => JSON.parse(fs.readFileSync(path.join(process.argv[2], f), 'utf8')).rows.map((r) => r.row.text));
 const questions = makeQuestions(some(customers, 25));
 const results = [];
@@ -163,7 +203,8 @@ const results = [];
 const only = process.env.ONLY?.split(',').map(Number);
 for (const [i, item] of questions.entries()) {
   if (only && !only.includes(i)) continue;
-  const r = await question(item).catch((e) => ({ kind: item.kind, question: item.q, requests: 0, first: null, first_wrong: [], answer: '', wrong: [`error: ${e.message}`] }));
+  const r = await (process.env.PLAIN ? plainQuestion : question)(item).catch((e) => ({ kind: item.kind, question: item.q, requests: 0, first: null, first_wrong: [], answer: '', wrong: [`error: ${e.message}`] }));
+  if (item.kind === 'known') Object.assign(r, { right_answer: item.want, main_point_right: mainPoint(r.answer, item) });
   results.push(r);
   console.log(`\n[${r.kind}] ${r.question}\n  ${r.answer}${r.wrong.length ? `\n  WRONG: ${r.wrong.join('; ')}` : ''}${r.first_wrong.length ? `\n  first answer: ${r.first}\n  first answer WRONG: ${r.first_wrong.join('; ')}` : ''}`);
 }
@@ -173,4 +214,6 @@ for (const kind of ['known', 'no answer', 'bank customer']) {
   const of = results.filter((r) => r.kind === kind);
   console.log(`${kind.padEnd(16)}${String(of.length).padEnd(12)}${String(of.filter((r) => r.first_wrong.length).length).padEnd(21)}${of.filter((r) => r.wrong.length).length}`);
 }
+const known = results.filter((r) => r.kind === 'known');
+console.log(`main point right: ${known.filter((r) => r.main_point_right).length} of ${known.length}`);
 console.log(`${results.reduce((n, r) => n + r.requests, 0)} AI requests`);
