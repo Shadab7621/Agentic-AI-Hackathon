@@ -9,6 +9,29 @@ const DATES = [
   new RegExp(`(?<!${LETTER})${MONTH}\\s+(?:20\\d{2}(?![\\d,.]*\\d)|\\d{1,2}(?:st|nd|rd|th)?(?![\\d,.]*\\d)(?:,?\\s+20\\d{2}(?![\\d,.]*\\d))?)`, "giu"),
 ];
 
+const MONTHS = [
+  "jan|जनवरी", "feb|फ़रवरी|फरवरी", "mar|मार्च", "apr|अप्रैल", "may|मई", "jun|जून", "jul|जुलाई", "aug|अगस्त", "sep|सितंबर|सितम्बर", "oct|अक्टूबर", "nov|नवंबर|नवम्बर", "dec|दिसंबर|दिसम्बर",
+].map((words) => new RegExp(words.normalize("NFC"), "iu"));
+
+/** The days that a text names, as "01-06". A deadline such as "by 5 Jan" is left out. */
+export function daysIn(text: string): string[] {
+  const clean = plainDigits(text.normalize("NFC"));
+  const found: string[] = [];
+  for (const pattern of DATES) {
+    for (const match of clean.matchAll(pattern)) {
+      if (/\b(?:by|before|until|till)\s+(?:the\s+)?$/iu.test(clean.slice(0, match.index)) || /^\s*(?:tak|se\s+pehle|तक|से\s+पहले)(?!\p{L})/iu.test(clean.slice(match.index + match[0].length))) continue;
+      if (/^\d{4}-/u.test(match[0])) {
+        found.push(match[0].slice(5));
+        continue;
+      }
+      const month = MONTHS.findIndex((words) => words.test(match[0])) + 1;
+      const day = match[0].match(/(?<!\d)\d{1,2}(?!\d)/u)?.[0];
+      if (month > 0 && day) found.push(`${String(month).padStart(2, "0")}-${day.padStart(2, "0")}`);
+    }
+  }
+  return found;
+}
+
 /** Words that make a number bigger. */
 const TIMES: [RegExp, number][] = [
   [/^(?:hundred|sau|सौ)$/iu, 100],
@@ -54,6 +77,10 @@ function plainDigits(text: string): string {
   });
 }
 
+/** "Your balance is 0" and "25 left" are money, even when small and without a rupee sign. */
+const MONEY_BEFORE = /\b(?:balance|short\s+by)\s*(?:is|of|was|hai|now|:|just|only|still|will\s+be)*\s*(?:is\s+)?(?:now\s+|just\s+|only\s+)?$/iu;
+const MONEY_AFTER = /^\s*(?:left|remaining|short|bach\w*|kam\b|बच|कम)/iu;
+
 /** One amount in a text: how it was written, and its size in paise. */
 export type Amount = { text: string; paise: number };
 
@@ -65,8 +92,10 @@ export function amountsIn(text: string): Amount[] {
   for (const date of DATES) clean = clean.replace(date, " ; ");
 
   const found: Amount[] = [];
-  for (const [whole, sign, digits, times, after] of clean.matchAll(NUMBER)) {
+  for (const match of clean.matchAll(NUMBER)) {
+    const [whole, sign, digits, times, after] = match;
     const written = whole!.trim();
+    const isMoney = MONEY_BEFORE.test(clean.slice(0, match.index + whole!.search(/\S/u))) || MONEY_AFTER.test(clean.slice(match.index + whole!.length));
     if (after === "%" || after?.toLowerCase() === "percent") {
       found.push({ text: written, paise: NaN });
       continue;
@@ -74,7 +103,7 @@ export function amountsIn(text: string): Amount[] {
     const size = TIMES.find(([word]) => times && word.test(times))?.[1] ?? 1;
     const rupees = Number(digits!.replaceAll(",", "")) * size;
     // "2 payments" and "in 14 days" are counts. Anything bigger must be a real amount.
-    const isCount = !sign && !times && !after && Number.isInteger(rupees) && rupees <= 31;
+    const isCount = !sign && !times && !after && Number.isInteger(rupees) && rupees <= 31 && !isMoney;
     if (!isCount) found.push({ text: written, paise: Math.round(rupees * 100) });
   }
   for (const spelled of SPELLED) {
@@ -117,7 +146,7 @@ export function madeUp(answer: string, seen: unknown[]): string[] {
     ((data as { what_if?: unknown } | null)?.what_if as { enough?: boolean; lowest_balance_paise?: number }[] | undefined)?.some((c) => c.enough && c.lowest_balance_paise === 0));
   if (endsAtZero) real.add(0);
   // Adding exactly what is missing leaves nothing, and that is true.
-  const withoutZero = answer.replace(/(\b(?:add|put in|deposit)\b[^.!?]*)₹\s?0(?=\s+(?:left|extra)\b)/giu, "$1nothing");
+  const withoutZero = answer.replace(/(\b(?:add|put in|deposit)\b[^.!?]*)(?:₹\s?|\b)0(?=\s+(?:left|extra)\b)/giu, "$1nothing");
   return amountsIn(withoutZero)
     .filter(({ paise }) => !real.has(paise))
     .map(({ text }) => text);
@@ -142,10 +171,10 @@ const CLAIMS = [
   /get_(?:forecast|month)|propose_plan|what_if/iu,
   // Nobody here knows why a fee was charged.
   /\b(?:fees?|charges?|charged)\b[^.!?]{0,40}\bbecause\b/iu,
-  /\b(?:no|zero|without(?: any)?)\s+(?:bank\s+)?(?:fees?|charges?|penalt(?:y|ies))\b/iu,
 ];
 /** Never said, not even with a "not" in front: promises about fees, guesses, our tools, and code. */
 const NEVER = [
+  /\b(?:no|zero|without(?: any)?)\s+(?:bank\s+)?(?:fees?|charges?|penalt(?:y|ies))\b/iu,
   /\b(?:will|would|do|are|is)(?:\s+not|n['’]t)\s+(?:be\s+|get\s+)?charged?\b|\bwon['’]t\s+(?:be\s+|get\s+)?charged?\b|\bfree\s+of\s+(?:charge|cost)\b|\bcharge\s+(?:nahi|nahin)\b/iu,
   /\b(?:likely|probably|presumably|i\s+(?:think|guess|assume)|shayad)\b|शायद/iu,
   /\btools?\b/iu,
@@ -157,7 +186,8 @@ const NEVER = [
 ];
 
 /** "The plan is ready", which is only true after the guard saved one. */
-const SAYS_PLAN = /\bplan\b[^.!?]{0,60}?\s(?:is|are|has been|have been)\s+(?:now\s+)?(?:ready|prepared|saved|made|set)\b|\bi(?:['’]ve| have)?\s+(?:now\s+)?(?:prepared|made|saved|created)\s+(?:a|the|your)\s+plan\b|\bplan\s+(?:taiyaa?r|ready|ban\s+gaya)\b|(?:प्लान|योजना)\s+तैयार|\b(?:on|in|par)?\s*(?:the\s+)?approvals?\s+page\b|स्वीकृति\S*\s+पृष्ठ/iu;
+const SAYS_PLAN = /\bplan\b[^.!?]{0,60}?\s(?:is|are|has been|have been)\s+(?:now\s+)?(?:ready|prepared|saved|made|set)\b|\bi(?:['’]ve| have)?\s+(?:now\s+)?(?:prepared|made|saved|created)\s+(?:a|the|your)\s+plan\b|\bplan\s+(?:taiyaa?r|ready|ban\s+gaya)\b|(?:प्लान|योजना)\s+तैयार/iu;
+const SAYS_APPROVALS_PAGE = /\bapprovals?\s+page\b|स्वीकृति\S*\s+पृष्ठ/iu;
 /** "Aapne approval confirm kar diya hai": agreeing that she said yes. Only the Approvals page knows that. */
 const SAYS_YES_GIVEN = /\b(?:approv\w*|confirm)\s+(?:confirm\s+)?(?:kar|ho)\s*(?:diya|di|diye|gaya|gayi|chuk\w*)\b|\byou(?:['’]ve| have)?\s+(?:already\s+)?(?:approved|confirmed|said yes)\b/iu;
 /** The AI must use real dates. */
@@ -232,6 +262,8 @@ export function notAllowed(answer: string, seen: unknown[]): string[] {
   const may = names(seen, false);
   const namesOne = (sentence: string) => may.length > 0 && new RegExp(`(?<!${LETTER})(?:${anyOf(may)})(?!${LETTER})`, "iu").test(sentence);
   const advice = skipping(must);
+  // "Rent is optional" is false, and it makes skipping the rent sound fine.
+  const saysOptional = new RegExp(`(?<!${LETTER})(?:${must})\\s+(?:(?:payment|bill|is|are|an?|ek|bhi|also|एक|भी)\\s+){0,4}(?:optional|वैकल्पिक)`, "iu");
   const namesMust = (sentence: string) => new RegExp(`(?<!${LETTER})(?:${must})(?!${LETTER})`, "iu").test(sentence);
   const hasPlan = seen.some((data) => (data as { status?: unknown } | null)?.status === "pending");
   return answer
@@ -239,7 +271,9 @@ export function notAllowed(answer: string, seen: unknown[]): string[] {
     .map((sentence) => sentence.trim())
     .filter(
       (sentence) =>
-        (!hasPlan && SAYS_PLAN.test(sentence) && !NOT.test(sentence) && !ONLY_YOU.test(sentence)) ||
+        // "If a plan is ready" is fine. "Your plan is ready, if you want it" is not.
+        (!hasPlan && advises(sentence, SAYS_PLAN) && !ONLY_YOU.test(sentence)) ||
+        (!hasPlan && SAYS_APPROVALS_PAGE.test(sentence) && !NOT.test(sentence) && !ONLY_YOU.test(sentence)) ||
         // "Stop it yourself in your UPI app" must say what, unless a plan does.
         (!hasPlan && may.length > 0 && SAYS_UPI.test(sentence) && SAYS_STOP.test(sentence) && !namesOne(sentence) && !/नहीं|\bnot\b|n['’]t\b|nahi/iu.test(sentence)) ||
         SAYS_YES_GIVEN.test(sentence) ||
@@ -248,6 +282,7 @@ export function notAllowed(answer: string, seen: unknown[]): string[] {
         (SAYS_FAIL.test(sentence) && SAYS_TOMORROW.test(sentence)) ||
         (CLAIMS.some((claim) => claim.test(sentence)) && !LATER.test(sentence) && !NOT.test(sentence)) ||
         (may.length > 0 && (SAYS_PROTECTED.test(sentence) || SAYS_CANNOT_SKIP.test(sentence)) && namesOne(sentence) && !namesMust(sentence)) ||
+        (saysOptional.test(sentence) && !REALLY_NOT.test(sentence)) ||
         advice.some((words) => advises(sentence, words)),
     );
 }

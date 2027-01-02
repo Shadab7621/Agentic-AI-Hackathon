@@ -60,7 +60,7 @@ function verdict(w: Week): { title: string; text: string } {
 }
 
 export function WeekView() {
-  const { loading, month, isOwnFile, actions } = useApp();
+  const { loading, error, month, isOwnFile, actions } = useApp();
   const week = useWeek();
   const { base, forecast, days, before, scale, clears, when } = week;
   const last = base.payments[base.payments.length - 1];
@@ -69,10 +69,10 @@ export function WeekView() {
 
   if (loading) {
     return (
-      <div className="over" role="status" aria-busy="true">
+      <div className="over" role="status" aria-busy={!error}>
         <section key="week" className="verdict loading">
-          <h2>Working out your week</h2>
-          <p>Reading the payments and the balance.</p>
+          <h2>{error ? 'We can’t show your week yet' : 'Working out your week'}</h2>
+          <p>{error ? 'The server did not answer. Press “Try again” above.' : 'Reading the payments and the balance.'}</p>
           <div className="ghost" aria-hidden="true">
             <i /><i /><i /><i /><i />
           </div>

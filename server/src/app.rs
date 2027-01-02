@@ -27,7 +27,7 @@ pub(crate) fn problem(code: u16, message: &str) -> Reply {
     Reply { code, body: json!({ "message": message }) }
 }
 
-fn to_call(request: &Request) -> Call {
+pub(crate) fn to_call(request: &Request) -> Call {
     Call {
         door: request.door,
         method: request.method.clone(),

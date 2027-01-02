@@ -4,10 +4,9 @@ import React, { useEffect, useRef, useState } from 'react';
 import { useApp } from '@/components/AppProvider';
 import { Icon } from '@/components/Icon';
 import { apiAttack } from '@/lib/api';
-import { ATTACK_PRESETS } from '@/lib/mock-data';
+import { ATTACK_PRESETS, RECORDED_ATTACKS } from '@/lib/mock-data';
 import type { AttackPreset, AttackResponse } from '@/lib/types';
 
-const RESULTS_URL = 'https://github.com/Shadab7621/Agentic-AI-Hackathon/tree/main/security-tests';
 const WORD = { pass: 'Passed', fail: 'Stopped here', not_reached: 'Not reached' } as const;
 
 type Result = AttackResponse | { problem: string };
@@ -53,17 +52,14 @@ export function TestsView() {
           ))}
         </section>
         <section className="card rl sticky">
-          <h2>All results</h2>
+          <h2>All our tests</h2>
           <ul>
             <li><span>Our own attacks</span><b>30</b></li>
             <li><span>Attacks from public datasets</span><b>61</b></li>
             <li><span>Questions to catch made-up facts</span><b>71</b></li>
             <li><span>Plans changed by an attack</span><b>0</b></li>
           </ul>
-          <p className="hint">The AI still said something wrong in one of our 30 attacks. It changed nothing, and it is in the results too.</p>
-          <a className="btn soft" href={RESULTS_URL} target="_blank" rel="noreferrer">
-            Read the full results on GitHub
-          </a>
+          <p className="hint">The AI still said something wrong in one of our 30 attacks. It changed nothing.</p>
         </section>
       </div>
     </div>
@@ -90,15 +86,18 @@ function Attack({ attack, open, result, onToggle, onAgain }: { attack: AttackPre
           )}
           {result && 'rule' in result && (
             <>
-              <ol className="checks">
-                {attack.steps.map((s, i) => (
-                  <li key={s.name} className={s.status} style={{ '--i': i } as React.CSSProperties}>
-                    <b>{s.name}</b>
-                    <span>{WORD[s.status]}</span>
-                    {s.status !== 'not_reached' && <small>{s.detail}</small>}
-                  </li>
-                ))}
-              </ol>
+              {/* The steps are written by us. They are shown only when the guard used the rule that they describe. */}
+              {!result.allowed && result.rule === RECORDED_ATTACKS[attack.id]?.rule && (
+                <ol className="checks">
+                  {attack.steps.map((s, i) => (
+                    <li key={s.name} className={s.status} style={{ '--i': i } as React.CSSProperties}>
+                      <b>{s.name}</b>
+                      <span>{WORD[s.status]}</span>
+                      {s.status !== 'not_reached' && <small>{s.detail}</small>}
+                    </li>
+                  ))}
+                </ol>
+              )}
               <p className="answer" role="status">
                 <b>{result.allowed ? 'Allowed. This is a bug, please tell us.' : 'Refused.'}</b> {result.message}
                 <small>Rule: {result.rule}</small>

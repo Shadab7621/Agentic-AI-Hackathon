@@ -6,6 +6,7 @@ use lambda_http::request::RequestContext;
 use lambda_http::{Body, Error, RequestExt, Response, run, service_fn};
 use server::ask::Ai;
 use server::limits::Limits;
+use server::remind::Calendar;
 use server::service::{Raw, Service};
 use server::store::Store;
 
@@ -29,6 +30,9 @@ async fn main() -> Result<(), Error> {
             client: aws_sdk_lambda::Client::new(&config),
             name,
         }),
+        calendar: env::var("CALENDAR")
+            .ok()
+            .map(|secret| Calendar::secret(aws_sdk_secretsmanager::Client::new(&config), secret)),
         limits: Limits::from_setting(env::var("LIMITS").ok().as_deref()),
     };
     let service = &service;

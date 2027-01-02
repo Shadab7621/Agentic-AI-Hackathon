@@ -42,11 +42,12 @@ Some apps would warn her that her balance is running low. Close Call also finds 
 | Web app | Next.js, static site on Render | Plan, money, upload, approvals, rules and attack pages |
 | Guard | Rust, AWS Lambda | Does all the sums, checks every request against the rules, and keeps the approvals |
 | Agent | TypeScript, AWS Lambda | Answers questions and prepares plans. It reaches the guard only through its own door |
-| AI model | Amazon Bedrock, Nova 2 Lite | Language only. Code checks every amount it writes |
+| AI model | Amazon Bedrock, Nova 2 Lite | Language only. Code compares every amount it writes with the real data |
+| Reminders | n8n, Google Calendar | After your yes, adds one reminder to a demo calendar. It gets the finished job and nothing else |
 | Data | DynamoDB | One private copy for each visitor, deleted after about two days |
 | Setup | Terraform | Creates all of the above on AWS |
 
-The picture shows the full design. Two parts of it are not built: the AI that reads messy files and PDFs (plain code reads CSV and messages instead), and n8n.
+The picture shows the full design. One part of it is not built: the AI that reads messy files and PDFs. Plain code reads CSV and messages instead.
 
 The guard is in Rust because it is small and its mistakes cost money. If the AI is switched off, the forecast and the smallest fix still work, because neither uses AI.
 
@@ -60,6 +61,7 @@ We assume the AI can be tricked, so the protection sits outside it.
 - **Rules outside the AI.** They are written in [Cedar](https://www.cedarpolicy.com/), an open-source policy language. Anything not allowed is refused.
 - **Separate doors.** The agent and the user reach the guard through different entrances with different permissions, so the agent cannot pretend to be the user.
 - **Exact approval.** You approve one exact action. If it changes, the approval no longer counts. It expires after 30 minutes and works once.
+- **One reminder for one yes.** n8n gets a job only for an approved plan, and only once. Its address and key are in AWS Secrets Manager, not in this repo.
 - **Off switch.** It is stored where the agent has no access.
 - **Checked answers.** Before you see an answer, code compares every amount in it with the guard's numbers, and every "what if I skip this" with the right case. It also stops the AI from saying that something was paused or approved. A wrong answer goes back to the AI, and if it still cannot get it right, we say so.
 
@@ -87,11 +89,11 @@ We also checked whether the AI makes things up, with 71 questions. In the last r
 
 [All tests, answers and failures](security-tests/README.md).
 
-There are also about 200 automatic tests, and a stress test: 40 clicks on "yes" at once count only once, 2,500 broken requests crash nothing, and 1,500 random bank files give the same answer as separate code.
+There are also about 230 automatic tests, and a stress test: 40 clicks on "yes" at once count only once, 2,500 broken requests crash nothing, and 1,500 random bank files give the same answer as separate code.
 
 ## Run it on your own computer
 
-You need [Rust](https://rustup.rs) and [Node.js](https://nodejs.org) 24. You do not need AWS: a simple pretend AI answers for free.
+You need [Rust](https://rustup.rs) and [Node.js](https://nodejs.org) 24. You do not need AWS: a simple pretend AI answers for free, and a pretend n8n says "done".
 
 ```bash
 cd agent && npm install
@@ -114,7 +116,7 @@ Tests: `cargo test` in `guard` and `server`, `npm test` in `agent` and `web`, an
 - [x] AI agent with checked answers
 - [x] Money page, rules page and "Try to trick it"
 - [x] Attack results published, including failures
-- [ ] n8n calendar reminder
+- [x] n8n calendar reminder
 - [ ] Demo video
 
 ## Limits
@@ -123,6 +125,7 @@ Tests: `cargo test` in `guard` and `server`, `npm test` in `agent` and `web`, an
 - It knows only the payments in your file. It needs the same payment in three months in a row to see that it is monthly, so a new one is missed.
 - The possible charges are a rough example, not your bank's fees.
 - The code that checks the AI's answers knows many wrong sentences, but not all. The forecast and the fix on the Plan page never come from the AI.
+- Reminders go to our own demo calendar, so they work only for the sample week. Your own calendar would need a login.
 - There is no login. A private code in your browser separates visitors, so please do not upload real bank data.
 - It gives options and their effects. It is not financial or investment advice.
 - The demo uses invented data. The AI model may run outside India, so a real launch would need a model that keeps data in the country.

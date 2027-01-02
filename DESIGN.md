@@ -18,15 +18,17 @@ Most people open this on a phone, often worried and in a hurry. So every page an
 
 | Name | Light | Dark | Used for |
 |---|---|---|---|
-| `--blue` | `#0a46e4` | `#0c3cc0` | The front page and the week card |
-| `--col` | `#ffffff` | `#e9efff` | Columns above ₹0 |
+| `--blue` | `#0a46e4` | `#104bec` | The front page and the week card |
+| `--col` | `#ffffff` | `#ffffff` | Columns above ₹0 |
 | `--drop` | `#ff8a70` | `#ff8a70` | Columns below ₹0 |
-| `--page` | `#eef1f7` | `#090c14` | Page background |
-| `--card` | `#ffffff` | `#131826` | Cards |
-| `--sunk` | `#eef1f7` | `#1d2435` | Inputs, quiet buttons, quotes |
-| `--ink`, `--ink2` | `#0d1426`, `#4c566d` | `#f1f4fb`, `#a5afc5` | Text, and smaller text |
-| `--btn` | `#0a46e4` | `#2b62f5` | The main button, the switch, bars |
-| `--bad` | `#c2300f` | `#ff8a70` | Missing money, and refusals |
+| `--page` | `#eef1f7` | `#0a1126` | Page background |
+| `--card` | `#ffffff` | `#131d3b` | Cards |
+| `--sunk` | `#eef1f7` | `#1f2b52` | Inputs, quiet buttons, quotes |
+| `--ink`, `--ink2` | `#0d1426`, `#4c566d` | `#f3f6ff`, `#aebbdd` | Text, and smaller text |
+| `--btn` | `#0a46e4` | `#104bec` | The main button, the switch, bars |
+| `--bad` | `#c2300f` | `#ff9a83` | Missing money, and refusals |
+
+Each theme has **one blue**, for the front page, the week card, the buttons and the bars. The dark surfaces are the same blue with the light taken out, not grey, so both themes look like one product.
 
 All text has a contrast of at least 4.5 to 1. No meaning is carried by colour alone: a missing amount also has a minus sign and the word "Short".
 
@@ -51,6 +53,16 @@ We do not use small capital labels above titles, numbered sections, gradients, g
 - The column under the pointer springs up and its neighbours duck a little. It overshoots and then settles.
 - A press plucks the column. Dragging a finger along the week works too. Tab moves from day to day on the keyboard, and Escape closes the card.
 
+## The front page speaks to everybody
+
+It shows no person, no date and no balance of anybody. The columns there carry words ("Clears", "Bounces") and names of payments that everybody knows. Riya's real amounts start on the dashboard, which says that it is a sample.
+
+"Code decides, AI explains, you approve" is shown by doing it: three low blocks with a small graph, a short chat and a button. The graph only changes when the visitor presses the button.
+
+## Spending bars
+
+With limits, every bar shows how much of its own limit is used, so the limits of all rows stand on one straight line. What goes past the line is coral. A bar that would leave the row is cut, like a tall column.
+
 ## Movement
 
 Things move because somebody did something. Nothing loops, except while we wait for an answer.
@@ -63,6 +75,8 @@ Things move because somebody did something. Nothing loops, except while we wait 
 | Buttons | The hover colour rises as five columns in about 0.9 seconds. The first one is where the pointer came in, and the others follow from there. The hover colour always suits the words that are there, so the words never change colour. The button leans a few pixels to the pointer. A press squeezes it, and it springs back |
 | Menu and lists | One highlight glides from row to row in about half a second. Its front edge runs ahead, so it stretches and then closes up. It keeps its speed when the pointer moves on, and never starts again from a standstill (`Hover.tsx`) |
 | Everything else under a pointer | `--soft`, 0.7 to 1 second. Only presses, columns and switches bounce (`--spring`) |
+| The three blocks on the front page | The colour of a block rises by a twentieth. Its words stay still |
+| Spending bars | The row under the pointer stays, and the others fade back |
 | Menu icons | Each does what it stands for: the lock opens, the tick is drawn, the columns rise |
 | A payment under the pointer | Its day leans out in the graph and the other days fade back |
 | Dark mode | The new colours rise across the page as five columns |

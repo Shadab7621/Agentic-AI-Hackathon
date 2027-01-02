@@ -25,7 +25,7 @@ const push = (away: number) => (1 - 1.5 * away * away) * Math.exp(-1.2 * away * 
  * One column for each day, standing on a line that is ₹0. Hovering, tapping or using the
  * keyboard makes a column spring up, and shows the payments of that day.
  */
-export function DayColumns({ days, before, scale }: { days: Day[]; before?: number[]; scale: Scale }) {
+export function DayColumns({ days, before, scale, label = 'Balance at the end of each day' }: { days: Day[]; before?: number[]; scale: Scale; label?: string }) {
   const plot = useRef<HTMLDivElement>(null);
   const tip = useRef<HTMLDivElement>(null);
   const springs = useRef<Spring[]>([]);
@@ -184,7 +184,7 @@ export function DayColumns({ days, before, scale }: { days: Day[]; before?: numb
   }, [open, heights, days.length]);
 
   return (
-    <div className="cols" style={{ '--n': days.length } as React.CSSProperties} role="group" aria-label="Balance at the end of each day">
+    <div className="cols" style={{ '--n': days.length } as React.CSSProperties} role="group" aria-label={label}>
       <div className="in">
         <div
           ref={plot}
@@ -207,7 +207,7 @@ export function DayColumns({ days, before, scale }: { days: Day[]; before?: numb
                 type="button"
                 className={`col${lit === i ? ' on' : ''}${down ? ' neg' : ''}${tall ? ' tall' : ''}${was !== undefined && was !== d.balance ? ' moved' : ''}`}
                 style={{ '--i': i, '--f': up, '--g': down / DEEP, '--y': down ? down : -up, '--w': -heightOf(was ?? 0, scale) } as React.CSSProperties}
-                aria-label={`${d.long}: ${formatInr(d.balance)}. ${d.payments.map((p) => `${p.name} ${formatInr(p.amount_paise)}${p.paused ? ', paused' : ''}`).join(', ')}`}
+                aria-label={d.words ? `${d.long}: ${d.words.level}. ${d.words.note}` : `${d.long}: ${formatInr(d.balance)}. ${d.payments.map((p) => `${p.name} ${formatInr(p.amount_paise)}${p.paused ? ', paused' : ''}`).join(', ')}`}
                 onFocus={(e) => {
                   if (!e.currentTarget.matches(':focus-visible')) return;
                   lean(i + 0.5);
@@ -223,24 +223,27 @@ export function DayColumns({ days, before, scale }: { days: Day[]; before?: numb
                 </span>
                 <i className="was" />
                 <span className="lv">
-                  <Rupees paise={d.balance} />
+                  {d.words ? <span>{d.words.level}</span> : <Rupees paise={d.balance} />}
                 </span>
               </button>
             );
           })}
           <div ref={tip} className={day ? 'tip on' : 'tip'} aria-hidden="true">
             <b>{shown.long}</b>
-            {shown.payments.length === 0 && <span>In the account now</span>}
+            {shown.words && <span>{shown.words.note}</span>}
+            {!shown.words && shown.payments.length === 0 && <span>In the account now</span>}
             {shown.payments.map((p) => (
               <span key={p.id} className={p.paused ? 'off' : undefined}>
                 {p.name}
                 <em>{p.paused ? 'Paused' : `−${formatInr(p.amount_paise)}`}</em>
               </span>
             ))}
-            <span className="sum">
-              {shown.balance < 0 ? 'Short' : 'Left'}
-              <em>{formatInr(Math.abs(shown.balance))}</em>
-            </span>
+            {!shown.words && (
+              <span className="sum">
+                {shown.balance < 0 ? 'Short' : 'Left'}
+                <em>{formatInr(Math.abs(shown.balance))}</em>
+              </span>
+            )}
           </div>
         </div>
         <div className="days" aria-hidden="true">
@@ -249,7 +252,7 @@ export function DayColumns({ days, before, scale }: { days: Day[]; before?: numb
             return (
               <span key={d.key} className={lit === i ? 'on' : undefined} style={{ '--i': i } as React.CSSProperties}>
                 <b>{d.label}</b>
-                <small>{names.length > 2 ? `${names.length} payments` : listOf(names).replace(' and ', ', ') || (d.payments.length ? 'All paused' : '')}</small>
+                <small>{d.words ? d.words.under : names.length > 2 ? `${names.length} payments` : listOf(names).replace(' and ', ', ') || (d.payments.length ? 'All paused' : '')}</small>
               </span>
             );
           })}

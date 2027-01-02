@@ -155,6 +155,7 @@ test("one enough fix is not needed 'as well'", () => {
   for (const text of [
     "You need to skip Gym as well for the Laptop EMI to go through, leaving ₹52.",
     "You must also skip Gym.",
+    "Sirf Netflix nahi, Gym ko bhi rokna hoga.",
     "Gym bhi band karna padega agar aap chahte hain ki sab payments safe ho jayein.",
   ]) assert.notDeepEqual(wrongCase(`${netflix} ${text}`, [FORECAST]), [], text);
   for (const text of [
@@ -162,5 +163,78 @@ test("one enough fix is not needed 'as well'", () => {
     "You need to skip Gym instead.",
     "If you skip both Gym and Netflix, you have ₹701 left.",
     "You do not need to skip Netflix as well as Gym.",
+    "Sirf Netflix nahi, Gym skip karo.",
   ]) assert.deepEqual(wrongCase(`${netflix} ${text}`, [FORECAST]), [], text);
+});
+
+/** Her week after the gym was paused: nothing fails any more. */
+const WITHOUT_GYM = {
+  ...FORECAST,
+  status: "ok",
+  payments: (FORECAST.payments as { id: string }[]).filter((p) => p.id !== "gym"),
+  fixes: [],
+  add_money: null,
+  what_if: [
+    { if_she_skips_only: [], enough: true, lowest_balance_paise: 5200 },
+    { if_she_skips_only: ["Netflix"], enough: true, lowest_balance_paise: 70100 },
+  ],
+};
+
+test("a fix that is enough is never called 'not enough'", () => {
+  for (const text of [
+    "Skipping Netflix leaves ₹701, but you still have ₹4,200 due for Laptop EMI on 6 Jan, so skipping Netflix alone is not enough.",
+    "Skipping Netflix isn't enough.",
+    "Sirf Netflix skip karna kaafi nahi hoga.",
+    "सिर्फ नेटफ्लिक्स रोकना काफी नहीं है।",
+    "Your Laptop EMI fails on 6 Jan.",
+  ]) assert.notDeepEqual(wrongCase(text, [WITHOUT_GYM]), [], text);
+  for (const text of ["Skipping Netflix would leave ₹701, but you do not need to.", "Nothing fails, and ₹52 is left."]) {
+    assert.deepEqual(wrongCase(text, [WITHOUT_GYM]), [], text);
+  }
+  assert.notDeepEqual(wrongCase("Skipping the gym is not enough.", [FORECAST]), []);
+  for (const text of [
+    "Skipping only Netflix is not enough, but skipping Gym is.",
+    "Netflix alone is not enough, so skip Gym.",
+    "If you don't skip Gym, your balance is not enough.",
+    "Your balance is not enough for the Laptop EMI, so skip Gym.",
+  ]) assert.deepEqual(wrongCase(text, [FORECAST]), [], text);
+});
+
+test("nobody is told that all is well while a payment fails", () => {
+  for (const text of ["All your payments will go through, you are safe.", "Nothing will fail this week.", "Aap safe hain.", "Your payments are fine."]) {
+    assert.notDeepEqual(wrongCase(text, [FORECAST]), [], text);
+  }
+  for (const text of [
+    "You are not safe.",
+    "Skip Gym once. Then every payment goes through.",
+    "Once you add ₹1,447, all your payments go through.",
+    "Pause Gym once and you are safe.",
+    "You are safe until 6 Jan.",
+  ]) assert.deepEqual(wrongCase(text, [FORECAST]), [], text);
+});
+
+test("a price, a balance or a day beside the wrong thing is caught", () => {
+  for (const text of [
+    "Your balance is ₹14,000 and your Rent is ₹19,500.",
+    "Aapka balance ₹14,000 hai aur Rent ₹19,500 hai.",
+    "Your Rent is ₹4,200.",
+    "Laptop EMI fails on 15 Jan.",
+    "Your EMI will bounce on 5 January.",
+    "Your first payment fails on 9 Jan.",
+  ]) assert.notDeepEqual(wrongCase(text, [FORECAST]), [], text);
+  for (const text of [
+    "Your balance is ₹19,500 and your Rent is ₹14,000.",
+    "Gym and Netflix: ₹1,499 and ₹649.",
+    "Rent ₹14,000 hai, 5 Jan ko.",
+    "Laptop EMI fails on 6 Jan, and Phone on 7 Jan.",
+    "Add ₹1,447 by 5 Jan or your Laptop EMI will fail.",
+    "5 Jan tak ₹1,447 add karo, warna EMI fail hogi.",
+    "Your Laptop EMI is ₹848 short on 6 Jan.",
+  ]) assert.deepEqual(wrongCase(text, [FORECAST]), [], text);
+});
+
+test("'either one works' is false when only one of them does", () => {
+  for (const text of ["Skipping Gym or Netflix works, so you can stop either one.", "जिम रोकने या नेटफ्लिक्स रोकने से यह ठीक हो जाएगा।"]) {
+    assert.notDeepEqual(wrongCase(text, [FORECAST]), [], text);
+  }
 });

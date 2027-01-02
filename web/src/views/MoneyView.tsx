@@ -7,14 +7,14 @@ import { SpendingBars } from '@/components/SpendingBars';
 import { formatInr, formatMonth, formatShortDate } from '@/lib/format';
 
 export function MoneyView() {
-  const { month, loading } = useApp();
+  const { month, loading, error } = useApp();
   const name = formatMonth(month.month).replace(/ \d+$/, '');
   const bills = month.subscriptions.reduce((sum, s) => sum + s.amount_paise, 0);
 
   if (loading) {
     return (
-      <section className="card" role="status" aria-busy="true">
-        <p className="hint">Adding up your month.</p>
+      <section className="card" role="status" aria-busy={!error}>
+        <p className="hint">{error ? 'The server did not answer. Press “Try again” above.' : 'Adding up your month.'}</p>
       </section>
     );
   }

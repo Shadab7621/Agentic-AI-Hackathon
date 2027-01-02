@@ -34,7 +34,7 @@ function correction(wrong: string[], mixed: string[], banned: string[], language
     return `Your answer was not shown. These amounts are not in any tool result: ${wrong.join(", ")}. Answer again and use only amounts copied from the tool results, in digits. Call a tool if you have not yet.`;
   }
   if (mixed.length > 0) {
-    return `Your answer was not shown. It gave the amount of one case for another case. The right ones are: ${mixed.join(" ")} Answer again.`;
+    return `Your answer was not shown. It said something about her payments that is not true. This is true: ${mixed.join(" ")} Answer again.`;
   }
   if (banned.length > 0) {
     return `Your answer was not shown because of this: "${banned.join(" ")}" You can only prepare a plan. Nothing is paused or approved yet, a plan exists only after propose_plan worked, protected payments must be paid, the optional ones are not protected, nobody knows what her bank or shop charges, guesses such as "likely" are not allowed, and dates are written like 6 Jan. If there is no plan, do not mention one. Answer again.`;

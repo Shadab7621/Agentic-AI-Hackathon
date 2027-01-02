@@ -7,6 +7,7 @@ import { useApp } from '@/components/AppProvider';
 import { formatInr } from '@/lib/format';
 import { CEDAR_POLICY_SNIPPET } from '@/lib/mock-data';
 import type { ScheduledPayment } from '@/lib/types';
+import { canPause } from '@/lib/week';
 
 const CAN = [
   'Read your forecast, and the totals of last month.',
@@ -16,7 +17,7 @@ const CAN = [
 const NEVER = [
   'Prepare a plan that skips a protected payment, such as rent, an EMI or the phone.',
   'Approve a plan, or press any button that is yours.',
-  'Change your balance. Only code does the sums, and we check every amount the AI writes.',
+  'Change your balance. Only code does the sums, and it checks that every amount the AI writes comes from your data.',
   'Turn itself back on after you switch it off.',
   'Read another visitor’s data, or change a plan after you saw it.',
   'Move money, reach your bank, or pause an autopay. Close Call can’t do that at all.',
@@ -51,8 +52,8 @@ export function RulesView() {
         <AiSwitch />
       </header>
       <div className="two">
-        <PaymentList title="Never paused" list={forecast.payments.filter((p) => p.level !== 'optional')} none="No rent, EMI or bill in the next 14 days." />
-        <PaymentList title="Can be paused once" list={forecast.payments.filter((p) => p.level === 'optional')} none="No optional payment in the next 14 days." />
+        <PaymentList title="Never paused" list={forecast.payments.filter((p) => !canPause(p))} none="No rent, EMI or bill in the next 14 days." />
+        <PaymentList title="Can be paused once" list={forecast.payments.filter(canPause)} none="No payment that can wait in the next 14 days." />
         <section className="card rl yes">
           <h2>The AI can</h2>
           <ul>{CAN.map((t) => <li key={t}>{t}</li>)}</ul>
@@ -61,18 +62,16 @@ export function RulesView() {
           <h2>The AI can never</h2>
           <ul>{NEVER.map((t) => <li key={t}>{t}</li>)}</ul>
         </section>
-        <section className="card wide">
-          <div className="hd">
-            <div>
-              <h2>Three of the real rules</h2>
-              <p className="hint">Written in Cedar, a language for permissions. Anything the rules don’t list is refused.</p>
-            </div>
-            <Link className="btn soft" href="/trick">
-              Try to break them
-            </Link>
-          </div>
+        <details className="card wide">
+          <summary>For developers: three of these rules as code</summary>
+          <p className="hint">Written in Cedar, a language for permissions. Anything the rules don’t list is refused.</p>
           <pre tabIndex={0} aria-label="Rules in Cedar" data-lenis-prevent-horizontal>{CEDAR_POLICY_SNIPPET}</pre>
-        </section>
+        </details>
+      </div>
+      <div className="more">
+        <Link className="btn blue" href="/trick">
+          Try to break these rules
+        </Link>
       </div>
       <p className="small">
         Close Call draws on the OWASP Top 10 for Agentic Applications and the RBI’s voluntary guidance on responsible AI in finance (December 2026).

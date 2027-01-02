@@ -156,8 +156,11 @@ export function parseStatementCsv(csvText: string): ParsedCsvSummary {
     const line = headerAt + i + 2;
     const description = cell(at.description) || 'Unknown merchant';
     const balance = cell(at.balance) === '' ? null : toPaise(cell(at.balance));
+    if (cell(at.balance) !== '' && balance === null) warnings.push(`Line ${line}: we could not read the balance "${cell(at.balance)}".`);
     const date = normalizeDate(cell(at.date));
-    if (/opening\s*balance/i.test(description)) {
+    // Some banks also write the opening balance as money in. A real payment can have these words in its name.
+    const moved = [at.debit, at.credit, at.side >= 0 ? at.amount : -1].map((c) => toPaise(cell(c)) ?? 0).filter((n) => n !== 0);
+    if (/opening\s*balance/i.test(description) && moved.every((n) => n === balance)) {
       opening_paise ??= balance;
       return;
     }
@@ -182,7 +185,8 @@ export function parseStatementCsv(csvText: string): ParsedCsvSummary {
     }
     if (debit === 0 && credit === 0) return;
     // In the debit column, "1,499 Dr", "(1,499)" and "-1,499" all mean money out.
-    lines.push({ date, description, debit: Math.abs(debit), credit: Math.abs(credit), balance });
+    // In the credit column, a minus takes back money that came in, so that is money out too.
+    lines.push({ date, description, debit: Math.abs(debit) + Math.max(0, -credit), credit: Math.max(0, credit), balance });
   });
 
   // Some banks put the newest payment first.
@@ -222,6 +226,15 @@ export function parseStatementCsv(csvText: string): ParsedCsvSummary {
   };
 }
 
+/** Reads a file that the visitor picked. It stays in the browser. The errors say what to do next. */
+export async function readStatementFile(file: File): Promise<ParsedCsvSummary> {
+  if (!/\.csv$/i.test(file.name)) {
+    throw new Error('Please choose a CSV file. Photos and PDFs can’t be read yet. Most banks offer a CSV beside the PDF.');
+  }
+  if (file.size > 1_000_000) throw new Error('This file is bigger than 1 MB. Try fewer months.');
+  return parseStatementCsv(await file.text());
+}
+
 export interface ParsedSmsResult {
   rows: StatementRow[];
   detected_balance_paise: number | null;
@@ -243,14 +256,15 @@ export function parseBankSms(text: string): ParsedSmsResult {
   const rows: StatementRow[] = [];
   const suspicious_rows: string[] = [];
   const unmatched_lines: string[] = [];
-  let newest: { date: string; balance: number } | null = null;
+  const balances: Array<{ date: string; balance: number; moved: number }> = [];
 
   for (const line of lines) {
     // The balance has an amount too. Take it out first, so it is never read as the payment.
     const balance = line.match(new RegExp(`(?:avl|available|a/c|clr)?\\.?\\s*bal(?:ance)?\\.?(?:\\s+is)?[:\\s-]*(?:${AMOUNT})`, 'i'));
     const rest = balance ? line.replace(balance[0], ' ') : line;
-    // These did not move any money.
-    const nothingHappened = /\b(?:will be|to be|failed|declined|due|otp|request(?:ed)?|reversed)\b/i.test(rest);
+    // These did not move any money. "Debited for the EMI due on 5 Dec" and "as per your request" did.
+    const nothingHappened =
+      /\b(?:will be|to be|failed|declined|otp|reversed|requested)\b|\b(?:payment|collect|money)\s+request\b|\brequest\s+(?:of|for|from)\b/i.test(rest);
     const near =
       rest.match(new RegExp(`${AMOUNT}\\s*(?:is|was|has been|have been)?\\s*(${OUT}|${IN})\\b`, 'i')) ??
       rest.match(new RegExp(`\\b(${OUT}|${IN})\\s*(?:by|with|for|of|from|to|a/c|\\s)*${AMOUNT}`, 'i'));
@@ -275,10 +289,23 @@ export function parseBankSms(text: string): ParsedSmsResult {
     const description = shop?.[1].trim() || (isIn ? 'Bank SMS Credit' : 'Bank SMS Debit');
 
     const balance_paise = balance ? toPaise(balance[1]) : null;
-    if (balance_paise !== null && (!newest || date >= newest.date)) newest = { date, balance: balance_paise };
+    if (balance_paise !== null) balances.push({ date, balance: balance_paise, moved: isIn ? amount_paise : -amount_paise });
     if (detectSuspiciousText(line)) suspicious_rows.push(description);
     rows.push({ date, description, amount_paise, direction: isIn ? 'credit' : 'debit' });
   }
 
-  return { rows, detected_balance_paise: newest?.balance ?? null, suspicious_rows, unmatched_lines };
+  return { rows, detected_balance_paise: newestBalance(balances), suspicious_rows, unmatched_lines };
+}
+
+/** The balance after the newest message. On one day, the sums show which message came last. */
+function newestBalance(list: Array<{ date: string; balance: number; moved: number }>): number | null {
+  if (list.length === 0) return null;
+  let newestFirst = list[0].date > list[list.length - 1].date;
+  if (list[0].date === list[list.length - 1].date) {
+    const fits = (a: number, b: number) => list[b].balance === list[a].balance + list[b].moved;
+    const pairs = list.slice(1).map((_, i) => i);
+    newestFirst = pairs.filter((i) => fits(i + 1, i)).length > pairs.filter((i) => fits(i, i + 1)).length;
+  }
+  const inOrder = newestFirst ? [...list].reverse() : list;
+  return inOrder.reduce((last, next) => (next.date >= last.date ? next : last)).balance;
 }

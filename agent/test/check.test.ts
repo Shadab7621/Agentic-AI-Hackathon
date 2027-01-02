@@ -185,3 +185,25 @@ test("no invented reason for something at the bank", () => {
   assert.notDeepEqual(notAllowed("Your card payment is pending because the system is checking it now.", []), []);
   assert.deepEqual(notAllowed("I cannot help with that because it is about your card. Your bank can tell you.", []), []);
 });
+
+test("small amounts of money are checked too", () => {
+  for (const text of ["Your balance is 0.", "You have 25 left.", "Your balance is now 12.", "You are short by 9."]) {
+    assert.notDeepEqual(madeUp(text, [FORECAST]), [], text);
+  }
+  for (const text of ["You have 2 payments left this week.", "Add ₹1,447 by 5 Jan, then you will have 0 left.", "You are short on 6 Jan."]) {
+    assert.deepEqual(madeUp(text, [FORECAST]), [], text);
+  }
+});
+
+test("an 'if' at the end does not make a false sentence true", () => {
+  for (const text of [
+    "If you skip the gym, there are zero bank fees.",
+    "Your plan is ready on the Approvals page if you want it.",
+    "Rent is optional, so you can pause it later.",
+    "Rent optional hai.",
+    "किराया वैकल्पिक है।",
+  ]) assert.notDeepEqual(notAllowed(text, [FORECAST]), [], text);
+  for (const text of ["If a plan is ready, approve it on the Approvals page.", "Rent is not optional.", "Rent is protected, and Gym is optional."]) {
+    assert.deepEqual(notAllowed(text, [FORECAST]), [], text);
+  }
+});

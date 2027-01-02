@@ -118,6 +118,7 @@ fn service(door: Door) -> Service {
         rulebook: Rulebook::load().unwrap(),
         store: Arc::new(Store::memory()),
         ai: None,
+        calendar: None,
         limits: Limits::from_setting(None),
     }
 }

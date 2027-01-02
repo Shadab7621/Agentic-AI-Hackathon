@@ -220,7 +220,7 @@ fn unusual(row: &BankRow, usual: i64) -> Unusual {
         amount_paise: row.amount_paise,
         reason: format!(
             "About {} times your usual payment of {}.",
-            row.amount_paise / usual,
+            (row.amount_paise + usual / 2) / usual,
             rupees(usual)
         ),
     }

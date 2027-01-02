@@ -17,6 +17,8 @@ export interface Day {
   before: number;
   balance: number;
   payments: { id: string; name: string; amount_paise: number; paused: boolean }[];
+  /** Words in place of amounts, for the picture on the front page. It belongs to nobody. */
+  words?: { level: string; under: string; note: string };
 }
 
 const utc = (iso: string) => new Date(`${iso}T00:00:00Z`);
@@ -72,7 +74,8 @@ export function daysOf(f: ForecastResponse, skip: string[] = []): Day[] {
 /** The lowest balance after any payment that is not paused. */
 export const lowestLeft = (f: ForecastResponse) => Math.min(f.balance_paise, ...f.payments.map((p) => p.balance_after_paise));
 
-export const canPause = (p: ScheduledPayment) => p.level === 'optional';
+/** The same rule as in the guard: only protected payments can never be paused. */
+export const canPause = (p: ScheduledPayment) => p.level !== 'protected';
 
 /* ---------- How tall each column is ---------- */
 

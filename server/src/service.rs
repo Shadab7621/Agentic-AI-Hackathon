@@ -8,6 +8,7 @@ use serde_json::Value;
 use crate::app::{self, Request, problem};
 use crate::ask::{Ai, ask};
 use crate::limits::Limits;
+use crate::remind::{Calendar, remind};
 use crate::store::Store;
 
 /// The biggest request we accept: 1 MB.
@@ -20,6 +21,8 @@ pub struct Service {
     pub store: Arc<Store>,
     /// Only Riya's door can send questions to the AI.
     pub ai: Option<Ai>,
+    /// Only Riya's door can add a reminder.
+    pub calendar: Option<Calendar>,
     pub limits: Limits,
 }
 
@@ -59,9 +62,11 @@ impl Service {
             now,
             new_id: uuid::Uuid::new_v4().to_string(),
         };
-        match &self.ai {
-            Some(ai) if request.method == "POST" && request.path == "/ask" => {
-                ask(&self.store, ai, &self.limits, &request).await
+        let parts: Vec<&str> = request.path.trim_matches('/').split('/').collect();
+        match (request.method.as_str(), parts.as_slice(), &self.ai, &self.calendar) {
+            ("POST", ["ask"], Some(ai), _) => ask(&self.store, ai, &self.limits, &request).await,
+            ("POST", ["actions", id, "remind"], _, Some(calendar)) => {
+                remind(&self.rulebook, &self.store, calendar, &self.limits, &request, id).await
             }
             _ => app::run(&self.rulebook, &self.store, &request).await,
         }

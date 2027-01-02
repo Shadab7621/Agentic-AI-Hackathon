@@ -10,6 +10,8 @@ pub const DAYS_AHEAD: u64 = 14;
 
 /// Weekends and holidays move a payment by a day or two.
 const DAYS_MOVED: i64 = 3;
+/// A bank tries a bounced payment again within about this many days.
+const DAYS_TO_RETRY: i64 = 10;
 
 /// Words we look for, and what they mean. Checked from top to bottom, so a
 /// protected word always wins over an optional one.
@@ -278,6 +280,11 @@ pub fn find_recurring(rows: &[BankRow], today: &str) -> Vec<Payment> {
     found
 }
 
+/// A bill that bounced and was taken again a few days later is still one bill.
+fn taken_again(later: &Paid, earlier: &Paid) -> bool {
+    later.1.amount_paise == earlier.1.amount_paise && (later.0 - earlier.0).num_days() <= DAYS_TO_RETRY
+}
+
 /// Every monthly payment to one shop. There can be two, like two loans.
 fn series<'a>(shop: &mut Vec<Paid<'a>>) -> Vec<[Paid<'a>; 3]> {
     let Some((end, last)) = shop.last().copied() else {
@@ -286,7 +293,9 @@ fn series<'a>(shop: &mut Vec<Paid<'a>>) -> Vec<[Paid<'a>; 3]> {
     let automatic = known(&last.description).is_some()
         || AUTOMATIC.iter().any(|word| has(&words(&last.description), word));
     let must_be_paid = known(&last.description).is_some_and(|(.., level)| level == Level::Protected);
-    let once_a_month = shop.windows(2).all(|two| (two[1].0 - two[0].0).num_days() > 20);
+    let mut bills = shop.clone();
+    bills.dedup_by(|later, earlier| taken_again(later, earlier));
+    let once_a_month = bills.windows(2).all(|two| (two[1].0 - two[0].0).num_days() > 20);
     // An old payment cannot be due again, so start only from the last month.
     let recent = |date: NaiveDate| (end - date).num_days() <= 31 + DAYS_MOVED;
 
@@ -300,7 +309,7 @@ fn series<'a>(shop: &mut Vec<Paid<'a>>) -> Vec<[Paid<'a>; 3]> {
     }
 
     let mut found = Vec::new();
-    let mut take_all = |alike: fn(i64, i64) -> bool| {
+    let mut take_all = |shop: &mut Vec<Paid<'a>>, alike: fn(i64, i64) -> bool| {
         let mut i = shop.len();
         while i > 0 {
             i -= 1;
@@ -313,14 +322,15 @@ fn series<'a>(shop: &mut Vec<Paid<'a>>) -> Vec<[Paid<'a>; 3]> {
         }
     };
     // First the exact amounts. Then a phone bill, or a price that went up.
-    take_all(|a, b| a == b);
+    take_all(shop, |a, b| a == b);
     if automatic {
-        take_all(|a, b| a.max(b) <= a.min(b) + a.min(b) / 2);
+        take_all(shop, |a, b| a.max(b) <= a.min(b) + a.min(b) / 2);
     }
     // An electricity or card bill can double. If a bill that must be paid comes
     // once a month, any amount counts: missing it would be worse.
     if must_be_paid && once_a_month {
-        take_all(|_, _| true);
+        shop.dedup_by(|later, earlier| taken_again(later, earlier));
+        take_all(shop, |_, _| true);
     }
     found
 }

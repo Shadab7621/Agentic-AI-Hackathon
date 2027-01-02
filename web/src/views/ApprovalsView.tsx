@@ -3,6 +3,7 @@
 import React, { useEffect, useState } from 'react';
 import Link from 'next/link';
 import { useApp } from '@/components/AppProvider';
+import { Reminder } from '@/components/Reminder';
 import { formatCountdown, formatInr, shortHash } from '@/lib/format';
 import { listOf } from '@/lib/week';
 import type { ProposedAction } from '@/lib/types';
@@ -64,9 +65,11 @@ export function ApprovalsView() {
         : { good: false, text: answer.message ?? 'The guard refused this.', rule: answer.rule };
     });
 
-  /** What a reminder tool such as n8n receives after the approval. */
-  const jobFor = (a: ProposedAction) =>
-    JSON.stringify({ action_id: a.id, type: 'calendar_reminder', title: `${a.title} in your UPI app`, date: forecast.as_of }, null, 2);
+  /** What n8n receives after the approval. The guard makes the real one, with tomorrow's date in India. */
+  const jobFor = (a: ProposedAction) => {
+    const date = new Date(now + 24 * 3600 * 1000).toLocaleDateString('en-CA', { timeZone: 'Asia/Kolkata' });
+    return JSON.stringify({ action_id: a.id, type: 'calendar_reminder', title: `${a.title} in your UPI app`, date }, null, 2);
+  };
   async function copy(a: ProposedAction) {
     try {
       await navigator.clipboard.writeText(jobFor(a));
@@ -168,6 +171,7 @@ export function ApprovalsView() {
                       I’ve paused it
                     </button>
                   </div>
+                  <Reminder plan={a} />
                   <p className="cheat">
                     Want to cheat?
                     <button type="button" className="text" disabled={busy} onClick={() => void approve(a, a.hash)}>
@@ -175,7 +179,7 @@ export function ApprovalsView() {
                     </button>
                   </p>
                   <details>
-                    <summary>What a reminder tool receives</summary>
+                    <summary>What the reminder tool receives</summary>
                     <pre tabIndex={0}>{jobFor(a)}</pre>
                     <button type="button" className="btn soft" onClick={() => void copy(a)}>{copied === a.id ? 'Copied' : 'Copy'}</button>
                   </details>

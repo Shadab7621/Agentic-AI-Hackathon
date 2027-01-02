@@ -3,7 +3,7 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { useApp } from '@/components/AppProvider';
-import { MAX_ROWS, parseBankSms, parseStatementCsv, toPaise, type ParsedCsvSummary } from '@/lib/parsers';
+import { MAX_ROWS, parseBankSms, parseStatementCsv, readStatementFile, toPaise, type ParsedCsvSummary } from '@/lib/parsers';
 import { formatInr, formatShortDate } from '@/lib/format';
 import type { PostRowsRequest } from '@/lib/types';
 
@@ -26,15 +26,25 @@ export function UploadView() {
   const [submitting, setSubmitting] = useState(false);
   const [over, setOver] = useState(false);
   const errorBox = useRef<HTMLDivElement>(null);
+  const found = useRef<HTMLDivElement>(null);
 
   // The button can be far below the message, so bring the message into view.
   useEffect(() => {
     if (error) errorBox.current?.scrollIntoView({ block: 'center' });
   }, [error]);
 
-  function handleCsvText(text: string, name: string) {
+  // On a phone the result is below the screen, and it would look as if nothing happened.
+  useEffect(() => {
+    const first = found.current?.firstElementChild;
+    if (!(parsedCsv || smsResult?.rows.length) || !first) return;
+    if (first.getBoundingClientRect().top < window.innerHeight * 0.6) return;
+    const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    first.scrollIntoView({ block: 'start', behavior: calm ? 'auto' : 'smooth' });
+  }, [parsedCsv, smsResult]);
+
+  async function showCsv(read: () => ParsedCsvSummary | Promise<ParsedCsvSummary>, name: string) {
     try {
-      const parsed = parseStatementCsv(text);
+      const parsed = await read();
       setParsedCsv(parsed);
       setCsvBalance('');
       setFileName(name);
@@ -48,15 +58,7 @@ export function UploadView() {
   async function handleFile(file: File | undefined) {
     if (!file) return;
     setParsedCsv(null);
-    if (file.size > 1_000_000) {
-      setError('This file is bigger than 1 MB. Try fewer months.');
-      return;
-    }
-    if (!/\.csv$/i.test(file.name)) {
-      setError('Please choose a CSV file. Most banks offer one beside the PDF.');
-      return;
-    }
-    handleCsvText(await file.text(), file.name);
+    await showCsv(() => readStatementFile(file), file.name);
   }
 
   async function loadDemoCsv(path: string, label: string) {
@@ -64,7 +66,7 @@ export function UploadView() {
       const res = await fetch(path);
       if (!res.ok) throw new Error('Demo file unavailable');
       const text = await res.text();
-      handleCsvText(text, label);
+      await showCsv(() => parseStatementCsv(text), label);
     } catch {
       setError('Could not load demo CSV file.');
     }
@@ -260,6 +262,7 @@ export function UploadView() {
         </section>
       )}
 
+      <div ref={found} className="results">
       {warnings.length > 0 && (
         <details className="card">
           <summary>
@@ -340,6 +343,7 @@ export function UploadView() {
           </div>
         </section>
       )}
+      </div>
     </div>
   );
 }

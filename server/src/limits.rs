@@ -16,6 +16,8 @@ pub const REQUESTS_A_MINUTE: u32 = 120;
 /// AI questions from one address. Each one costs about one cent.
 pub const ASKS_A_MINUTE: i64 = 6;
 pub const ASKS_A_DAY: i64 = 100;
+/// Calendar reminders from one address. n8n gives us a fixed number of runs.
+pub const REMINDERS_A_DAY: i64 = 10;
 
 pub enum Limits {
     /// Only for testing on your own computer.
@@ -70,5 +72,13 @@ impl Limits {
             return Ok(Some("You have asked enough questions for today. Your forecast still works without the AI."));
         }
         Ok(None)
+    }
+
+    /// Counts one calendar reminder. False means too many from this address today.
+    pub async fn may_remind(&self, store: &Store, ip: &str, now: i64) -> Result<bool, String> {
+        if matches!(self, Self::Off) {
+            return Ok(true);
+        }
+        store.count(&format!("remind#{}#{}", india_day(now), code_for(ip)), REMINDERS_A_DAY, now).await
     }
 }

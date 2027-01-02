@@ -155,7 +155,7 @@ export const INITIAL_MONTH: MonthResponse = {
       "date": "2026-12-16",
       "name": "SmileCare Dental Clinic - Emergency",
       "amount_paise": 1380000,
-      "reason": "About 14 times your usual payment of ₹940."
+      "reason": "About 15 times your usual payment of ₹940."
     }
   ],
   "goals": [

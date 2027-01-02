@@ -6,6 +6,7 @@ import { formatInr } from '@/lib/format';
 import { listOf } from '@/lib/week';
 import type { ApproveResponse, ProposedAction } from '@/lib/types';
 import { useApp } from './AppProvider';
+import { Reminder } from './Reminder';
 import type { Week } from './useWeek';
 
 const textOf = (err: unknown) => (err instanceof Error ? err.message : 'Something went wrong. Please try again.');
@@ -41,8 +42,8 @@ export function FixPanel({ week }: { week: Week }) {
   const approve = () =>
     run(async () => {
       const plan = await proposeAction(week.choice.skip, `Pause ${names} once`, left);
-      if (plan.left_paise !== left) {
-        setProblem('The amounts have changed. Look at the plan again before you approve it.');
+      if (plan.left_paise !== left || [...plan.skip].sort().join() !== [...week.choice.skip].sort().join()) {
+        setProblem('The plan has changed. Look at the plan again before you approve it.');
         return;
       }
       check(await approveAction(plan, plan.hash));
@@ -69,6 +70,7 @@ export function FixPanel({ week }: { week: Week }) {
           </li>
         </ol>
         <p className="hint">Close Call can’t touch your bank, so nothing changes until you do this.</p>
+        <Reminder key={approved.id} plan={approved} />
         {alert}
         <Act>
           <button type="button" className="btn blue" disabled={busy} onClick={() => void run(() => confirmPausedAction(approved.id))}>

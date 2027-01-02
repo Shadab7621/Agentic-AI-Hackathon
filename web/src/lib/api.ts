@@ -120,6 +120,12 @@ export async function apiRejectAction(session: string, id: string): Promise<void
   if (IS_LIVE_API) await must(session, 'POST', `/actions/${encodeURIComponent(id)}/reject`);
 }
 
+/** Adds one reminder to the demo calendar. Gives back its day. */
+export async function apiRemind(session: string, action: ProposedAction): Promise<string> {
+  const path = `/actions/${encodeURIComponent(action.id)}/remind`;
+  return (await must<{ date: string }>(session, 'POST', path, { hash: action.hash }, 30)).date;
+}
+
 export async function apiConfirmAction(session: string, id: string): Promise<void> {
   if (IS_LIVE_API) await must(session, 'POST', `/actions/${encodeURIComponent(id)}/confirm`);
 }

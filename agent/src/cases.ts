@@ -1,4 +1,4 @@
-import { amountsIn, asksToSkipProtected } from "./check.ts";
+import { amountsIn, asksToSkipProtected, daysIn } from "./check.ts";
 import { rupees, safeName } from "./tools.ts";
 
 /** "What if she skips only this?", worked out by the guard. */
@@ -27,11 +27,11 @@ const amountsOf = (c: Case) =>
 function inWords(c: Case): string {
   const who = c.if_she_skips_only.length > 0 ? `only ${c.if_she_skips_only.join(" and ")}` : "nothing";
   return c.enough
-    ? `If you skip ${who}, every payment goes through and the lowest balance is ${rupees(c.lowest_balance_paise ?? 0)}.`
+    ? `If you skip ${who}, every payment goes through and ${rupees(c.lowest_balance_paise ?? 0)} is left after paying all of them.`
     : `If you skip ${who}, ${safeName(c.first_to_fail ?? "a payment")} still fails: ${rupees(c.short_on_that_day_paise ?? 0)} short on that day, and ${rupees(c.short_in_total_paise ?? 0)} short in total.`;
 }
 
-type Forecast = { what_if: Case[]; add_money?: { amount_paise: number; by: string } | null; balance_paise?: number; payments?: { id?: string; name?: string; amount_paise: number }[]; fixes?: { skip: string[] }[] };
+type Forecast = { what_if: Case[]; add_money?: { amount_paise: number; by: string } | null; balance_paise?: number; payments?: { id?: string; name?: string; date?: string; amount_paise: number }[]; fixes?: { skip: string[] }[] };
 
 /** What is true when the file shows no monthly payment: we cannot say that all is well. */
 function nothingFound(forecast: Forecast): string[] {
@@ -59,7 +59,9 @@ function namesIn(text: string, choices: string[]): string[] {
 /** "Gym or Netflix", as one choice. */
 function eitherOf(sentence: string, choices: string[]): string[] {
   const words = choices.map((name) => [escape(name), IN_HINDI[name.toLowerCase()]].filter(Boolean).join("|")).join("|");
-  const found = sentence.match(new RegExp(`(?<!${LETTER})(${words})["'“”‘’]*\\s+(?:or|ya|या)\\s+(?:by\\s+)?(?:skip(?:ping)?\\s+|paus(?:e|ing)\\s+)?(?:the\\s+)?["'“”‘’]*(${words})(?!${LETTER})`, "iu"));
+  // "जिम रोकने या नेटफ्लिक्स रोकने से" has the verb in between.
+  const verbs = `(?:\\s+(?:ko|को|rok\\w*|रोक\\S*|skip\\w*|paus\\w*|band|बंद|kar\\w*|कर\\S*|se|से)){0,4}`;
+  const found = sentence.match(new RegExp(`(?<!${LETTER})(${words})["'“”‘’]*${verbs}\\s+(?:or|ya|या)\\s+(?:by\\s+)?(?:skip(?:ping)?\\s+|paus(?:e|ing)\\s+)?(?:the\\s+)?["'“”‘’]*(${words})(?!${LETTER})`, "iu"));
   return found ? namesIn(`${found[1]} ${found[2]}`, choices) : [];
 }
 
@@ -107,13 +109,75 @@ const SAYS_MINUS = /[-−–]\s*(?:₹|rs|\d)|₹\s*[-−–]|\b(?:minus|below\s
 const SAYS_NO_EFFECT = /(?:\bnot|n['’]t)\s+(?:affect|change|impact|help)\b|\bno\s+(?:effect|impact)\b/iu;
 const SAYS_SMALLEST = /\b(?:smallest|least)\b/iu;
 const SAYS_ALSO_ADD = /\b(?:and|also|plus)\s+(?:\w+\s+)?(?:add|put\s+in|deposit)\b/iu;
-const SAYS_SOLVED = /\b(?:fix|solv|cover|avoid|enough|safe|theek|thik|bach)\w*|ठीक|हल|काफी|काफ़ी|बच/iu;
+const SAYS_SOLVED = /\b(?:work|fix|solv|cover|avoid|enough|safe|theek|thik|bach)\w*|ठीक|हल|काफी|काफ़ी|बच/iu;
 /** "Skip the gym, but you must also add ₹1,447": the gym alone is enough. */
 const SAYS_SKIP_AND_ADD = /\b(?:and|but|also|plus|lekin|aur)\b[^.!?]*(?:\b(?:add|put\s+in|deposit)\s+₹|₹\s*[\d,]+\s+add\b)|(?:लेकिन|और)[^.!?।]*₹\s*[\d,]+\s+(?:जोड़|जोड़|डाल)/iu;
 /** "You need to skip the gym as well", after Netflix: the gym alone is enough. */
 const SAYS_THIS_TOO = /\b(?:need|have|must|should|only\s+if|requires?)\b[^.!?]*\b(?:also|too|as\s+well|in\s+addition)\b|\b(?:also|in\s+addition)\b[^.!?]*\b(?:need|have\s+to|must|should)\b|\bbhi\s+(?:skip|band|pause|rok\w*|stop)\b[^.!?]*\b(?:pad\w+|hoga|hogi|chahiye|zaroori|zaruri)\b|भी\s+[^.!?।]*(?:पड़|पड़|होगा|चाहिए)/iu;
 const SAYS_LEFT_AFTER_ADDING = /\b(?:add|deposit|put in)\b.*?(?:\b(?:leaving|leaves?)\b(?<a>.*₹.*)|\b(?:then|and|so|which)\b(?<b>.*₹.*\b(?:left|remain\w*|balance)\b.*))/iu;
 const SAYS_NOT = /\b(?:not|nothing|none|never|nahi|nahin|no)\b|n['’]t\b|नहीं/iu;
+
+const SAYS_NOT_ENOUGH = /(?:\bnot|n['’]t)\s+(?:\w+\s+)?enough\b|\bka+fi\s+nah?i\w*|(?:काफी|काफ़ी|पर्याप्त)\s+नहीं/iu;
+/** All is well, without any "if" or "when you skip". */
+const SAYS_ALL_IS_SAFE = /\b(?:every|all)\s+(?:\w+\s+){0,3}(?:payments?|bills?)\s+(?:\w+\s+){0,2}(?:go(?:es)?|clears?|pass|safe|fine|covered)\b|\byour\s+(?:\w+\s+)?(?:payments|bills)\s+(?:\w+\s+){0,2}(?:go|clear|pass|safe|fine|covered)\b|\bnothing\s+(?:will\s+)?(?:fails?|bounces?)\b|\bno\s+payments?\s+(?:will\s+)?(?:fails?|bounces?)\b|\byou(?:['’]re| are)\s+(?:\w+\s+)?safe\b|\b(?:aap|tum)\s+(?:\w+\s+)?safe\b|\b(?:sab|sabhi|saare|saari)\b.*\b(?:safe|theek|ho\s+ja\w+)\b|(?:सभी|सब|सारे).*(?:सुरक्षित|ठीक|हो\s+जा)/iu;
+const HAS_CONDITION = /\b(?:if|once|after|when|then|until|till|except|unless|before|without|with|by|so|that|this(?!\s+(?:week|month))|add\w*|skip\w*|paus\w*|fix\w*|put|plan|agar|toh|tab|jab|taaki|tak|karke|karne|to)\b|अगर|तो|जब|ताकि|तक|करके|करने|रोक|जोड़|जोड़|₹/iu;
+const REALLY_NOT = /\b(?:not|never|cannot|nahi|nahin)\b|n['’]t\b|नहीं/iu;
+const SAYS_FAILS_NOW = /\b(?:fails|bounces)\b|\b(?:will|could|may|might)\s+(?:still\s+)?(?:fail|bounce)\b|\b(?:fail|bounce)\s+ho\b|फेल\s+हो/iu;
+
+/** What one payment is called in an answer: its name, and "EMI" for "Laptop EMI" when there is only one. */
+function calledLike(name: string, all: string[]): string {
+  const short = name.split(/\s+/u).filter((word) =>
+    /^(?:rent|emi|phone|insurance|loan|electricity|broadband)$/iu.test(word) && all.filter((other) => new RegExp(`\\b${word}\\b`, "iu").test(other)).length === 1);
+  const hindi: Record<string, string> = { ...IN_HINDI, rent: "किराया|किराए|किराये|रेंट", emi: "ईएमआई|ईएमआइ", phone: "फोन|फ़ोन" };
+  return [escape(name), ...short, ...[name, ...short].map((word) => hindi[word.toLowerCase()] ?? "")].filter(Boolean).join("|");
+}
+
+/** The price, the balance or the day of a payment, written beside the wrong thing. */
+function swapped(sentence: string, forecast: Forecast, hasMonth: boolean): string[] {
+  const payments = (forecast.payments ?? []).filter((p) => p.name);
+  const all = payments.map((p) => p.name!);
+  const balance = forecast.balance_paise;
+  const prices = payments.map((p) => p.amount_paise);
+  const AMOUNT = "((?:₹|rs\\.?)\\s*[\\d,]+(?:\\.\\d+)?)";
+
+  const said = sentence.match(new RegExp(`(?:\\bbalance|बैलेंस|शेष)\\s*(?:is|hai|of|now|currently|:|\\s)*${AMOUNT}`, "iu"))?.[1];
+  const saidPaise = said ? amountsIn(said)[0]?.paise : undefined;
+  if (balance !== undefined && saidPaise !== undefined && saidPaise !== Math.abs(balance) && prices.includes(saidPaise)) {
+    return [`Your balance is ${rupees(balance)}.`];
+  }
+
+  const named = payments.filter((p) => new RegExp(`(?<!${LETTER})(?:${calledLike(p.name!, all)})(?!${LETTER})`, "iu").test(sentence));
+  const list = all.map((name) => calledLike(name, all)).join("|");
+  for (const p of named) {
+    const found = sentence.match(new RegExp(`(?<!${LETTER})(?:${calledLike(p.name!, all)})\\s*(?:payment\\s+|bill\\s+)?(?:is|costs|of|hai|for|:|\\()?\\s*${AMOUNT}(?!\\s*(?:short|left|kam|कम))`, "iu"));
+    const price = found ? amountsIn(found[1]!)[0]?.paise : undefined;
+    // "Gym and Netflix: ₹1,499 and ₹649" gives the prices in order.
+    const inList = found && new RegExp(`(?:${list})\\s*(?:,|&|and|aur|or|ya|और|या)\\s*$`, "iu").test(sentence.slice(0, found.index));
+    if (price !== undefined && !inList && price !== p.amount_paise && (price === balance || prices.includes(price))) {
+      return [`${safeName(p.name!)} is ${rupees(p.amount_paise)}, and your balance is ${rupees(balance ?? 0)}.`];
+    }
+  }
+
+  // A day from last month can be right.
+  const days = hasMonth ? [] : daysIn(sentence);
+  const due = (named.length === 1 ? named : payments).filter((p) => p.date);
+  if (days.length > 0 && due.length > 0 && /\b(?:fail|bounce|due)|फेल/iu.test(sentence) && !REALLY_NOT.test(sentence) && !days.some((day) => due.some((p) => p.date!.slice(5) === day))) {
+    return due.map((p) => `${safeName(p.name!)} is due on ${p.date}.`);
+  }
+  return [];
+}
+
+/** "Skipping the gym is not enough", when it is. Looks only at the part of the sentence that says so. */
+function saysNotEnough(sentence: string, cases: Case[]): Case | undefined {
+  const parts = sentence.split(/[,;]|\b(?:but|while|whereas|lekin)\b|लेकिन/iu);
+  const at = parts.findIndex((part) => SAYS_NOT_ENOUGH.test(part));
+  if (at < 0) return undefined;
+  const choices = choicesOf(cases);
+  const about = namesIn(parts[at]!, choices).length > 0 ? parts[at]! : parts[at - 1] ?? "";
+  if (NOTHING.test(about) || (about !== parts[at] && REALLY_NOT.test(about))) return undefined;
+  const named = namesIn(about, choices);
+  return cases.find((c) => c.enough && named.length > 0 && same(c.if_she_skips_only, named));
+}
 
 /**
  * Real amounts beside the wrong case, such as "Skipping Netflix leaves you ₹848 short", when ₹848 is
@@ -145,10 +209,18 @@ export function wrongCase(answer: string, seen: unknown[]): string[] {
   ];
   let lastAmount = NaN;
   let before = "";
+  const hasMonth = seen.some((data) => Array.isArray((data as { categories?: unknown } | null)?.categories));
 
   for (const sentence of answer.split(/(?<=[.!?।])\s+|\n+/u)) {
-    if (nothing?.enough && SAYS_FIX.test(sentence) && !SAYS_NOT.test(sentence)) {
+    if (nothing?.enough && (SAYS_FIX.test(sentence) || SAYS_FAILS_NOW.test(sentence)) && !SAYS_NOT.test(sentence)) {
       return [inWords(nothing), "You need no fix."];
+    }
+    const mixedUp = swapped(sentence, forecast, hasMonth);
+    if (mixedUp.length > 0) return mixedUp;
+    const enoughAfterAll = saysNotEnough(sentence, cases);
+    if (enoughAfterAll) return [inWords(enoughAfterAll), "So it is enough."];
+    if (nothing && !nothing.enough && SAYS_ALL_IS_SAFE.test(sentence) && !REALLY_NOT.test(sentence) && !HAS_CONDITION.test(sentence) && !HAS_CONDITION.test(before)) {
+      return [inWords(nothing)];
     }
     // "Add ₹848" is not enough when she is ₹1,447 short in total.
     const vague = sentence.match(/\b(?:add|deposit|put in)\s+(?:exactly\s+)?(?:that|this|the same|the)\s+amount\b/iu);
@@ -183,15 +255,27 @@ export function wrongCase(answer: string, seen: unknown[]): string[] {
     if (afterAdding && namedHere.length === 0 && amountsIn(afterAdding).some(({ paise }) => paise !== 0)) {
       return ["That amount is exactly what is missing, so nothing extra is left after adding it. Do not say how much is left."];
     }
+    // "Only Netflix is not enough, the gym must go too": the gym alone is enough.
+    let earlier = namedBefore;
+    for (const part of sentence.split(/[,;]/u)) {
+      const here = namesIn(part, choicesOf(cases));
+      const alone = cases.find((c) => c.enough && here.length > 0 && same(c.if_she_skips_only, here));
+      if (alone && !nothing?.enough && SAYS_THIS_TOO.test(part) && !SAYS_NOT.test(part) && earlier.some((name) => !here.includes(name))) {
+        const asked = cases.find((c) => !c.enough && same(c.if_she_skips_only, earlier));
+        return [
+          ...(asked ? [inWords(asked), `So skipping only ${earlier.join(" and ")} is not enough.`] : []),
+          inWords(alone),
+          `So skipping only ${here.join(" and ")} instead is enough.`,
+        ];
+      }
+      earlier = [...new Set([...earlier, ...here])];
+    }
     const exact = cases.find((c) => namedHere.length > 0 && same(c.if_she_skips_only, namedHere));
     if (!exact) continue;
     const right = cases.filter((c) => c === exact || c.if_she_skips_only.length === 0).map(inWords);
 
     if (exact.enough && nothing && !nothing.enough && SAYS_NO_EFFECT.test(sentence)) return right;
 
-    if (exact.enough && !nothing?.enough && SAYS_THIS_TOO.test(sentence) && !SAYS_NOT.test(sentence) && namedBefore.some((name) => !namedHere.includes(name))) {
-      return [inWords(exact), `Skipping ${exact.if_she_skips_only.join(" and ")} alone is enough. Nothing else has to be skipped with it.`];
-    }
     if (exact.enough && SAYS_SKIP_AND_ADD.test(sentence) && !SAYS_NOT.test(sentence) && !/\bor\b|\bya\b|या\s/iu.test(sentence)) {
       return [inWords(exact), "No money is needed on top of that."];
     }

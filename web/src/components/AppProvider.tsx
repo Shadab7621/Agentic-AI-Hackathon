@@ -12,6 +12,7 @@ import {
   apiGetMonth,
   apiPostRows,
   apiRejectAction,
+  apiRemind,
   apiSetAiSwitch,
   IS_LIVE_API,
 } from '@/lib/api';
@@ -62,6 +63,8 @@ interface AppContextValue {
   approveAction: (action: ProposedAction, hash: string) => Promise<ApproveResponse>;
   rejectAction: (id: string) => Promise<void>;
   confirmPausedAction: (id: string) => Promise<void>;
+  /** Adds one reminder to the demo calendar. Gives back its day. */
+  remind: (action: ProposedAction) => Promise<string>;
   submitRows: (payload: PostRowsRequest) => Promise<void>;
   startOver: () => Promise<void>;
 }
@@ -224,6 +227,15 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
     [mark, setChoice],
   );
 
+  const remind = useCallback(
+    async (action: ProposedAction) => {
+      const date = await apiRemind(session.current, action);
+      mark(action.id, 'collected');
+      return date;
+    },
+    [mark],
+  );
+
   const confirmPausedAction = useCallback(
     async (id: string) => {
       await apiConfirmAction(session.current, id);
@@ -276,12 +288,12 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
     () => ({
       sessionId, aiOn, isLiveApi: IS_LIVE_API, forecast, month, actions, choice, willAdd, isOwnFile, chat, asking,
       loading, error, reload, toggleAi, setChoice, setWillAdd, ask, proposeAction, approveAction, rejectAction,
-      confirmPausedAction, submitRows, startOver,
+      confirmPausedAction, remind, submitRows, startOver,
     }),
     [
       sessionId, aiOn, forecast, month, actions, choice, willAdd, isOwnFile, chat, asking,
       loading, error, reload, toggleAi, setChoice, ask, proposeAction, approveAction, rejectAction,
-      confirmPausedAction, submitRows, startOver,
+      confirmPausedAction, remind, submitRows, startOver,
     ],
   );
 

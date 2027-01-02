@@ -94,6 +94,7 @@ fn the_whole_story_works() {
     let job = app.call(Door::Automation, "POST", &format!("/actions/{id}/collect"), hash);
     assert_eq!(job.body["type"], "calendar_reminder");
     assert_eq!(job.body["action_id"], id);
+    assert_eq!(job.body["date"], "2027-01-02", "tomorrow, on the real calendar");
 
     let answer = app.user("POST", &format!("/actions/{id}/confirm"), Value::Null);
     assert_eq!(answer.body, json!({ "status": "confirmed" }));

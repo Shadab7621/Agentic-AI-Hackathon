@@ -66,6 +66,12 @@ impl Visitor {
         RIYA.clone()
     }
 
+    /// True while every payment here is one from Riya's invented week.
+    /// Somebody's own payments must never reach our demo calendar.
+    pub fn is_sample(&self) -> bool {
+        self.month.payments.iter().all(|p| RIYA.month.payments.contains(p))
+    }
+
     fn make() -> Self {
         let payment = |id: &str, name: &str, day: u32, amount_paise, level| Payment {
             id: id.to_string(),
@@ -255,7 +261,8 @@ fn paused(rulebook: &Rulebook, visitor: &mut Visitor, call: &Call, id: &str) -> 
     }
 }
 
-/// n8n collects an approved plan and gets the job to do.
+/// n8n gets the job from an approved plan, once. The reminder is for tomorrow,
+/// because a pause should be done early.
 fn job(rulebook: &Rulebook, visitor: &mut Visitor, call: &Call, id: &str) -> Reply {
     let Some(i) = visitor.plans.iter().position(|p| p.id == id) else {
         return not_found();
@@ -267,7 +274,7 @@ fn job(rulebook: &Rulebook, visitor: &mut Visitor, call: &Call, id: &str) -> Rep
                 "action_id": collected.id,
                 "type": "calendar_reminder",
                 "title": format!("{} in your UPI app", collected.title),
-                "date": visitor.month.today,
+                "date": india_date(call.now, 1),
             });
             visitor.plans[i] = collected;
             reply(200, job)
@@ -298,11 +305,16 @@ fn ai_may_read(rulebook: &Rulebook, visitor: &Visitor) -> Result<(), Refusal> {
     Err(Refusal { rule: answer.rule, message: "The AI is switched off.".to_string() })
 }
 
+/// The real date in India, some days from now.
+fn india_date(now: i64, days: i64) -> String {
+    const INDIA: i64 = 5 * 3600 + 1800;
+    DateTime::from_timestamp(now + INDIA + days * 24 * 3600, 0)
+        .map_or_else(String::new, |t| t.date_naive().to_string())
+}
+
 /// The daily count starts again at midnight in India.
 fn start_new_day(visitor: &mut Visitor, now: i64) {
-    const INDIA: i64 = 5 * 3600 + 1800;
-    let day = DateTime::from_timestamp(now + INDIA, 0)
-        .map_or_else(String::new, |t| t.date_naive().to_string());
+    let day = india_date(now, 0);
     if visitor.proposals_day != day {
         visitor.proposals_day = day;
         visitor.proposals_today = 0;

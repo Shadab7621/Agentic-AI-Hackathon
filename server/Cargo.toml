@@ -7,11 +7,13 @@ edition = "2024"
 aws-config = "1"
 aws-sdk-dynamodb = "1"
 aws-sdk-lambda = "1"
+aws-sdk-secretsmanager = "1"
 guard = { path = "../guard" }
 lambda_http = { version = "1", default-features = false, features = ["apigw_http"] }
+reqwest = { version = "0.13.6", default-features = false, features = ["rustls", "json"] }
 serde_json = "1"
 sha2 = "0.10"
-tokio = { version = "1", features = ["macros", "rt-multi-thread"] }
+tokio = { version = "1", features = ["macros", "rt-multi-thread", "sync"] }
 uuid = { version = "1", features = ["v4"] }
 
 # Only for the version that runs on your own computer (examples/local.rs).

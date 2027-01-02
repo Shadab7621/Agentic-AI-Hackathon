@@ -45,6 +45,12 @@ locals {
     user-door = [
       local.table_access,
       { Effect = "Allow", Action = ["lambda:InvokeFunction"], Resource = "${local.lambda}:closecall-ai" },
+      # The address and key of our n8n workflow. Made by hand, so the key is never in this folder.
+      {
+        Effect   = "Allow"
+        Action   = ["secretsmanager:GetSecretValue"]
+        Resource = "arn:aws:secretsmanager:ap-south-1:${local.account}:secret:closecall-n8n-??????"
+      },
     ]
     agent-door = [local.table_access]
     # The AI has no access to the table, and cannot reach Riya's door.
@@ -127,7 +133,7 @@ resource "aws_iam_role_policy" "program" {
 
 resource "aws_lambda_function" "door" {
   for_each = {
-    user-door  = { seconds = 60, settings = { DOOR = "user", AI = "closecall-ai", LIMITS = "on" } }
+    user-door  = { seconds = 60, settings = { DOOR = "user", AI = "closecall-ai", CALENDAR = "closecall-n8n", LIMITS = "on" } }
     agent-door = { seconds = 10, settings = { DOOR = "agent" } }
   }
 

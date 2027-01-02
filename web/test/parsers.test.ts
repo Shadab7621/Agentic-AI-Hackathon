@@ -3,6 +3,7 @@ import { readFileSync } from 'node:fs';
 import { test } from 'node:test';
 import { previewForecast } from '../src/lib/forecast.ts';
 import { CEDAR_POLICY_SNIPPET, INITIAL_FORECAST } from '../src/lib/mock-data.ts';
+import { canPause } from '../src/lib/week.ts';
 import { normalizeDate, parseBankSms, parseStatementCsv, toPaise } from '../src/lib/parsers.ts';
 
 const file = (name: string) => readFileSync(new URL(`../../${name}`, import.meta.url), 'utf8');
@@ -85,6 +86,40 @@ test('messages without a date, or about the future, are left out', () => {
   const lines = ['Rs 200 debited at Chai Point', 'Rs 649 will be debited on 04-12-2026 for Netflix', 'OTP 1234 for Rs 200 paid on 04-12-2026', 'Hello'];
   const r = parseBankSms(lines.join('\n'));
   assert.deepEqual([r.rows, r.unmatched_lines], [[], lines]);
+});
+
+test('words such as "due" and "request" do not hide a real payment', () => {
+  const r = parseBankSms(
+    'Rs 4,200 debited on 05-12-2026 for EMI due on 05-12-2026\nAs per your request Rs 500 debited on 06-12-2026 at Chai Point\n' +
+      'Payment request of Rs 900 received from Zomato on 07-12-2026\nRs 900 requested by Zomato on 07-12-2026 will be debited if you approve',
+  );
+  assert.deepEqual(r.rows.map((x) => [x.date, x.amount_paise, x.direction]), [['2026-12-05', 420000, 'debit'], ['2026-12-06', 50000, 'debit']]);
+  assert.equal(r.unmatched_lines.length, 2);
+});
+
+test('the newest balance, whichever message comes first', () => {
+  const day = ['Rs 200 debited on 04-12-2026 at Shop. Bal Rs 800', 'Rs 300 debited on 04-12-2026 at Cafe. Bal Rs 500', 'Rs 100 credited on 04-12-2026 by NEFT. Bal Rs 600'];
+  assert.equal(parseBankSms(day.join('\n')).detected_balance_paise, 60000);
+  assert.equal(parseBankSms([...day].reverse().join('\n')).detected_balance_paise, 60000);
+  const before = 'Rs 50 debited on 03-12-2026 at Shop. Bal Rs 1000';
+  assert.equal(parseBankSms([before, ...day].join('\n')).detected_balance_paise, 60000);
+  assert.equal(parseBankSms([before, ...day].reverse().join('\n')).detected_balance_paise, 60000);
+});
+
+test('money that is taken back is money out', () => {
+  const r = parseStatementCsv('date,description,debit,credit,balance\n04-12-2026,NEFT IN,,500,1500\n05-12-2026,NEFT IN reversed,,-500,1000\n');
+  assert.deepEqual([r.data_check, r.total_credits_paise, r.total_debits_paise], ['ok', 50000, 50000]);
+});
+
+test('"opening balance" in the name of a payment does not hide it', () => {
+  const r = parseStatementCsv('date,description,debit,credit,balance\n01-12-2026,Opening Balance,,1000,1000\n04-12-2026,UPI/opening balance shop,200,,800\n05-12-2026,Cafe,100,,oops\n');
+  assert.deepEqual([r.payload.opening_paise, r.payload.rows.length], [100000, 2]);
+  assert.match(r.warnings.join(), /could not read the balance "oops"/);
+});
+
+test('a payment can be paused on the page exactly when the guard allows it', () => {
+  const levels = ['protected', 'important', 'optional'] as const;
+  assert.deepEqual(levels.map((level) => canPause({ ...INITIAL_FORECAST.payments[0], level })), [false, true, true]);
 });
 
 test('the preview does the same sums as the guard', () => {

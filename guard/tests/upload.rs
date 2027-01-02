@@ -263,3 +263,11 @@ fn recurring_finds_a_bill_that_changes_a_lot() {
     often.extend(monthly("UPI/Water", 15, &[1_000, 7_000, 3_000]));
     assert!(find_recurring(&often, TODAY).is_empty(), "twice a month");
 }
+
+#[test]
+fn recurring_finds_a_changing_bill_that_bounced_and_was_taken_again() {
+    let light = [("2026-10-06", 80_000), ("2026-11-06", 210_000), ("2026-12-06", 95_000), ("2026-12-09", 95_000)];
+    assert_eq!(next(&dated("BBPS/Adani Electricity", &light), TODAY), one("2027-01-06", 210_000));
+    let middle = [("2026-10-06", 80_000), ("2026-11-06", 210_000), ("2026-11-10", 210_000), ("2026-12-06", 95_000)];
+    assert_eq!(next(&dated("BBPS/Adani Electricity", &middle), TODAY), one("2027-01-06", 210_000));
+}
