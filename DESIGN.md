@@ -1,101 +1,87 @@
-# Close Call — Design System (`DESIGN.md`)
+# Design of Close Call
 
 **Core line:** Code decides, AI explains, you approve.
-**Visual direction:** Swiss financial ledger meets printed editorial statement.
 
-This interface intentionally avoids every cliché of an AI-generated fintech dashboard: no dark-mode neon gradients, no purple/indigo glass cards, no floating chat bubbles dominating the viewport, and no cartoon illustrations. It inherits the exact visual language of the project diagrams ([architecture.html](docs/architecture.html) and [guard.html](docs/guard.html)) so the product and its engineering artifacts feel cut from the same sheet of paper.
+## The idea
 
----
+The week is the picture. Each day is a column of money standing on a line that means ₹0. When a payment will fail, the column falls through that line and turns coral. Everything else on the page is quiet, so that one thing is what you see.
 
-## 1. Aesthetic principles
+Most people open this on a phone, often worried and in a hurry. So every page answers first and explains after.
 
-1. **Clarity in 10 seconds on a phone.** Before any chart or sidebar, the main screen states three plain facts in large, calm type: *what fails*, *when*, and *the smallest fix*.
-2. **Paper, ink, and one warning colour.** Colour carries strict semantic meaning—never decoration.
-3. **Tabular precision.** Every rupee amount uses `tabular-nums` and right-alignment inside rows so columns add up visually.
-4. **Honest boundaries.** Things controlled by deterministic code (Guard, balance engine, Cedar rules) look crisp and grounded. Things involving AI carry a subtle cobalt tag (`AI`) and can be switched off globally without breaking the plan.
-5. **Untrusted text looks untrusted.** Merchant names from bank statements and SMS are always rendered as plain text (never HTML) and visually framed as raw record strings where relevant.
+1. **Say it in one sentence.** "Laptop EMI will bounce on Wednesday" comes before any graph, menu or button.
+2. **One main button on a screen.** On a phone it stays at the bottom, where the thumb is.
+3. **Touch the graph to understand it.** Every day shows its own payments.
+4. **Colour means something.** Blue is the app and its main button. Coral and red mean money is missing or a check refused something. Nothing is coloured to decorate.
+5. **Be honest in the words.** Before approval a plan "would" work. After it, we say what the person still has to do. Demo mode and example numbers always say so.
 
----
+## Colours
 
-## 2. Colour palette
+| Name | Light | Dark | Used for |
+|---|---|---|---|
+| `--blue` | `#0a46e4` | `#0c3cc0` | The front page and the week card |
+| `--col` | `#ffffff` | `#e9efff` | Columns above ₹0 |
+| `--drop` | `#ff8a70` | `#ff8a70` | Columns below ₹0 |
+| `--page` | `#eef1f7` | `#090c14` | Page background |
+| `--card` | `#ffffff` | `#131826` | Cards |
+| `--sunk` | `#eef1f7` | `#1d2435` | Inputs, quiet buttons, quotes |
+| `--ink`, `--ink2` | `#0d1426`, `#4c566d` | `#f1f4fb`, `#a5afc5` | Text, and smaller text |
+| `--btn` | `#0a46e4` | `#2b62f5` | The main button, the switch, bars |
+| `--bad` | `#c2300f` | `#ff8a70` | Missing money, and refusals |
 
-| Token | Hex | Role |
-|---|---|---|
-| `--color-paper` | `#f5f5f5` | Page canvas (matches `docs/architecture.html`) |
-| `--color-surface` | `#ffffff` | Cards, ledger tables, primary action panels |
-| `--color-surface-subtle` | `#eeede9` | Recessed rows, locked budget segments, disabled states |
-| `--color-ink` | `#2d3142` | Primary text, headings, primary figures |
-| `--color-muted` | `#4f5d75` | Secondary labels, dates, supporting prose |
-| `--color-faint` | `#748096` | Micro-captions, placeholders, inactive dividers |
-| `--color-border` | `rgba(45, 49, 66, 0.14)` | Crisp 1px structural hairlines |
-| `--color-border-strong` | `rgba(45, 49, 66, 0.28)` | Active focus rings, ledger totals |
-| `--color-accent` | `#bf4520` | **Burnt tangerine** — failing payments, shortfalls, approvals, Rust guard, refusals |
-| `--color-accent-soft` | `#fbf0ec` | Subtle tint for failure callouts and refusal banners |
-| `--color-accent-border` | `rgba(191, 69, 32, 0.32)` | Border on failure / approval cards |
-| `--color-safe` | `#1f6e4a` | **Ledger green** — safe balance after fix, passed checks, `data_check: ok` |
-| `--color-safe-soft` | `#edf6f1` | Subtle tint for pass/safe pills |
-| `--color-ai` | `#2e5aa8` | **Cobalt** — reserved strictly for AI-labeled explanations and model indicators |
-| `--color-ai-soft` | `#eef3fb` | Soft background for `AI` badge and model note strips |
+All text has a contrast of at least 4.5 to 1. No meaning is carried by colour alone: a missing amount also has a minus sign and the word "Short".
 
-Contrast ratios meet WCAG AA (`#2d3142` on `#f5f5f5` ≈ 11.4:1; `#bf4520` on `#ffffff` ≈ 5.1:1; `#4f5d75` on `#ffffff` ≈ 6.7:1).
+## Type
 
----
+One typeface, **Archivo**, in two widths. Headlines are heavy and a little wide. Everything else is normal. It is stored in the project, so the site asks no other company for fonts. Amounts use digits of equal width, so they line up and do not shake while they count.
 
-## 3. Typography
+| Where | Size |
+|---|---|
+| Front page headline | up to 8.35% of the screen width |
+| Headline of the week | 28 to 48 px, weight 800 |
+| Page title | 30 px on a phone, 36 px on a computer |
+| Card title | 20 px, weight 700 |
+| Text | 16 px, never below 12 px |
 
-Loaded via `next/font/google`:
+We do not use small capital labels above titles, numbered sections, gradients, glass, glows, or a monospace font for anything except code.
 
-- **Display / Editorial headlines:** `Instrument Serif` (regular & italic) — used for the hero verdict sentence, page titles, and calm human explanations. Gives warmth and authority without shouting.
-- **UI & Body:** `Geist` (`400`, `500`, `600`) — crisp grotesque sans for controls, labels, tables, and body text.
-- **Numbers, Dates, Policy, Hash, Micro-labels:** `Geist Mono` (`400`, `500`, `600`) — used for uppercase eyebrows (`0.6875rem`, `tracking: 0.14em`), rupee figures (`tabular-nums`), ISO dates, Cedar rules, SHA-256 action hashes, and session IDs.
+## The graph
 
-Type scale:
-- Hero verdict (`<h1>`): `clamp(1.9rem, 4.5vw, 2.75rem)`, `Instrument Serif`, line-height `1.08`, tracking `-0.02em`
-- Section title (`<h2>`): `1.375rem`–`1.625rem`, `Instrument Serif`, line-height `1.2`
-- Large figure: `clamp(1.75rem, 3.5vw, 2.25rem)`, `Geist Mono` `500`, `tabular-nums`, tracking `-0.03em`
-- Eyebrow / micro-label: `0.6875rem` (`11px`), `Geist Mono` `500`, uppercase, `letter-spacing: 0.14em`
-- Body copy: `0.9375rem` (`15px`), `Geist`, line-height `1.55`
+- The columns are drawn to scale. A very tall column is cut, and a slanted gap shows it.
+- A dashed line shows where a column stood before you chose a fix.
+- The column under the pointer springs up and its neighbours duck a little. It overshoots and then settles.
+- A press plucks the column. Dragging a finger along the week works too. Tab moves from day to day on the keyboard, and Escape closes the card.
 
----
+## Movement
 
-## 4. Layout & responsive shell
+Things move because somebody did something. Nothing loops, except while we wait for an answer.
 
-- **Mobile-first (`390px` baseline):** Single-column reading flow, generous `16px` horizontal padding, bottom sticky navigation bar with 5 compact destinations (`Plan`, `Money`, `Upload`, `Approve`, `Rules`). Zero horizontal page overflow.
-- **Desktop (`1024px+`):** Centered ledger container (`max-width: 1080px`) with a clean hairline top masthead containing:
-  - Wordmark (`Close Call` in Instrument Serif + `FINPILOT` mono tag)
-  - Minimal single-row nav (`Plan`, `Money`, `Upload`, `Approve`, `Rules`, `Try to trick it`)
-  - Global **AI switch** pill (`AI: On` / `AI: Off`) always visible in one glance
-- **Surface depth:** Flat paper with crisp `1px` borders (`rounded-[6px]` for cards, `rounded-[4px]` for buttons/inputs, `rounded-full` only for status pills). No heavy drop shadows except the faint sticky-bar edge on mobile.
+| What | How |
+|---|---|
+| Columns under the pointer | A real spring (pull 170, drag 11.5), worked out on every frame |
+| Columns when a fix is chosen | `--spring`, 0.9 seconds, one day after the other |
+| Amounts | Count to the new number in 0.62 seconds |
+| Buttons | The hover colour rises as five columns in about 0.9 seconds. The first one is where the pointer came in, and the others follow from there. The hover colour always suits the words that are there, so the words never change colour. The button leans a few pixels to the pointer. A press squeezes it, and it springs back |
+| Menu and lists | One highlight glides from row to row in about half a second. Its front edge runs ahead, so it stretches and then closes up. It keeps its speed when the pointer moves on, and never starts again from a standstill (`Hover.tsx`) |
+| Everything else under a pointer | `--soft`, 0.7 to 1 second. Only presses, columns and switches bounce (`--spring`) |
+| Menu icons | Each does what it stands for: the lock opens, the tick is drawn, the columns rise |
+| A payment under the pointer | Its day leans out in the graph and the other days fade back |
+| Dark mode | The new colours rise across the page as five columns |
+| Front page to dashboard | The blue page folds into the blue card in 0.66 seconds. The columns travel with it, and bounce one by one when they land. The logo does the same backwards |
+| Front page to any other page | The blue sinks through the floor |
+| Front page | The week sinks through the floor, day by day, as you scroll away |
+| Scrolling | Lenis, only with a mouse. Phones keep their own scrolling |
 
----
+Only `transform` and `opacity` move, apart from an opening list. With "reduce motion" switched on, everything changes at once and Lenis is not loaded.
 
-## 5. Key UI components
+## Layout
 
-- **Verdict Hero Card (Main screen):** Crisp white sheet with a `3px` burnt-tangerine left rule when `status === "at_risk"` (or ledger green when `safe`). Shows:
-  1. Eyebrow: `AS OF 1 JAN 2027 · BALANCE ₹19,500` + `DATA CHECK: OK · ₹0 GAP`
-  2. Serif headline: *"Laptop EMI fails on 6 Jan unless you act."*
-  3. Three compact metric strips: `First failure`, `Total short`, `Could cost > ₹1,200`
-  4. Smallest-fix callout box (`Skip Gym once → ₹52 left`) alongside `Safer option (Gym + Netflix → ₹701 left)` and primary button to `/approvals`.
-- **Payment Ledger Timeline:** Vertical hairline ledger (not a busy chart) listing each upcoming debit with date, plain-text name, `Protected` vs `Optional` tag, amount, and live running balance that immediately updates when the user previews a fix.
-- **Guard Check Track (5 steps):** Horizontal on desktop / vertical stack on mobile, styled directly after `docs/guard.png`: `Who is asking` → `AI switch` → `Rulebook` → `Money engine` → `Riya`. States: `PASS` (green), `FAIL` (burnt tangerine), `NOT REACHED` (dashed muted).
-- **Segmented Budget Bar (Money page):** Stacked 10px bar showing **Spent** (ink `#2d3142`), **Locked** (hatched muted `#9aa5b8` for upcoming protected debits), and **Free** (safe tint `#c8e4d4` or `#eeede9`).
-- **Action Receipt Card (Approvals page):** Dotted top/bottom ticket perforation, exact action title, SHA-256 hash prefix, 30-minute expiry countdown, single-use badge, and explicit two-step flow (`Approve` → `"It's paused"`).
+- **Phone (the main one):** one column, five tabs at the bottom, and the main button above them. Every control is at least 44 px tall.
+- **Computer (1000 px and wider):** a menu on the left, the week and its fixes side by side, then payments and questions.
+- Cards have 12 px corners, controls 8 px. Cards have no shadow and no border: the page behind them is enough.
+- The blue card keeps its height when its words change, so nothing jumps under a finger.
 
----
+## Words
 
-## 6. Copy & safety language rules
+Short sentences that Riya would understand. A button says what it does: "Approve this fix", "I've paused it", "Use my own statement". An error says what happened and what to do next.
 
-Required phrasing across every screen:
-- Charges: **"This could cost you more than ₹1,200"** — never promise an exact fee.
-- Cash alternative: **"Keep the money in this account"** — never say "pay the EMI early".
-- User action: **"Pause it in your UPI app"** — never claim the app pauses or moves money itself.
-- Untrusted strings: Render every bank description / merchant name as plain React text nodes (never `dangerouslySetInnerHTML`).
-- Data source transparency: When `NEXT_PUBLIC_API_BASE_URL` is unset, show a quiet mono footer tag: `DEMO MODE · LOCAL SAMPLE DATA` (so no judge is ever confused about whether it's live AWS or local mock).
-
----
-
-## 7. Motion & interaction
-
-- Subtle, utilitarian transitions (`150ms ease`) for fix toggle previews, AI switch flips, and guard-check step highlights.
-- Respect `prefers-reduced-motion`.
-- No confetti, no bouncing loaders, no pulsing marketing blobs.
+Text from a bank file is never trusted. It is always shown as plain text, in quotes or a grey box, and never as HTML.

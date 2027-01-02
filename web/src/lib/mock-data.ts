@@ -523,6 +523,9 @@ export function sampleAnswer(question: string, aiOn: boolean): string {
     return 'The AI is switched off. Your forecast and the smallest fix still work without it.';
   }
   const q = question.toLowerCase();
+  if (q.includes('why') && q.includes('bounce')) {
+    return 'After rent on Tuesday you have ₹3,352 left. The laptop EMI on Wednesday is ₹4,200, so you are ₹848 short.';
+  }
   if (q.includes('rent') || q.includes('emi') || q.includes('phone')) {
     return 'Rent, Laptop EMI and Phone are protected, so Close Call never suggests skipping them. Your Laptop EMI is ₹848 short on 6 Jan. Skipping the gym once leaves ₹52.';
   }

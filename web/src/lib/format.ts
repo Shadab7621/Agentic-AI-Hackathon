@@ -1,3 +1,7 @@
+// Made once: building a formatter is slow, and the amounts on the page count on every frame.
+const WHOLE = new Intl.NumberFormat('en-IN', { maximumFractionDigits: 0 });
+const WITH_PAISE = new Intl.NumberFormat('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+
 /**
  * Pure formatting helpers.
  * All money enters in whole-number paise and is divided by 100 ONLY at display time.
@@ -9,10 +13,7 @@ export function formatInr(paise: number, options?: { showPaise?: boolean; signed
   const absPaise = Math.abs(Math.round(paise));
   const rupees = absPaise / 100;
 
-  const formatted = new Intl.NumberFormat('en-IN', {
-    minimumFractionDigits: showPaise ? 2 : absPaise % 100 === 0 ? 0 : 2,
-    maximumFractionDigits: 2,
-  }).format(rupees);
+  const formatted = (showPaise || absPaise % 100 !== 0 ? WITH_PAISE : WHOLE).format(rupees);
 
   if (negative) return `−₹${formatted}`;
   if (signed && paise > 0) return `+₹${formatted}`;

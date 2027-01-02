@@ -17,15 +17,23 @@ import {
 } from '@/lib/api';
 import { previewForecast } from '@/lib/forecast';
 import { INITIAL_FORECAST, INITIAL_MONTH } from '@/lib/mock-data';
+import { NO_CHOICE, type Choice } from '@/lib/week';
 import type {
   ActionStatus,
   ApproveResponse,
-  AskResponse,
   ForecastResponse,
   MonthResponse,
   PostRowsRequest,
   ProposedAction,
 } from '@/lib/types';
+
+/** One line in the Ask box. Only "ai" came from an AI. */
+export interface ChatLine {
+  from: 'you' | 'ai' | 'code';
+  text: string;
+  /** The AI prepared a plan, and it waits for a yes. */
+  hasPlan?: boolean;
+}
 
 interface AppContextValue {
   sessionId: string;
@@ -34,14 +42,22 @@ interface AppContextValue {
   forecast: ForecastResponse;
   month: MonthResponse;
   actions: ProposedAction[];
-  activeFixSkip: string[];
+  /** What the week is being previewed with. */
+  choice: Choice;
+  /** The visitor said that they will add the money themselves. */
+  willAdd: boolean;
+  /** False for Riya's sample week. */
+  isOwnFile: boolean;
+  chat: ChatLine[];
+  asking: boolean;
   /** True until the first answer from the server. */
   loading: boolean;
   error: string | null;
   reload: () => Promise<void>;
   toggleAi: () => Promise<void>;
-  setActiveFixSkip: (skip: string[]) => void;
-  ask: (question: string) => Promise<AskResponse>;
+  setChoice: (choice: Choice) => void;
+  setWillAdd: (yes: boolean) => void;
+  ask: (question: string) => Promise<void>;
   proposeAction: (skip: string[], title: string, leftPaise: number) => Promise<ProposedAction>;
   approveAction: (action: ProposedAction, hash: string) => Promise<ApproveResponse>;
   rejectAction: (id: string) => Promise<void>;
@@ -53,6 +69,7 @@ interface AppContextValue {
 const AppContext = createContext<AppContextValue | null>(null);
 
 const SESSION_KEY = 'closecall_session_id';
+const OWN_FILE_KEY = 'closecall_own_file';
 /** "cc_" and a whole random id. Anybody who can guess it could open this visitor's data. */
 const GOOD_SESSION = /^cc_[0-9a-f-]{36}$/;
 
@@ -76,6 +93,24 @@ function savedSession(): string {
   return newSession();
 }
 
+/** Remembers, for the words on the page only, that this visitor uploaded something. */
+function markOwnFile(yes: boolean) {
+  try {
+    if (yes) localStorage.setItem(OWN_FILE_KEY, '1');
+    else localStorage.removeItem(OWN_FILE_KEY);
+  } catch {
+    // The same private window.
+  }
+}
+
+function hasOwnFile(): boolean {
+  try {
+    return localStorage.getItem(OWN_FILE_KEY) === '1';
+  } catch {
+    return false;
+  }
+}
+
 const textOf = (err: unknown) => (err instanceof Error ? err.message : 'Something went wrong. Please try again.');
 
 export function AppProvider({ children }: { children: React.ReactNode }) {
@@ -84,10 +119,19 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
   const [forecast, setForecast] = useState<ForecastResponse>(INITIAL_FORECAST);
   const [month, setMonth] = useState<MonthResponse>(INITIAL_MONTH);
   const [actions, setActions] = useState<ProposedAction[]>([]);
-  const [activeFixSkip, setActiveFixSkip] = useState<string[]>([]);
+  const [choice, pickChoice] = useState<Choice>(NO_CHOICE);
+  const [willAdd, setWillAdd] = useState(false);
+  const [isOwnFile, setIsOwnFile] = useState(false);
+  const [chat, setChat] = useState<ChatLine[]>([]);
+  const [asking, setAsking] = useState(false);
   const [loading, setLoading] = useState(IS_LIVE_API);
   const [error, setError] = useState<string | null>(null);
   const session = useRef('');
+
+  const setChoice = useCallback((next: Choice) => {
+    pickChoice(next);
+    setWillAdd(false);
+  }, []);
 
   /** Gets everything again. In demo mode there is nothing to get. */
   const refresh = useCallback(async () => {
@@ -119,6 +163,8 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
   useEffect(() => {
     session.current = savedSession();
     setSessionId(session.current);
+    // Demo mode keeps nothing after a reload, so there it is always the sample week.
+    if (IS_LIVE_API) setIsOwnFile(hasOwnFile());
     void reload();
   }, [reload]);
 
@@ -133,9 +179,19 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
 
   const ask = useCallback(
     async (question: string) => {
-      const answer = await apiAsk(session.current, question, aiOn);
-      if (answer.plan) await reload();
-      return answer;
+      const id = session.current;
+      const add = (line: ChatLine) => id === session.current && setChat((all) => [...all, line]);
+      add({ from: 'you', text: question });
+      setAsking(true);
+      try {
+        const answer = await apiAsk(id, question, aiOn);
+        add({ from: IS_LIVE_API && aiOn ? 'ai' : 'code', text: answer.answer, hasPlan: answer.plan !== null });
+        if (answer.plan) await reload();
+      } catch (err) {
+        add({ from: 'code', text: `${textOf(err)} The forecast and the fixes still work.` });
+      } finally {
+        setAsking(false);
+      }
     },
     [aiOn, reload],
   );
@@ -163,16 +219,16 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
     async (id: string) => {
       await apiRejectAction(session.current, id);
       mark(id, 'rejected');
-      setActiveFixSkip([]);
+      setChoice(NO_CHOICE);
     },
-    [mark],
+    [mark, setChoice],
   );
 
   const confirmPausedAction = useCallback(
     async (id: string) => {
       await apiConfirmAction(session.current, id);
       mark(id, 'confirmed');
-      setActiveFixSkip([]);
+      setChoice(NO_CHOICE);
       if (IS_LIVE_API) return reload();
       const skip = actions.find((a) => a.id === id)?.skip ?? [];
       setForecast((f) => {
@@ -186,17 +242,20 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
         };
       });
     },
-    [actions, mark, reload],
+    [actions, mark, reload, setChoice],
   );
 
   const submitRows = useCallback(
     async (payload: PostRowsRequest) => {
       setForecast(await apiPostRows(session.current, payload));
       setActions([]);
-      setActiveFixSkip([]);
+      setChat([]);
+      setChoice(NO_CHOICE);
+      setIsOwnFile(true);
+      markOwnFile(true);
       await reload();
     },
-    [reload],
+    [reload, setChoice],
   );
 
   const startOver = useCallback(async () => {
@@ -205,20 +264,23 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
     setForecast(INITIAL_FORECAST);
     setMonth(INITIAL_MONTH);
     setActions([]);
-    setActiveFixSkip([]);
+    setChat([]);
+    setChoice(NO_CHOICE);
+    setIsOwnFile(false);
+    markOwnFile(false);
     setAiOn(true);
     await reload();
-  }, [reload]);
+  }, [reload, setChoice]);
 
   const value = useMemo(
     () => ({
-      sessionId, aiOn, isLiveApi: IS_LIVE_API, forecast, month, actions, activeFixSkip, loading, error,
-      reload, toggleAi, setActiveFixSkip, ask, proposeAction, approveAction, rejectAction,
+      sessionId, aiOn, isLiveApi: IS_LIVE_API, forecast, month, actions, choice, willAdd, isOwnFile, chat, asking,
+      loading, error, reload, toggleAi, setChoice, setWillAdd, ask, proposeAction, approveAction, rejectAction,
       confirmPausedAction, submitRows, startOver,
     }),
     [
-      sessionId, aiOn, forecast, month, actions, activeFixSkip, loading, error,
-      reload, toggleAi, ask, proposeAction, approveAction, rejectAction,
+      sessionId, aiOn, forecast, month, actions, choice, willAdd, isOwnFile, chat, asking,
+      loading, error, reload, toggleAi, setChoice, ask, proposeAction, approveAction, rejectAction,
       confirmPausedAction, submitRows, startOver,
     ],
   );
