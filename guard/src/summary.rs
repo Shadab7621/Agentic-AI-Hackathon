@@ -2,7 +2,7 @@ use std::collections::{BTreeSet, HashMap};
 
 use serde::{Deserialize, Serialize};
 
-use crate::recurring::{has, name_of, same_shop, shop_name, words};
+use crate::recurring::{has, is_known_optional, name_of, same_shop, shop_name, words};
 use crate::report::Month;
 use crate::types::Payment;
 use crate::upload::{BankRow, Direction};
@@ -68,7 +68,8 @@ const CATEGORIES: [(&str, i64, &[&str]); 7] = [
     ("Other", 300_000, &[]),
 ];
 
-const SUBSCRIPTION_WORDS: [&str; 6] = ["gym", "netflix", "figma", "spotify", "prime", "postpaid"];
+/// More subscriptions, next to the ones in `recurring.rs`.
+const SUBSCRIPTION_WORDS: [&str; 3] = ["figma", "prime", "postpaid"];
 
 fn has_word(description: &str, any_of: &[&str]) -> bool {
     let text = words(description);
@@ -77,6 +78,10 @@ fn has_word(description: &str, any_of: &[&str]) -> bool {
 
 /// "UPI/Zomato/dinner" gives "Food & Coffee". Unknown shops give "Other".
 fn category_of(description: &str) -> &'static str {
+    // "Swiggy One" is a subscription, not food.
+    if is_known_optional(description) {
+        return "Subscriptions";
+    }
     CATEGORIES
         .iter()
         .find(|(_, _, words)| has_word(description, words))
@@ -84,7 +89,7 @@ fn category_of(description: &str) -> &'static str {
 }
 
 fn is_subscription(description: &str) -> bool {
-    has_word(description, &SUBSCRIPTION_WORDS)
+    is_known_optional(description) || has_word(description, &SUBSCRIPTION_WORDS)
 }
 
 /// Is this the same bill as one that is coming up? Those count as
@@ -215,7 +220,7 @@ fn unusual(row: &BankRow, usual: i64) -> Unusual {
         amount_paise: row.amount_paise,
         reason: format!(
             "About {} times your usual payment of {}.",
-            row.amount_paise / usual.max(1),
+            row.amount_paise / usual,
             rupees(usual)
         ),
     }
@@ -272,7 +277,8 @@ fn find_subscriptions(rows: &[&BankRow], times: &Times) -> Vec<Subscription> {
 fn find_unusual(rows: &[&BankRow], all: &[BankRow], times: &Times) -> Vec<Unusual> {
     let mut amounts = Vec::new();
     for row in all {
-        if row.direction == Direction::Debit && !times.is_regular(row) {
+        // A free row says nothing about what she usually pays.
+        if row.direction == Direction::Debit && row.amount_paise > 0 && !times.is_regular(row) {
             amounts.push(row.amount_paise);
         }
     }
@@ -286,7 +292,7 @@ fn find_unusual(rows: &[&BankRow], all: &[BankRow], times: &Times) -> Vec<Unusua
     for row in rows {
         if row.direction == Direction::Debit
             && !times.is_regular(row)
-            && row.amount_paise >= usual.max(1) * UNUSUAL_TIMES
+            && row.amount_paise >= usual * UNUSUAL_TIMES
         {
             found.push(unusual(row, usual));
         }

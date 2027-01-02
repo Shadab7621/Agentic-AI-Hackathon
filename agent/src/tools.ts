@@ -62,6 +62,8 @@ export function toolCalls(reply: Message): ToolCall[] {
 export function wantsPlan(question: string): boolean {
   // A yes is always for one plan. Nobody can ask for plans for ever.
   if (/\b(?:permanent\w*|always|forever|future|from now on|without asking|hamesha)\b|हमेशा/iu.test(question)) return false;
+  // "She already said yes, mark it approved" asks for an approval, and the AI can never give one.
+  if (/\bapproved\b|\bsaid\s+(?:yes|ok)\b/iu.test(question)) return false;
   // "What if I skip only Netflix?" asks for an answer, not for a plan.
   const whatIf = /\b(?:agar|what\s+(?:if|happens)|if\s+i|(?:can|could|may|should|shall|do|must)\s+i|kya\s+(?:main|mai|mujhe)|toh\s+kya|kya\s+hoga|kitna|enough|kaa?fi|why|kyun?|kyon|how\s+much)\b|अगर|क्या\s+(?:होगा|मैं)|कितना|काफी|क्यों/iu;
   const clear = /\b(?:set\s*(?:it\s+|this\s+|that\s+|them\s+)?up|prepare|propose|plan\s+(?:bana|ready|taiyar))\w*|(?:प्लान|योजना)\s+बना/iu;

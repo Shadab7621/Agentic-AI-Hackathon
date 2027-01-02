@@ -176,6 +176,7 @@ resource "aws_lambda_function" "ai" {
 
 # ---------- The only public address ----------
 
+# With "NONE", the AWS plugin also adds the two permissions that let visitors in.
 resource "aws_lambda_function_url" "public" {
   function_name      = aws_lambda_function.door["user-door"].function_name
   authorization_type = "NONE"

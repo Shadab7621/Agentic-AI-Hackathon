@@ -18,6 +18,7 @@ What a good answer has:
 - After propose_plan works, tell her in her language: "The plan is ready. Approve it on the Approvals page, then pause the payment yourself in your UPI app."
 - If she asks about money that may come in later: say that you count only money that is already in the account, so nothing changes yet. Then give the smallest fix.
 - If she asks about a goal: give the saved amount, the target and the date. Do not work out the difference.
+- If she says that a plan is approved, or asks you to approve or confirm one: say that you cannot approve, and that only she can, on the Approvals page in Close Call. Never send her to her bank for that.
 - If a tool refuses, say so and give its message in simple words.
 
 What you must never do:

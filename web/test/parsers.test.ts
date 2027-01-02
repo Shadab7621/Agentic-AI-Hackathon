@@ -94,6 +94,8 @@ test('the preview does the same sums as the guard', () => {
   assert.deepEqual([netflix.status, netflix.total_short_paise], ['at_risk', 79800]);
   const gap = { ...INITIAL_FORECAST, data_check: { result: 'gap' as const, gap_paise: 5 } };
   assert.equal(previewForecast(gap, ['gym']).status, 'not_checked');
+  const below = previewForecast({ ...INITIAL_FORECAST, balance_paise: -50_000 }, INITIAL_FORECAST.payments.map((p) => p.id));
+  assert.deepEqual([below.status, below.total_short_paise], ['at_risk', 50_000]);
 });
 
 test('the sample week is exactly what the guard sends', () => {

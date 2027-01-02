@@ -66,10 +66,12 @@ const BANK_WORDS: [&str; 16] = [
 const MONTH_NAMES: [&str; 12] =
     ["jan", "feb", "mar", "apr", "may", "jun", "jul", "aug", "sep", "oct", "nov", "dec"];
 
-/// Small letters, with one space between words. Hindi vowel signs are not
-/// letters in Rust, but they belong to the word.
+/// Small letters, with one space between words. The vowel signs of Hindi, Tamil and
+/// other Indian languages are not letters in Rust, but they belong to the word.
 fn plain(text: &str) -> String {
-    let keep = |c: char| c.is_alphanumeric() || ('\u{0900}'..='\u{0963}').contains(&c);
+    // These three are a full stop, a double one and a sign for short words.
+    let mark = |c: char| matches!(c, '\u{0964}' | '\u{0965}' | '\u{0970}');
+    let keep = |c: char| c.is_alphanumeric() || (('\u{0900}'..='\u{0DFF}').contains(&c) && !mark(c));
     let text: String = text.chars().map(|c| if keep(c) { c } else { ' ' }).collect();
     text.to_lowercase().split_whitespace().collect::<Vec<_>>().join(" ")
 }
@@ -122,6 +124,11 @@ fn known(description: &str) -> Option<(&'static str, &'static str, Level)> {
         .iter()
         .find(|(word, ..)| has(&text, word))
         .map(|(_, id, name, level)| (*id, *name, *level))
+}
+
+/// Is this one of the subscriptions we know, such as Hotstar or Zomato Gold?
+pub(crate) fn is_known_optional(description: &str) -> bool {
+    known(description).is_some_and(|(.., level)| level == Level::Optional)
 }
 
 /// "UPI/DR/432198/Zomato/dinner" gives "Zomato".

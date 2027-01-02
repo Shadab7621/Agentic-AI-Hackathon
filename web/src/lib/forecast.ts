@@ -8,7 +8,8 @@ export function previewForecast(base: ForecastResponse, skip: string[]): Forecas
   if (skip.length === 0) return base;
 
   let balance = base.balance_paise;
-  let lowest = 0;
+  // An account that is already below zero is short, even when every payment is paused.
+  let lowest = Math.min(0, base.balance_paise);
   let first_failure: ForecastResponse['first_failure'] = null;
 
   const payments: ScheduledPayment[] = base.payments.map((p) => {

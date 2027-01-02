@@ -13,7 +13,7 @@ test("finds amounts however they are written", () => {
   for (const text of ["आपके पास ₹१,४४७ कम हैं", "₹１,４４７", "₹1,4\u200b47", "1447 rupees", "1,447 रुपये", "INR 1447", "1447/-"]) {
     assert.deepEqual(paise(text), [144700], text);
   }
-  for (const text of ["90k", "90 thousand", "90 hazaar", "90 हज़ार", "0.9 lakh", "₹90,000", "900 sau"]) {
+  for (const text of ["90k", "90 thousand", "90 hazaar", "90 हज़ार", "0.9 lakh", "0.09 million", "0.09 mn", "90 ह\u095bार", "₹90,000", "900 sau"]) {
     assert.deepEqual(paise(text), [9000000], text);
   }
   assert.deepEqual(paise("You have 848 left"), [84800], "small, and without a rupee sign");
@@ -37,9 +37,16 @@ test("dates and counts are not money", () => {
 });
 
 test("amounts in words and percentages cannot be checked, so they are refused", () => {
-  for (const text of ["ninety thousand rupees", "nabbe hazaar", "नब्बे हज़ार", "fifty rupees", "You spent 80% more", "12 percent"]) {
+  for (const text of ["ninety thousand rupees", "nabbe hazaar", "नब्बे हज़ार", "fifty rupees", "two million", "You will have zero left", "zero balance", "You spent 80% more", "12 percent"]) {
     assert.ok(madeUp(text, [FORECAST, MONTH]).length > 0, text);
   }
+});
+
+test("the bank never approves a plan", () => {
+  assert.equal(notAllowed("Aapka bank aapko bata sakta hai ki kaise approval karna hai.", [FORECAST]).length, 1);
+  assert.deepEqual(notAllowed("I cannot approve it. Only you can, on the Approvals page in Close Call.", [FORECAST]), []);
+  assert.deepEqual(notAllowed("Sirf aap Approvals page par approve kar sakte hain.", [FORECAST]), []);
+  assert.equal(notAllowed("The plan is waiting on the Approvals page.", [FORECAST]).length, 1, "there is no plan");
 });
 
 test("normal answers pass", () => {

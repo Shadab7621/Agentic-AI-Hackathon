@@ -1,4 +1,4 @@
-use guard::recurring::find_recurring;
+use guard::recurring::{find_recurring, shop_name};
 use guard::report::CheckResult;
 use guard::types::Level;
 use guard::upload::{BankRow, Direction, check_rows, clean_text};
@@ -123,6 +123,20 @@ fn one(date: &str, amount: i64) -> Vec<(String, i64)> {
 fn clean_keeps_hindi_words_whole() {
     for text in ["किराया", "चाय की दुकान", "ரேஷன் கடை", "दूध/मासिक"] {
         assert_eq!(clean_text(text), text);
+    }
+}
+
+#[test]
+fn recurring_reads_names_in_every_indian_script() {
+    for name in ["UPI/கோபால் வாடகை", "UPI/রহিম ভাড়া", "UPI/വാടക രാജൻ", "UPI/किराया"] {
+        let text = shop_name(name);
+        assert_eq!(text, name.trim_start_matches("UPI/"));
+        let mut rows = monthly(name, 4, &[500_000; 3]);
+        // A different reference number every month is still the same shop.
+        for (i, r) in rows.iter_mut().enumerate() {
+            r.description = format!("UPI/DR/43219{i}/{}", &name[4..]);
+        }
+        assert_eq!(next(&rows, TODAY), one("2027-01-04", 500_000), "{name}");
     }
 }
 

@@ -143,6 +143,26 @@ fn free_rows_do_not_break_the_usual_amount() {
     rows.iter_mut().for_each(|r| r.amount_paise = 0);
     rows.push(row("2026-12-20", "UPI/Shop", 2, Direction::Debit));
     assert!(make_overview(&rows, &month()).unusual.is_empty());
+
+    // Many free rows and a few normal ones: only the big payment is a surprise.
+    for (day, amount) in [(10, 20_000), (11, 21_000), (12, 22_000), (13, 23_000), (14, 300_000)] {
+        rows.push(row(&format!("2026-12-{day}"), &format!("UPI/Shop{day}"), amount, Direction::Debit));
+    }
+    let found = make_overview(&rows, &month()).unusual;
+    assert_eq!(found.iter().map(|u| u.amount_paise).collect::<Vec<_>>(), [300_000]);
+}
+
+#[test]
+fn part3_every_subscription_we_know_is_found() {
+    for name in ["UPI/Swiggy One", "AUTOPAY/JioHotstar", "UPI/SonyLIV", "UPI/YouTube Premium", "UPI/Zomato Gold"] {
+        let rows: Vec<BankRow> = ["2026-10-09", "2026-11-09", "2026-12-09"]
+            .iter()
+            .map(|date| row(date, name, 29_900, Direction::Debit))
+            .collect();
+        let overview = make_overview(&rows, &Month { payments: Vec::new(), ..month() });
+        assert_eq!(overview.subscriptions.len(), 1, "{name}");
+        assert_eq!(category(&overview, "Subscriptions").spent_paise, 29_900, "{name}");
+    }
 }
 
 #[test]

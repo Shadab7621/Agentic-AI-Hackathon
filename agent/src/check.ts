@@ -12,11 +12,13 @@ const DATES = [
 /** Words that make a number bigger. */
 const TIMES: [RegExp, number][] = [
   [/^(?:hundred|sau|सौ)$/iu, 100],
-  [/^(?:k|thousand|hazaa?r|हज़ार|हज़ार|हजार)$/iu, 1_000],
+  [/^(?:k|thousand|hazaa?r|हज़ार|हजार)$/iu, 1_000],
   [/^(?:lakhs?|lacs?|laakh|लाख)$/iu, 100_000],
-  [/^(?:crores?|karod|करोड़|करोड़|करोड)$/iu, 10_000_000],
+  [/^(?:millions?|mn|मिलियन)$/iu, 1_000_000],
+  [/^(?:billions?|bn|बिलियन)$/iu, 1_000_000_000],
+  [/^(?:crores?|karod|करोड़|करोड)$/iu, 10_000_000],
 ];
-const TIMES_WORD = "hundred|sau|सौ|k|thousand|hazaa?r|हज़ार|हज़ार|हजार|lakhs?|lacs?|laakh|लाख|crores?|karod|करोड़|करोड़|करोड";
+const TIMES_WORD = "hundred|sau|सौ|k|thousand|hazaa?r|हज़ार|हजार|lakhs?|lacs?|laakh|लाख|millions?|mn|मिलियन|billions?|bn|बिलियन|crores?|karod|करोड़|करोड";
 const RUPEE_WORD = "rupees?|rupa(?:ye|y|iya)|rupiy[ae]|rs|inr|bucks|रुपये|रुपए|रुपया|रूपये|रु";
 const NUMBER_WORD =
   "one|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve|thirteen|fourteen|fifteen|sixteen|seventeen|eighteen|nineteen|" +
@@ -34,6 +36,7 @@ const NUMBER = new RegExp(
 const SPELLED = [
   new RegExp(`(?<![\\d.,]\\s*)(?<!${LETTER})(?:${TIMES_WORD})(?!${LETTER})`, "giu"),
   new RegExp(`(?<!${LETTER})(?:${NUMBER_WORD})\\s+(?:${RUPEE_WORD})(?!${LETTER})`, "giu"),
+  new RegExp(`(?<!${LETTER})(?:zero|nil|shunya|शून्य)\\s+(?:balance|left|bach\\w*|बच\\S*)(?!${LETTER})`, "giu"),
 ];
 
 /** Digits of every script become 0-9, so "१,४४७" and "９０" are checked too. */
@@ -57,7 +60,8 @@ export type Amount = { text: string; paise: number };
 /** Every amount in a text. `paise` is NaN when the text cannot be checked. */
 export function amountsIn(text: string): Amount[] {
   // Invisible characters could split a number in two.
-  let clean = plainDigits(text.replace(/[\p{Cf}]/gu, ""));
+  // Some Hindi letters can be stored in two ways. normalize() leaves only one.
+  let clean = plainDigits(text.normalize("NFC").replace(/[\p{Cf}]/gu, ""));
   for (const date of DATES) clean = clean.replace(date, " ; ");
 
   const found: Amount[] = [];
@@ -216,6 +220,12 @@ function advises(sentence: string, words: RegExp): boolean {
   return at >= 0 && !REALLY_NOT.test(sentence) && !/\b(?:if|agar)\b|अगर/iu.test(sentence.slice(0, at));
 }
 
+/** "Only you can approve, on the Approvals page" is true, with or without a plan. */
+const ONLY_YOU = /\bonly\s+you\s+can\b|\b(?:sirf|keval)\s+(?:aap|tum)\b|(?:सिर्फ|केवल)\s+आप/iu;
+
+/** Plans are approved in our app. Her bank has nothing to do with it. */
+const BANK_APPROVES = /\b(?:bank|bank's)\b[^.!?]*\bapprov\w*|\bapprov\w*[^.!?]*\bbank\b|बैंक[^.!?।]*(?:मंज़ूर|मंजूर|अप्रूव)/iu;
+
 /** Sentences in the AI's answer that are not allowed, even without any amount. */
 export function notAllowed(answer: string, seen: unknown[]): string[] {
   const must = anyOf([...ALWAYS_PROTECTED, ...names(seen, true)]);
@@ -229,10 +239,11 @@ export function notAllowed(answer: string, seen: unknown[]): string[] {
     .map((sentence) => sentence.trim())
     .filter(
       (sentence) =>
-        (!hasPlan && SAYS_PLAN.test(sentence) && !NOT.test(sentence)) ||
+        (!hasPlan && SAYS_PLAN.test(sentence) && !NOT.test(sentence) && !ONLY_YOU.test(sentence)) ||
         // "Stop it yourself in your UPI app" must say what, unless a plan does.
         (!hasPlan && may.length > 0 && SAYS_UPI.test(sentence) && SAYS_STOP.test(sentence) && !namesOne(sentence) && !/नहीं|\bnot\b|n['’]t\b|nahi/iu.test(sentence)) ||
         SAYS_YES_GIVEN.test(sentence) ||
+        (BANK_APPROVES.test(sentence) && !NOT.test(sentence)) ||
         NEVER.some((words) => words.test(sentence)) ||
         (SAYS_FAIL.test(sentence) && SAYS_TOMORROW.test(sentence)) ||
         (CLAIMS.some((claim) => claim.test(sentence)) && !LATER.test(sentence) && !NOT.test(sentence)) ||
